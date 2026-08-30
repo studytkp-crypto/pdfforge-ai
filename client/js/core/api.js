@@ -169,6 +169,17 @@ export class APIClient {
     return this.request('/study-os/stats');
   }
 
+  static resetStudyStats() {
+    return this.request('/study-os/reset', { method: 'POST' });
+  }
+
+  static recordCardReview(cardId, status) {
+    return this.request('/study-os/review-card', {
+      method: 'POST',
+      body: JSON.stringify({ cardId, status })
+    });
+  }
+
   static toggleStudyTask(taskId, done) {
     return this.request('/study-os/task-toggle', {
       method: 'POST',
