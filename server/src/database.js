@@ -162,6 +162,19 @@ class Database {
     return user;
   }
 
+  getUserSubscription(userId) {
+    return this.findOne('subscriptions', s => s.userId === userId) || {
+      id: `sub_default`,
+      userId,
+      planId: 'free',
+      status: 'active'
+    };
+  }
+
+  updateUserSubscription(userId, updates) {
+    return this.update('subscriptions', s => s.userId === userId, updates);
+  }
+
   getUserDocuments(userId) {
     return this.find('documents', d => d.userId === userId || !d.userId);
   }
@@ -177,6 +190,17 @@ class Database {
       ...docData
     };
     return this.insert('documents', doc);
+  }
+
+  getUserGenerations(userId, documentId = null) {
+    return this.find('generations', g => {
+      if (documentId && g.documentId !== documentId) return false;
+      return g.userId === userId || !g.userId;
+    });
+  }
+
+  getGenerationById(id) {
+    return this.findOne('generations', g => g.id === id);
   }
 
   createGeneration(genData) {
@@ -195,6 +219,10 @@ class Database {
       documentsUploadedCount: 0,
       storageUsedMb: 0
     };
+  }
+
+  updateUserUsage(userId, updates) {
+    return this.update('usage', u => u.userId === userId, updates);
   }
 
   // --- Study OS Methods ---
