@@ -5,14 +5,13 @@
   "main": "server/src/server.js",
   "type": "module",
   "scripts": {
-    "start": "node server/src/server.js",
-    "dev": "astro dev",
+    "start": "node dist/server/entry.mjs",
     "build": "astro build",
+    "dev": "astro dev",
     "preview": "astro preview",
-    "astro:dev": "astro dev",
     "astro:build": "astro build",
-    "server:dev": "node --watch server/src/server.js",
-    "seed": "node server/src/seed.js",
+    "astro:dev": "astro dev",
+    "server": "node server/src/server.js",
     "test": "node test/api.test.js"
   },
   "keywords": [
