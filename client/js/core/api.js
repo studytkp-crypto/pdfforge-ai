@@ -68,6 +68,30 @@ export class APIClient {
     });
   }
 
+  static getGoogleOAuthUrl() {
+    return this.request('/auth/google/url');
+  }
+
+  static forgotPassword(email) {
+    return this.request('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email })
+    });
+  }
+
+  static resetPassword(token, newPassword) {
+    return this.request('/auth/reset-password', {
+      method: 'POST',
+      body: JSON.stringify({ token, newPassword })
+    });
+  }
+
+  static logout() {
+    return this.request('/auth/logout', {
+      method: 'POST'
+    });
+  }
+
   static getProfile() {
     return this.request('/auth/me');
   }

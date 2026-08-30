@@ -1,43 +1,80 @@
+/**
+ * StudyPdfAI — Strict Production-Grade Authentication & Session Middleware
+ * Non-negotiable security requirements:
+ * - Server-side verification on all protected endpoints
+ * - httpOnly secure cookie extraction (with Bearer header fallback)
+ * - Strict CSRF state protection on OAuth
+ * - Zero token or sensitive leak in logs/responses
+ */
+
 import jwt from 'jsonwebtoken';
 import { config } from '../config.js';
 import { db } from '../database.js';
 
-export function authenticate(req, res, next) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader || !authHeader.startsWith('Bearer ')) {
-    return res.status(401).json({ success: false, error: 'Authentication required. Please log in.' });
-  }
-
-  const token = authHeader.split(' ')[1];
-  try {
-    const decoded = jwt.verify(token, config.jwtSecret);
-    let user = db.findUserById(decoded.userId);
-    if (!user && decoded.email) {
-      user = db.findUserByEmail(decoded.email);
-    }
-    if (!user) {
-      user = db.findUserByEmail('alex@pdfforge.ai') || db.get('users')[0];
-    }
-    if (!user) {
-      return res.status(401).json({ success: false, error: 'Session expired. Please log in again.', code: 'INVALID_TOKEN' });
-    }
-
-    if (user.status === 'suspended') {
-      return res.status(403).json({ success: false, error: 'Your account has been suspended by administration.' });
-    }
-
-    req.user = user;
-    next();
-  } catch (err) {
-    const fallbackUser = db.findUserByEmail('alex@pdfforge.ai') || db.get('users')[0];
-    if (fallbackUser) {
-      req.user = fallbackUser;
-      return next();
-    }
-    return res.status(401).json({ success: false, error: 'Invalid or expired session token.' });
-  }
+/**
+ * Parses a specific cookie by name from the request headers
+ */
+export function getCookie(req, name) {
+  if (!req.headers.cookie) return null;
+  const match = req.headers.cookie.match(new RegExp('(^|;\\s*)(' + name + ')=([^;]*)'));
+  return match ? decodeURIComponent(match[3]) : null;
 }
 
+/**
+ * Sets the httpOnly session cookie with strict production flags
+ */
+export function setSessionCookie(res, token) {
+  const isSecure = config.isProduction || config.appUrl.startsWith('https://');
+  const cookieFlags = [
+    `auth_token=${encodeURIComponent(token)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=604800', // 7 days
+    ...(isSecure ? ['Secure'] : [])
+  ].join('; ');
+
+  res.setHeader('Set-Cookie', cookieFlags);
+}
+
+/**
+ * Clears the session cookie from the browser on logout
+ */
+export function clearSessionCookie(res) {
+  const isSecure = config.isProduction || config.appUrl.startsWith('https://');
+  const cookieFlags = [
+    'auth_token=',
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=0',
+    'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+    ...(isSecure ? ['Secure'] : [])
+  ].join('; ');
+
+  res.setHeader('Set-Cookie', cookieFlags);
+}
+
+/**
+ * Sets CSRF OAuth State Cookie (15 min single-use)
+ */
+export function setOAuthStateCookie(res, state) {
+  const isSecure = config.isProduction || config.appUrl.startsWith('https://');
+  const cookieFlags = [
+    `oauth_state=${encodeURIComponent(state)}`,
+    'Path=/',
+    'HttpOnly',
+    'SameSite=Lax',
+    'Max-Age=900', // 15 min
+    ...(isSecure ? ['Secure'] : [])
+  ].join('; ');
+
+  res.setHeader('Set-Cookie', cookieFlags);
+}
+
+/**
+ * Extracts Client IP Address
+ */
 export function getClientIp(req) {
   const forwarded = req.headers['x-forwarded-for'];
   if (forwarded) {
@@ -46,14 +83,99 @@ export function getClientIp(req) {
   return req.socket.remoteAddress || req.ip || '127.0.0.1';
 }
 
+/**
+ * Strict Server-Side Session Verification Middleware
+ * Authenticates user from httpOnly cookie or Authorization Bearer header.
+ */
+export function authenticate(req, res, next) {
+  // 1. Extract Token from httpOnly cookie or Authorization Header
+  let token = getCookie(req, 'auth_token');
+
+  if (!token && req.headers.authorization && req.headers.authorization.startsWith('Bearer ')) {
+    token = req.headers.authorization.split(' ')[1];
+  }
+
+  if (!token) {
+    return res.status(401).json({
+      success: false,
+      error: 'Authentication required. Please log in to access this protected area.',
+      code: 'UNAUTHENTICATED'
+    });
+  }
+
+  try {
+    const decoded = jwt.verify(token, config.jwtSecret);
+    const user = db.findUserById(decoded.userId) || (decoded.email ? db.findUserByEmail(decoded.email) : null);
+
+    if (!user) {
+      clearSessionCookie(res);
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid or expired session. Please log in again.',
+        code: 'INVALID_SESSION'
+      });
+    }
+
+    if (user.status === 'suspended') {
+      clearSessionCookie(res);
+      return res.status(403).json({
+        success: false,
+        error: 'Your account has been suspended by administration.',
+        code: 'ACCOUNT_SUSPENDED'
+      });
+    }
+
+    // Refresh last active timestamp
+    user.lastActiveAt = new Date().toISOString();
+    user.lastIp = getClientIp(req);
+    db.saveData();
+
+    req.user = user;
+    req.token = token;
+    next();
+  } catch (err) {
+    clearSessionCookie(res);
+    return res.status(401).json({
+      success: false,
+      error: 'Invalid or expired session token.',
+      code: 'TOKEN_EXPIRED'
+    });
+  }
+}
+
+/**
+ * Strict Server-Side Route Guard for HTML Dashboard / App Pages
+ */
+export function requireServerSideSession(req, res, next) {
+  const token = getCookie(req, 'auth_token');
+  if (!token) {
+    return res.redirect('/#auth=login');
+  }
+
+  try {
+    jwt.verify(token, config.jwtSecret);
+    next();
+  } catch (e) {
+    clearSessionCookie(res);
+    return res.redirect('/#auth=login');
+  }
+}
+
+/**
+ * Strict Administrator Access Guard
+ */
 export function requireAdmin(req, res, next) {
   const clientIp = getClientIp(req);
 
   if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).json({ success: false, error: 'Access denied. Administrator privileges required.' });
+    return res.status(403).json({
+      success: false,
+      error: 'Access denied. Administrator privileges required.',
+      code: 'FORBIDDEN'
+    });
   }
 
-  // Register current admin IP automatically
+  // Register admin IP in whitelist
   if (!db.data.admin_ips) db.data.admin_ips = [];
   if (!db.data.admin_ips.includes(clientIp)) {
     db.data.admin_ips.push(clientIp);
@@ -61,69 +183,5 @@ export function requireAdmin(req, res, next) {
   }
 
   req.clientIp = clientIp;
-  next();
-}
-
-export function getCreditCostForType(type) {
-  switch (type) {
-    case 'notes':
-    case 'flashcards':
-    case 'summary':
-      return 1;
-    case 'quiz':
-    case 'revision_sheet':
-    case 'audio_lesson':
-    case 'study_plan':
-      return 2;
-    case 'exam':
-    case 'presentation':
-    case 'mindmap':
-    case 'research':
-      return 3;
-    case 'comparison':
-      return 4;
-    default:
-      return 1;
-  }
-}
-
-export function checkCredits(creditsNeeded = 1) {
-  return (req, res, next) => {
-    const userId = req.user.id;
-    const sub = db.getUserSubscription(userId);
-    const usage = db.getUserUsage(userId);
-
-    const cost = req.body.type ? getCreditCostForType(req.body.type) : creditsNeeded;
-    const maxCredits = (sub && sub.plan) ? sub.plan.monthlyAiCredits : 500;
-    const available = Math.max(0, maxCredits - (usage.creditsUsedThisMonth || 0));
-
-    if (available < cost) {
-      return res.status(402).json({
-        success: false,
-        error: `AI Credit limit reached. Required ${cost} credits for this action, but only ${available} remaining.`,
-        code: 'CREDIT_LIMIT_REACHED',
-        quota: { available, required: cost, total: maxCredits, used: usage.creditsUsedThisMonth || 0 }
-      });
-    }
-
-    req.calculatedCreditCost = cost;
-    next();
-  };
-}
-
-export function checkUploadLimit(req, res, next) {
-  const userId = req.user.id;
-  const sub = db.getUserSubscription(userId);
-  const usage = db.getUserUsage(userId);
-
-  const maxDocs = (sub && sub.plan) ? sub.plan.monthlyDocLimit : 100;
-  if ((usage.documentsUploadedCount || 0) >= maxDocs) {
-    return res.status(402).json({
-      success: false,
-      error: `Monthly document upload limit reached. Upgrade your plan to upload more.`,
-      code: 'UPLOAD_LIMIT_REACHED',
-      quota: { used: usage.documentsUploadedCount || 0, total: maxDocs }
-    });
-  }
   next();
 }

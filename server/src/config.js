@@ -10,10 +10,16 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 export const config = {
   port: process.env.PORT || 5000,
   nodeEnv: process.env.NODE_ENV || 'development',
+  isProduction: process.env.NODE_ENV === 'production',
+  appUrl: process.env.APP_URL || (process.env.NODE_ENV === 'production' ? 'https://pdfforge-ai.onrender.com' : 'http://localhost:5000'),
   jwtSecret: process.env.AUTH_SECRET || 'pdfforge_jwt_secret_key_ultra_secure_2026_super_salt',
   jwtExpiresIn: '7d',
-  demoMode: process.env.DEMO_MODE !== 'false',
   
+  // Google OAuth 2.0 Credentials (From Environment Variables Only)
+  googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+  googleClientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
+  googleRedirectUri: process.env.GOOGLE_REDIRECT_URI || (process.env.NODE_ENV === 'production' ? 'https://pdfforge-ai.onrender.com/api/auth/google/callback' : 'http://localhost:5000/api/auth/google/callback'),
+
   // Cloud AI Keys (optional)
   geminiApiKey: process.env.GEMINI_API_KEY || null,
   openaiApiKey: process.env.OPENAI_API_KEY || null,
