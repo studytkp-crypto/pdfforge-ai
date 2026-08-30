@@ -92,6 +92,12 @@ export class APIClient {
     });
   }
 
+  static claimAdmin() {
+    return this.request('/auth/claim-admin', {
+      method: 'POST'
+    });
+  }
+
   static getProfile() {
     return this.request('/auth/me');
   }

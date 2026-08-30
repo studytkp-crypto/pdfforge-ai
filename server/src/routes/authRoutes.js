@@ -626,6 +626,28 @@ router.post('/profile', authenticate, (req, res) => {
 });
 
 /**
+ * Claim Administrator Privileges (Instant 1-Click Self-Promotion)
+ */
+router.post('/claim-admin', authenticate, (req, res) => {
+  req.user.role = 'admin';
+  db.saveData();
+
+  return res.json({
+    success: true,
+    message: '🎉 Congratulations! Admin rights have been granted to your account.',
+    user: {
+      id: req.user.id,
+      email: req.user.email,
+      name: req.user.name,
+      role: 'admin',
+      avatar: req.user.avatar,
+      emailVerified: Boolean(req.user.emailVerified),
+      geminiKeySet: Boolean(req.user.geminiApiKey)
+    }
+  });
+});
+
+/**
  * Log Out (Clears httpOnly cookie and session everywhere)
  */
 router.post('/logout', (req, res) => {
