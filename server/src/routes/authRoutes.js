@@ -104,7 +104,23 @@ router.post('/login', async (req, res) => {
 // 3. Direct Google Authentication (Sign In & Sign Up with Google)
 router.post('/google', async (req, res) => {
   try {
-    let { email, name, avatar, googleId } = req.body;
+    let { credential, email, name, avatar, googleId } = req.body;
+
+    // Parse Google Identity Services JWT Credential
+    if (credential) {
+      try {
+        const parts = credential.split('.');
+        if (parts.length === 3) {
+          const payload = JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+          email = payload.email;
+          name = payload.name || payload.given_name;
+          avatar = payload.picture;
+          googleId = payload.sub;
+        }
+      } catch (e) {
+        console.warn('[Auth] Error decoding Google JWT:', e.message);
+      }
+    }
 
     if (!email) {
       return res.status(400).json({ success: false, error: 'Google email address is required.' });
