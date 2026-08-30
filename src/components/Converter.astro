@@ -365,6 +365,13 @@ const {
       previewStatus.textContent = '✓ Document Ready (' + paperSelect.value + ')';
       previewStatus.className = 'preview-status-badge success';
       previewActionButtons.style.display = 'flex';
+
+      // Auto scroll to preview on mobile devices
+      if (window.innerWidth <= 800) {
+        setTimeout(() => {
+          document.querySelector('.preview-stage')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 150);
+      }
     } catch (err) {
       alert('Conversion Error: ' + err.message);
     } finally {
