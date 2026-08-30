@@ -1,0 +1,30 @@
+---
+---
+<header class="astro-navbar">
+  <a href="/" class="brand-wrapper">
+    <div class="brand-icon">📄</div>
+    <div class="brand-text">
+      <span class="brand-title">StudyPdfAI</span>
+      <span class="brand-subtitle">Any File to PDF (Astro.js)</span>
+    </div>
+  </a>
+
+  <div class="nav-actions">
+    <div class="astro-badge">
+      <span class="status-dot"></span>
+      <span>Astro 600MB Engine</span>
+    </div>
+    <button class="theme-toggle-btn" id="btnThemeToggle" title="Toggle Theme">
+      🌓 <span>Theme</span>
+    </button>
+  </div>
+</header>
+
+<script is:inline>
+  document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('studypdf_theme', next);
+  });
+</script>

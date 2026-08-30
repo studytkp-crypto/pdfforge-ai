@@ -29,8 +29,12 @@ app.use(cors());
 app.use(express.json({ limit: '600mb' }));
 app.use(express.urlencoded({ extended: true, limit: '600mb' }));
 
-// Static Frontend Asset Hosting
-app.use(express.static(config.clientDir));
+// Static Frontend Asset Hosting (Astro dist or client)
+import fs from 'fs';
+const astroDistDir = path.join(config.rootDir, 'dist/client');
+const staticDir = fs.existsSync(astroDistDir) ? astroDistDir : config.clientDir;
+app.use(express.static(staticDir));
+
 
 // API Routes
 app.use('/api/auth', authRoutes);

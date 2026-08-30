@@ -6,24 +6,29 @@
   "type": "module",
   "scripts": {
     "start": "node server/src/server.js",
-    "dev": "node --watch server/src/server.js",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro:dev": "astro dev",
+    "astro:build": "astro build",
+    "server:dev": "node --watch server/src/server.js",
     "seed": "node server/src/seed.js",
     "test": "node test/api.test.js"
   },
   "keywords": [
+    "astro",
     "pdf",
-    "ai",
-    "notes",
-    "flashcards",
-    "quiz",
-    "exam",
-    "presentation",
-    "mindmap",
-    "saas"
+    "converter",
+    "docx-to-pdf",
+    "image-to-pdf",
+    "markdown-to-pdf",
+    "code-to-pdf"
   ],
   "author": "StudyPdfAI Engineering Team",
   "license": "MIT",
   "dependencies": {
+    "@astrojs/node": "^9.0.0",
+    "astro": "^5.0.0",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

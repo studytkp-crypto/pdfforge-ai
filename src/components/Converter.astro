@@ -1,0 +1,391 @@
+---
+---
+<main class="converter-workspace">
+  <!-- Left Column: Input & Customization Panel -->
+  <section class="panel-card">
+    <h1 class="panel-title">📄 Convert to Publication PDF</h1>
+    <p class="panel-desc">Transform Word, Images, PDF, Markdown, CSV, Code, or Text into certified PDFs.</p>
+
+    <!-- Tabs -->
+    <div class="converter-tabs">
+      <button class="tab-btn active" id="tabFileMode" type="button">📁 Upload Any File</button>
+      <button class="tab-btn" id="tabTextMode" type="button">✍️ Type / Paste Notes & Code</button>
+    </div>
+
+    <form id="astroConverterForm">
+      <!-- Section 1: File Dropzone -->
+      <div id="paneFileDrop">
+        <div class="dropzone" id="fileDropzone">
+          <input type="file" id="fileInput" style="display: none;" accept=".pdf,.docx,.doc,.txt,.md,.markdown,.csv,.tsv,.json,.js,.ts,.py,.java,.cpp,.c,.html,.css,.sql,.sh,.yml,.yaml,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp" />
+          <div class="dropzone-icon">📥</div>
+          <div class="dropzone-title">Drag & Drop <strong>ANY file</strong> here, or <span style="color: var(--accent-primary);">browse</span></div>
+          <div class="dropzone-subtitle">Supports DOCX, PDF, Images (PNG/JPG), TXT, Markdown, CSV, Code (up to 600MB)</div>
+        </div>
+
+        <div id="fileSelectedBadge" class="file-badge" style="display: none;">
+          <div>
+            <span class="file-badge-name" id="fileNameTxt">document.docx</span>
+            <span class="file-badge-size" id="fileSizeTxt">0 KB</span>
+          </div>
+          <button type="button" class="btn-remove-file" id="btnRemoveFile" title="Remove file">✕</button>
+        </div>
+      </div>
+
+      <!-- Section 2: Direct Editor -->
+      <div id="paneTextEditor" style="display: none;">
+        <textarea id="rawTextInput" class="code-editor-area" placeholder="Paste study notes, article, markdown (# Headings, - Lists), code snippets, or CSV tables here..."></textarea>
+        <div class="sample-buttons-row">
+          <span style="font-size: 11px; color: var(--text-muted);">Quick Samples:</span>
+          <button type="button" class="btn-sample" id="btnSampleStudy">🎓 Study Notes</button>
+          <button type="button" class="btn-sample" id="btnSampleReport">💼 Executive Brief</button>
+          <button type="button" class="btn-sample" id="btnSampleCode">💻 Code Snippet</button>
+        </div>
+      </div>
+
+      <!-- Title & Author Row -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Document Title</label>
+          <input type="text" id="docTitleInput" class="form-input" placeholder="e.g. Master Study Guide" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Author / Organization</label>
+          <input type="text" id="docAuthorInput" class="form-input" placeholder="e.g. Academic Research Team" />
+        </div>
+      </div>
+
+      <!-- Template Grid -->
+      <div class="form-group">
+        <label class="form-label">Publication Style Template</label>
+        <div class="template-grid">
+          <div class="template-card active" data-template="academic">
+            <div class="template-card-icon">🎓</div>
+            <div>
+              <div class="template-card-name">Academic & Study Guide</div>
+              <div class="template-card-desc">Cornell notes, takeaways, definitions & badges</div>
+            </div>
+          </div>
+          <div class="template-card" data-template="executive">
+            <div class="template-card-icon">💼</div>
+            <div>
+              <div class="template-card-name">Executive Report</div>
+              <div class="template-card-desc">Corporate header, verified doc ID & metadata grid</div>
+            </div>
+          </div>
+          <div class="template-card" data-template="minimal">
+            <div class="template-card-icon">📄</div>
+            <div>
+              <div class="template-card-name">Minimalist Clean</div>
+              <div class="template-card-desc">High-readability typography & clean margins</div>
+            </div>
+          </div>
+          <div class="template-card" data-template="developer">
+            <div class="template-card-icon">💻</div>
+            <div>
+              <div class="template-card-name">Developer Sheet</div>
+              <div class="template-card-desc">Monospace typography & syntax highlight blocks</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Format & Palette Row -->
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Paper Format</label>
+          <select id="paperSizeSelect" class="form-select">
+            <option value="A4" selected>A4 (Standard 210 x 297 mm)</option>
+            <option value="Letter">US Letter (8.5 x 11 in)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Accent Palette</label>
+          <div class="color-picker">
+            <button type="button" class="color-dot active" data-color="#0284c7" style="background: #0284c7;" title="Ocean Blue"></button>
+            <button type="button" class="color-dot" data-color="#10b981" style="background: #10b981;" title="Emerald Green"></button>
+            <button type="button" class="color-dot" data-color="#6366f1" style="background: #6366f1;" title="Indigo"></button>
+            <button type="button" class="color-dot" data-color="#f59e0b" style="background: #f59e0b;" title="Amber"></button>
+            <button type="button" class="color-dot" data-color="#ef4444" style="background: #ef4444;" title="Crimson"></button>
+            <button type="button" class="color-dot" data-color="#334155" style="background: #334155;" title="Dark Slate"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toggles-row">
+        <label class="checkbox-label">
+          <input type="checkbox" id="sealCheckbox" checked />
+          <span>Verification Seal</span>
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="pageNumsCheckbox" checked />
+          <span>Page Numbers</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-convert-submit" id="btnSubmitConvert">
+        <span>⚡ Generate Publication PDF</span>
+      </button>
+    </form>
+  </section>
+
+  <!-- Right Column: Live A4 Interactive Preview -->
+  <section class="panel-card">
+    <div class="preview-header">
+      <span class="preview-status-badge" id="previewStatus">Ready for Conversion</span>
+      <div class="preview-actions" id="previewActionButtons" style="display: none;">
+        <button type="button" class="btn-preview-action primary" id="btnPrintPdf">🖨️ Save as PDF</button>
+        <button type="button" class="btn-preview-action" id="btnDownloadHtml">📥 HTML</button>
+        <button type="button" class="btn-preview-action" id="btnFullscreen">⛶ Fullscreen</button>
+      </div>
+    </div>
+
+    <div class="preview-stage">
+      <div class="empty-preview-state" id="emptyPreviewBox">
+        <div class="empty-preview-icon">📄</div>
+        <div class="empty-preview-title">Interactive PDF Live Preview</div>
+        <p class="empty-preview-desc">Upload any file or enter notes on the left to see your publication-grade PDF live here.</p>
+        <div class="format-tags-row">
+          <span class="format-tag">.DOCX</span>
+          <span class="format-tag">.PDF</span>
+          <span class="format-tag">.PNG / .JPG</span>
+          <span class="format-tag">.TXT</span>
+          <span class="format-tag">.MD</span>
+          <span class="format-tag">.CSV</span>
+          <span class="format-tag">.JSON</span>
+          <span class="format-tag">.JS / .PY</span>
+        </div>
+      </div>
+      <iframe id="pdfPreviewFrame" class="preview-iframe" style="display: none;"></iframe>
+    </div>
+  </section>
+</main>
+
+<script is:inline>
+  // Client conversion controller
+  let selectedFile = null;
+  let activeTab = 'file';
+  let selectedTemplate = 'academic';
+  let selectedColor = '#0284c7';
+  let currentHtml = null;
+  let currentDocTitle = 'Knowledge Document';
+
+  const tabFile = document.getElementById('tabFileMode');
+  const tabText = document.getElementById('tabTextMode');
+  const paneFile = document.getElementById('paneFileDrop');
+  const paneText = document.getElementById('paneTextEditor');
+  const dropzone = document.getElementById('fileDropzone');
+  const fileInput = document.getElementById('fileInput');
+  const fileBadge = document.getElementById('fileSelectedBadge');
+  const fileNameTxt = document.getElementById('fileNameTxt');
+  const fileSizeTxt = document.getElementById('fileSizeTxt');
+  const btnRemoveFile = document.getElementById('btnRemoveFile');
+  const docTitleInput = document.getElementById('docTitleInput');
+  const docAuthorInput = document.getElementById('docAuthorInput');
+  const rawTextInput = document.getElementById('rawTextInput');
+  const paperSelect = document.getElementById('paperSizeSelect');
+  const sealCheckbox = document.getElementById('sealCheckbox');
+  const pageNumsCheckbox = document.getElementById('pageNumsCheckbox');
+  const btnSubmit = document.getElementById('btnSubmitConvert');
+
+  const previewFrame = document.getElementById('pdfPreviewFrame');
+  const emptyPreviewBox = document.getElementById('emptyPreviewBox');
+  const previewStatus = document.getElementById('previewStatus');
+  const previewActionButtons = document.getElementById('previewActionButtons');
+
+  // Tab switches
+  tabFile?.addEventListener('click', () => {
+    activeTab = 'file';
+    tabFile.classList.add('active');
+    tabText.classList.remove('active');
+    paneFile.style.display = 'block';
+    paneText.style.display = 'none';
+  });
+
+  tabText?.addEventListener('click', () => {
+    activeTab = 'text';
+    tabText.classList.add('active');
+    tabFile.classList.remove('active');
+    paneFile.style.display = 'none';
+    paneText.style.display = 'block';
+  });
+
+  // Dropzone
+  dropzone?.addEventListener('click', () => fileInput.click());
+  dropzone?.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    dropzone.classList.add('drag-over');
+  });
+  dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('drag-over'));
+  dropzone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('drag-over');
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+      handleFile(e.dataTransfer.files[0]);
+    }
+  });
+  fileInput?.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files.length > 0) {
+      handleFile(e.target.files[0]);
+    }
+  });
+
+  function handleFile(file) {
+    selectedFile = file;
+    fileNameTxt.textContent = file.name;
+    fileSizeTxt.textContent = file.size < 1048576 ? (file.size / 1024).toFixed(1) + ' KB' : (file.size / 1048576).toFixed(1) + ' MB';
+    fileBadge.style.display = 'flex';
+    if (!docTitleInput.value.trim()) {
+      const nameNoExt = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+      docTitleInput.value = nameNoExt.replace(/[-_]/g, ' ');
+    }
+  }
+
+  btnRemoveFile?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    selectedFile = null;
+    fileInput.value = '';
+    fileBadge.style.display = 'none';
+  });
+
+  // Template select
+  const tmplCards = document.querySelectorAll('.template-card');
+  tmplCards.forEach(card => {
+    card.addEventListener('click', () => {
+      tmplCards.forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      selectedTemplate = card.dataset.template;
+      if (currentHtml) triggerConvert();
+    });
+  });
+
+  // Colors
+  const colorDots = document.querySelectorAll('.color-dot');
+  colorDots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      colorDots.forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+      selectedColor = dot.dataset.color;
+      if (currentHtml) triggerConvert();
+    });
+  });
+
+  paperSelect?.addEventListener('change', () => {
+    if (currentHtml) triggerConvert();
+  });
+
+  // Samples
+  document.getElementById('btnSampleStudy')?.addEventListener('click', () => {
+    docTitleInput.value = 'Quantum Mechanics Master Study Guide';
+    rawTextInput.value = '# Section 1: Wave-Particle Postulates\n\nDefinition: Light exhibits wave-particle duality governed by Planck constant.\n\nKey Takeaway: The de Broglie wavelength links momentum with quantum wave properties.\n\n| Postulate | Formulation | Status |\n| Superposition | Psi = sum(c_n * psi_n) | Verified |\n| Collapse | P = |c_n|^2 | Verified |';
+  });
+
+  document.getElementById('btnSampleReport')?.addEventListener('click', () => {
+    docTitleInput.value = 'Q3 Infrastructure Architecture Review';
+    rawTextInput.value = '# Executive Summary\n\nDefinition: Multi-region zero downtime failover eliminates system outages.\n\nKey Takeaway: Moving to containerized microservices achieved 99.99% uptime and 34% cost savings.\n\n| Cluster | Nodes | Latency |\n| US-East | 64 | 22 ms |\n| EU-Central | 32 | 18 ms |';
+  });
+
+  document.getElementById('btnSampleCode')?.addEventListener('click', () => {
+    docTitleInput.value = 'Distributed Redis Cache Architecture';
+    rawTextInput.value = '# Cache Engine Architecture\n\nDefinition: Two-layer in-memory cache accelerates hot SQL queries.\n\n```javascript\nimport Redis from "ioredis";\nconst redis = new Redis(process.env.REDIS_URL);\nconst cached = await redis.get("key");\n```\n\nKey Takeaway: Sub-millisecond latency for hot records.';
+  });
+
+  // Form submit
+  document.getElementById('astroConverterForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await triggerConvert();
+  });
+
+  async function triggerConvert() {
+    const title = docTitleInput.value.trim() || (selectedFile ? selectedFile.name : 'Knowledge Document');
+    const author = docAuthorInput.value.trim() || 'Author';
+    const textContent = rawTextInput.value.trim();
+
+    if (activeTab === 'file' && !selectedFile && !textContent) {
+      alert('Please select a file or enter text to convert.');
+      return;
+    }
+    if (activeTab === 'text' && !textContent) {
+      alert('Please enter or paste text content to convert.');
+      return;
+    }
+
+    btnSubmit.disabled = true;
+    btnSubmit.innerHTML = '<span>⚡ Generating PDF...</span>';
+
+    const formData = new FormData();
+    formData.append('title', title);
+    formData.append('author', author);
+    formData.append('template', selectedTemplate);
+    formData.append('paperSize', paperSelect.value);
+    formData.append('accentColor', selectedColor);
+    formData.append('showSeal', sealCheckbox.checked);
+    formData.append('showPageNumbers', pageNumsCheckbox.checked);
+
+    if (activeTab === 'file' && selectedFile) {
+      formData.append('file', selectedFile);
+    }
+    if (textContent) {
+      formData.append('content', textContent);
+    }
+
+    try {
+      const res = await fetch('/api/convert', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Conversion failed');
+
+      currentHtml = data.brandedHtml;
+      currentDocTitle = data.title || title;
+
+      emptyPreviewBox.style.display = 'none';
+      previewFrame.style.display = 'block';
+      previewFrame.srcdoc = data.brandedHtml;
+
+      previewStatus.textContent = '✓ Document Ready (' + paperSelect.value + ')';
+      previewStatus.classList.add('success');
+      previewActionButtons.style.display = 'flex';
+    } catch (err) {
+      alert('Conversion Error: ' + err.message);
+    } finally {
+      btnSubmit.disabled = false;
+      btnSubmit.innerHTML = '<span>⚡ Generate Publication PDF</span>';
+    }
+  }
+
+  // Print & Download
+  document.getElementById('btnPrintPdf')?.addEventListener('click', () => {
+    if (!currentHtml) return;
+    const printWin = window.open('', '_blank');
+    if (printWin) {
+      printWin.document.write(currentHtml);
+      printWin.document.close();
+      printWin.focus();
+      setTimeout(() => printWin.print(), 350);
+    }
+  });
+
+  document.getElementById('btnDownloadHtml')?.addEventListener('click', () => {
+    if (!currentHtml) return;
+    const blob = new Blob([currentHtml], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = (currentDocTitle.replace(/[^a-zA-Z0-9_-]/g, '_') || 'document') + '.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('btnFullscreen')?.addEventListener('click', () => {
+    if (!currentHtml) return;
+    const win = window.open('', '_blank');
+    if (win) {
+      win.document.write(currentHtml);
+      win.document.close();
+    }
+  });
+</script>

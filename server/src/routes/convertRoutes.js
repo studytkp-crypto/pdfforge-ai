@@ -571,5 +571,6 @@ function escapeHtml(str) {
     .replace(/"/g, '&quot;');
 }
 
+export { renderDocumentHtml };
 export default router;
 

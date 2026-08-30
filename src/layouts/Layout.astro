@@ -1,0 +1,47 @@
+---
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { 
+  title = "StudyPdfAI — Universal Any File to PDF Converter", 
+  description = "Convert any file format (DOCX, PDF, Images PNG/JPG, Markdown, CSV, Code, Text) into publication-grade, beautiful certified PDFs with instant live preview." 
+} = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  
+  <title>{title}</title>
+  <meta name="title" content={title} />
+  <meta name="description" content={description} />
+  <meta name="keywords" content="StudyPdfAI, astro, any file to pdf, docx to pdf, image to pdf, markdown to pdf, code to pdf, csv to pdf, pdf converter" />
+  <meta name="author" content="StudyPdfAI" />
+  <meta name="robots" content="index, follow" />
+  <meta name="google-site-verification" content="KZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c" />
+  <link rel="canonical" href="https://studypdfai.onrender.com/" />
+  <meta name="theme-color" content="#0b0d13" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <slot />
+  <script is:inline>
+    // Theme initializer
+    const savedTheme = localStorage.getItem('studypdf_theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  </script>
+</body>
+</html>
