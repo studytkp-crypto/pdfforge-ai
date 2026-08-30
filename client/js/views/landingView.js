@@ -1,6 +1,7 @@
 /**
- * StudyPdfAI — Scholarly Landing Page
- * Positioning: "Study once. Remember forever. Calibrated to memory retention."
+ * StudyPdfAI — Scholarly Homepage (PART 3 Master Copy Rewrite)
+ * Identity: StudyPdfAI
+ * Tagline: Study once. Remember forever.
  */
 
 import { Icons } from '../core/icons.js';
@@ -28,7 +29,7 @@ export class LandingView {
           </div>
         </header>
 
-        <!-- 2. Hero Section: "Study Once. Remember Forever." -->
+        <!-- 2. Hero Section: Leading with the Memory / Retention Promise -->
         <section style="padding: 80px 24px 60px 24px; text-align: center; max-width: 900px; margin: 0 auto;">
           <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border: 1px solid var(--accent-ember-border); border-radius: var(--radius-xs); background: var(--accent-ember-subtle); margin-bottom: 24px;">
             <span class="font-mono" style="font-size: 11.5px; color: var(--accent-ember); font-weight: 600;">EBBINGHAUS SPACED REPETITION ENGINE</span>
@@ -39,11 +40,11 @@ export class LandingView {
             <span style="color: var(--accent-ember);">Remember Forever.</span>
           </h1>
 
-          <p style="font-size: 16px; color: var(--ink-muted); line-height: 1.7; max-width: 680px; margin: 0 auto 36px auto;">
-            Upload your textbooks, lectures, and notes once. <strong>StudyPdfAI</strong> extracts verbatim source concepts into Cornell notes, active recall cards, calibrated exams, and a 1-on-1 AI Tutor calibrated to memory decay curves.
+          <p style="font-size: 16.5px; color: var(--ink-muted); line-height: 1.7; max-width: 680px; margin: 0 auto 36px auto;">
+            StudyPdfAI turns your textbooks, lecture notes, and slides into active study material — and tracks your retention over time so you always know what to review and when.
           </p>
 
-          <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 48px; flex-wrap: wrap;">
+          <div style="display: flex; justify-content: center; gap: 14px; margin-bottom: 56px; flex-wrap: wrap;">
             <button type="button" class="btn btn-primary" id="btnHeroUpload" style="padding: 13px 32px; font-size: 14px;">
               + Feed Document & Start
             </button>
@@ -52,31 +53,84 @@ export class LandingView {
             </button>
           </div>
 
-          <!-- Academic Principles Strip -->
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; text-align: left;">
-            <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
-              <div class="font-mono" style="font-size: 11px; color: var(--accent-ember); margin-bottom: 6px;">01. ZERO HALLUCINATION</div>
-              <h3 class="font-display" style="font-size: 15px; margin-bottom: 6px;">Source Fidelity</h3>
-              <p style="font-size: 12px; color: var(--ink-muted); line-height: 1.5;">Every card, formula, and question traces directly to your uploaded text.</p>
-            </div>
+          <!-- 3. Concrete 3-Line "Study OS" Section -->
+          <div style="border-top: 1px solid var(--line-hairline); border-bottom: 1px solid var(--line-hairline); padding: 36px 0; margin-bottom: 60px;">
+            <div class="font-label" style="margin-bottom: 20px; color: var(--accent-ember); text-align: center;">HOW THE STUDY OS WORKS</div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; text-align: left;">
+              <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 22px;">
+                <div class="font-mono" style="font-size: 11px; color: var(--accent-ember); margin-bottom: 8px;">01. WHAT IT TRACKS</div>
+                <h3 class="font-display" style="font-size: 16px; margin-bottom: 8px; color: var(--ink-primary);">Continuous Telemetry</h3>
+                <p style="font-size: 13px; color: var(--ink-muted); line-height: 1.6;">
+                  Remembers every concept you've read, quiz question you've answered, and fact you've forgotten across all your documents.
+                </p>
+              </div>
 
-            <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
-              <div class="font-mono" style="font-size: 11px; color: var(--mastery-strong); margin-bottom: 6px;">02. SPACED REPETITION</div>
-              <h3 class="font-display" style="font-size: 15px; margin-bottom: 6px;">Memory Consolidation</h3>
-              <p style="font-size: 12px; color: var(--ink-muted); line-height: 1.5;">Tracks retention health across 14-day Ebbinghaus forgetting curves.</p>
-            </div>
+              <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 22px;">
+                <div class="font-mono" style="font-size: 11px; color: var(--mastery-strong); margin-bottom: 8px;">02. HOW IT DECIDES</div>
+                <h3 class="font-display" style="font-size: 16px; margin-bottom: 8px; color: var(--ink-primary);">Memory Decay Curve</h3>
+                <p style="font-size: 13px; color: var(--ink-muted); line-height: 1.6;">
+                  Calibrates your daily review queue to the Ebbinghaus forgetting curve, prioritizing items before memory decays below 80%.
+                </p>
+              </div>
 
-            <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
-              <div class="font-mono" style="font-size: 11px; color: var(--mastery-weak); margin-bottom: 6px;">03. ERROR NOTEBOOK</div>
-              <h3 class="font-display" style="font-size: 15px; margin-bottom: 6px;">Targeted Review</h3>
-              <p style="font-size: 12px; color: var(--ink-muted); line-height: 1.5;">Logs diagnostic mistakes with precise conceptual reteaching.</p>
+              <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 22px;">
+                <div class="font-mono" style="font-size: 11px; color: var(--mastery-weak); margin-bottom: 8px;">03. AS EXAMS APPROACH</div>
+                <h3 class="font-display" style="font-size: 16px; margin-bottom: 8px; color: var(--ink-primary);">Targeted Consolidation</h3>
+                <p style="font-size: 13px; color: var(--ink-muted); line-height: 1.6;">
+                  Automatically condenses your weak-topic mistake notebook into high-yield active recall sheets and timed mock exams.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. Supporting 6 Core Study Studios Grid -->
+          <div style="text-align: left;">
+            <div class="font-label" style="margin-bottom: 14px; color: var(--ink-muted);">FEED ONE DOCUMENT. EXTRACT SIX STUDY FORMATS.</div>
+            
+            <div class="quick-actions-grid">
+              <div class="quick-action-card">
+                <div class="qa-icon-bubble">📝</div>
+                <div class="qa-title">Cornell Notes</div>
+                <div class="qa-desc">3-Zone cues, source-ordered notes, and verified synthesis summary.</div>
+              </div>
+
+              <div class="quick-action-card">
+                <div class="qa-icon-bubble">🎴</div>
+                <div class="qa-title">Active Recall Cards</div>
+                <div class="qa-desc">Single-concept front & source-grounded back definitions with stable tracking IDs.</div>
+              </div>
+
+              <div class="quick-action-card">
+                <div class="qa-icon-bubble">⏱️</div>
+                <div class="qa-title">Timed Mock Exams</div>
+                <div class="qa-desc">Calibrated MCQs with verified concept citations and explanation breakdowns.</div>
+              </div>
+
+              <div class="quick-action-card">
+                <div class="qa-icon-bubble">📊</div>
+                <div class="qa-title">Slide Decks</div>
+                <div class="qa-desc">Parallel structured key facts and presenter notes matching source flow.</div>
+              </div>
+
+              <div class="quick-action-card">
+                <div class="qa-icon-bubble">🧠</div>
+                <div class="qa-title">Retention Mind Maps</div>
+                <div class="qa-desc">Hierarchical tree color-graded by memory status (strong, fading, weak).</div>
+              </div>
+
+              <div class="quick-action-card">
+                <div class="qa-icon-bubble">🎙️</div>
+                <div class="qa-title">Audio Lectures</div>
+                <div class="qa-desc">Grounded spoken lecture script with pause markers and conversational transitions.</div>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- 3. Minimal Scholarly Footer -->
+        <!-- 5. Minimal Scholarly Footer -->
         <footer style="border-top: 1px solid var(--line-hairline); padding: 32px 24px; text-align: center; font-size: 12px; color: var(--ink-faint); font-family: var(--font-mono);">
-          © 2026 StudyPdfAI. Grounded in memory retention science.
+          © 2026 StudyPdfAI. “Study once. Remember forever.” Grounded in memory retention science.
         </footer>
       </div>
     `;
