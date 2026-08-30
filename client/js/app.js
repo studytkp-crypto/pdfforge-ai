@@ -1,6 +1,7 @@
 /**
  * StudyPdfAI — Master Application Bootstrap & Router
  * Positioning: "Study once. Remember forever. My Study OS."
+ * Features: 100% Free Platform, Google AI Studio API Key Onboarding & Admin Registry Panel
  */
 
 import { Icons } from './core/icons.js';
@@ -9,6 +10,7 @@ import { APIClient } from './core/api.js';
 import { LandingView } from './views/landingView.js';
 import { DashboardView } from './views/dashboardView.js';
 import { DocumentViewer } from './views/documentViewer.js';
+import { AdminView } from './views/adminView.js';
 import { AuthModal } from './views/authView.js';
 import { UploadModal } from './views/uploadModal.js';
 import { BillingModal } from './modules/billingModal.js';
@@ -31,7 +33,7 @@ class PDFForgeApp {
     this.commandPalette = new CommandPalette();
     this.queueVisualizer = new QueueVisualizer();
     this.pdfConverterModal = new PdfConverterModal();
-    this.geminiModalEl = null;
+    this.onboardingModalEl = null;
 
     // Listen to global modal triggers
     store.on('modal:auth', (mode) => this.authModal.open(mode || 'login'));
@@ -54,13 +56,13 @@ class PDFForgeApp {
 
   async init() {
     document.documentElement.setAttribute('data-theme', store.getState().theme);
-    this.createGeminiKeyModal();
 
     if (store.getState().token) {
       try {
         const res = await APIClient.getProfile();
         store.setAuth(res.user, store.getState().token);
         store.setView('dashboard');
+        this.checkApiKeyOnboarding(res.user);
       } catch (e) {
         store.logout();
       }
@@ -70,8 +72,91 @@ class PDFForgeApp {
 
     store.on('view:changed', (view) => this.renderView(view));
     store.on('document:selected', () => this.renderView(store.getState().activeView));
+    store.on('auth:success', (user) => {
+      this.checkApiKeyOnboarding(user);
+    });
 
     this.renderView(store.getState().activeView);
+  }
+
+  checkApiKeyOnboarding(user) {
+    const savedKey = localStorage.getItem('pdfforge_gemini_key');
+    if (!savedKey && user && !user.geminiKeySet) {
+      setTimeout(() => this.openGoogleAiStudioOnboarding(), 600);
+    }
+  }
+
+  openGoogleAiStudioOnboarding() {
+    if (this.onboardingModalEl) this.onboardingModalEl.remove();
+
+    this.onboardingModalEl = document.createElement('div');
+    this.onboardingModalEl.className = 'modal-backdrop';
+    this.onboardingModalEl.innerHTML = `
+      <div class="modal-dialog" style="width: 540px; border-top: 4px solid var(--accent-ember);">
+        <div class="modal-header">
+          <div>
+            <span class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">100% FREE LIFETIME PLATFORM</span>
+            <h2 class="modal-title font-display" style="font-size: 20px;">Connect Google AI Studio API Key</h2>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btnCloseOnboardModal">${Icons.close}</button>
+        </div>
+
+        <div class="modal-body" style="padding: 24px;">
+          <p style="font-size: 13px; color: var(--ink-muted); line-height: 1.6; margin-bottom: 20px;">
+            StudyPdfAI is <strong>100% Free Forever</strong>. To power your zero-hallucination Cornell Notes, 3D Flashcards, and NotebookLM Audio deep dives, connect your free Google AI Studio key:
+          </p>
+
+          <!-- Step 1: Link -->
+          <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-sm); padding: 14px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary);">1. Get Free API Key (30 Seconds)</div>
+              <div style="font-size: 11px; color: var(--ink-muted);">Free from Google AI Studio</div>
+            </div>
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn btn-primary" style="font-size: 11.5px; padding: 6px 12px; text-decoration: none;">
+              🔑 Get API Key →
+            </a>
+          </div>
+
+          <!-- Step 2: Input -->
+          <div style="margin-bottom: 20px;">
+            <label class="font-label" style="display: block; margin-bottom: 6px;">2. Paste Your Gemini API Key</label>
+            <input type="password" class="input" id="onboardGeminiKeyInput" placeholder="AIzaSy..." style="font-family: var(--font-mono); font-size: 13px;" required>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <button class="btn btn-ghost" id="btnSkipOnboarding" style="font-size: 12px; color: var(--ink-muted);">
+              Use Demo Engine For Now
+            </button>
+            <button class="btn btn-primary" id="btnSaveOnboardKey" style="font-size: 13px; padding: 8px 20px;">
+              ⚡ Save & Activate Free Studios
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(this.onboardingModalEl);
+
+    this.onboardingModalEl.querySelector('#btnCloseOnboardModal')?.addEventListener('click', () => this.onboardingModalEl.remove());
+    this.onboardingModalEl.querySelector('#btnSkipOnboarding')?.addEventListener('click', () => this.onboardingModalEl.remove());
+    
+    this.onboardingModalEl.querySelector('#btnSaveOnboardKey')?.addEventListener('click', async () => {
+      const key = this.onboardingModalEl.querySelector('#onboardGeminiKeyInput').value.trim();
+      if (!key) {
+        alert('Please paste your Google AI Studio API key (starts with AIzaSy...)');
+        return;
+      }
+
+      store.setGeminiApiKey(key);
+      try {
+        await APIClient.updateProfile({ geminiApiKey: key });
+      } catch (e) {
+        console.warn('Could not sync key to profile:', e.message);
+      }
+
+      alert('🎉 Google AI Studio Key Connected! All 6 AI Study Studios are now fully activated for free!');
+      this.onboardingModalEl.remove();
+    });
   }
 
   renderView(viewName) {
@@ -89,8 +174,7 @@ class PDFForgeApp {
   renderAuthenticatedShell(activeView) {
     const state = store.getState();
     const user = state.user;
-    const usage = state.usage || { creditsUsedThisMonth: 12, plan: { monthlyAiCredits: 500 } };
-    const creditPercent = Math.min(100, Math.round((usage.creditsUsedThisMonth / (usage.plan?.monthlyAiCredits || 500)) * 100));
+    const isAdmin = user && user.role === 'admin';
 
     this.appRoot.innerHTML = `
       <div class="app-shell">
@@ -115,16 +199,24 @@ class PDFForgeApp {
               </button>
               <button class="sidebar-nav-btn" id="navTutorBtn" style="color: var(--accent-violet);">
                 <div class="sidebar-btn-left">🎓 <span>AI Tutor Mode</span></div>
-                <span class="badge badge-violet">Hot</span>
+                <span class="badge badge-violet">Free</span>
               </button>
               <button class="sidebar-nav-btn" id="navConvertPdfBtn" style="color: var(--accent-cyan);">
                 <div class="sidebar-btn-left">✨ <span>Convert to PDF</span></div>
               </button>
+              
+              <!-- Admin Only Navigation Item -->
+              ${isAdmin ? `
+                <button class="sidebar-nav-btn ${activeView === 'admin' ? 'active' : ''}" id="navAdminBtn" style="color: var(--accent-amber); margin-top: 6px; border: 1px solid var(--accent-ember-border);">
+                  <div class="sidebar-btn-left">🛡️ <span>Admin Registry</span></div>
+                  <span class="badge badge-amber">Admin</span>
+                </button>
+              ` : ''}
             </div>
 
             <!-- 6 Study Formats -->
             <div class="sidebar-nav-section">
-              <div class="sidebar-heading">6 AI Study Studios</div>
+              <div class="sidebar-heading">6 AI Study Studios (100% Free)</div>
               <button class="sidebar-nav-btn" data-gen="notes">
                 <div class="sidebar-btn-left">📝 <span>Cornell Notes</span></div>
               </button>
@@ -146,19 +238,14 @@ class PDFForgeApp {
             </div>
           </div>
 
-          <!-- Bottom User & Credit Footprint -->
+          <!-- Bottom User Footprint -->
           <div class="sidebar-footer">
-            <div class="credit-counter-card">
+            <div class="credit-counter-card" style="border-left: 3px solid var(--mastery-strong);">
               <div class="credit-counter-label">
-                <span>AI Credits</span>
-                <span>${usage.creditsUsedThisMonth} / ${usage.plan?.monthlyAiCredits || 500}</span>
+                <span style="color: var(--mastery-strong); font-weight: 700;">100% Free Platform</span>
+                <span class="font-mono">Unlimited</span>
               </div>
-              <div class="credit-progress-bar">
-                <div class="credit-progress-fill" style="width: ${creditPercent}%;"></div>
-              </div>
-              <button class="btn btn-ghost" id="btnUpgradeSidebar" style="width: 100%; font-size: 11px; padding: 4px 8px; margin-top: 6px;">
-                ⚡ Upgrade Plan
-              </button>
+              <div style="font-size: 11px; color: var(--ink-muted); margin-top: 4px;">Google AI Studio Powered</div>
             </div>
 
             <div class="sidebar-user-row">
@@ -188,6 +275,9 @@ class PDFForgeApp {
     } else if (activeView === 'viewer') {
       const viewer = new DocumentViewer(viewport);
       viewer.render();
+    } else if (activeView === 'admin') {
+      const admin = new AdminView(viewport);
+      admin.render();
     }
   }
 
@@ -200,7 +290,7 @@ class PDFForgeApp {
     document.getElementById('navDashBtn')?.addEventListener('click', () => store.setView('dashboard'));
     document.getElementById('navUploadBtn')?.addEventListener('click', () => this.uploadModal.open());
     document.getElementById('navConvertPdfBtn')?.addEventListener('click', () => this.pdfConverterModal.open());
-    document.getElementById('btnUpgradeSidebar')?.addEventListener('click', () => this.billingModal.open());
+    document.getElementById('navAdminBtn')?.addEventListener('click', () => store.setView('admin'));
 
     document.getElementById('navTutorBtn')?.addEventListener('click', () => {
       store.setView('dashboard');
@@ -229,83 +319,13 @@ class PDFForgeApp {
     });
   }
 
-  createGeminiKeyModal() {
-    this.geminiModalEl = document.createElement('div');
-    this.geminiModalEl.className = 'modal-backdrop';
-    this.geminiModalEl.style.display = 'none';
-
-    this.geminiModalEl.innerHTML = `
-      <div class="modal-dialog" style="width: 480px;">
-        <div class="modal-header">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            ${Icons.sparkles}
-            <span class="modal-title">Connect Google Gemini API Key</span>
-          </div>
-          <button class="btn btn-ghost btn-icon" id="btnGeminiClose">${Icons.close}</button>
-        </div>
-
-        <div class="modal-body">
-          <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: 14px;">
-            Enter your free Google AI Studio Gemini API key to activate full grounded AI reasoning:
-          </p>
-
-          <div style="margin-bottom: 14px;">
-            <input type="password" class="input" id="geminiKeyInputField" placeholder="AIzaSy...">
-          </div>
-
-          <div id="geminiKeySuccess" style="display: none; background: var(--accent-emerald-subtle); border: 1px solid var(--accent-emerald); border-radius: var(--radius-md); padding: 8px 12px; color: var(--accent-emerald); font-size: var(--text-xs); margin-bottom: 14px;">
-            ✓ Gemini API Key verified and saved!
-          </div>
-
-          <button class="btn btn-primary" id="btnSaveGeminiKey" style="width: 100%;">
-            Save & Connect Gemini Key
-          </button>
-        </div>
-      </div>
-    `;
-
-    document.body.appendChild(this.geminiModalEl);
-
-    this.geminiModalEl.querySelector('#btnGeminiClose')?.addEventListener('click', () => this.closeGeminiKeyModal());
-    this.geminiModalEl.addEventListener('click', (e) => {
-      if (e.target === this.geminiModalEl) this.closeGeminiKeyModal();
-    });
-
-    this.geminiModalEl.querySelector('#btnSaveGeminiKey')?.addEventListener('click', async () => {
-      const key = this.geminiModalEl.querySelector('#geminiKeyInputField').value.trim();
-      store.setGeminiApiKey(key);
-      await APIClient.updateProfile({ geminiApiKey: key });
-
-      const succ = this.geminiModalEl.querySelector('#geminiKeySuccess');
-      succ.style.display = 'block';
-      setTimeout(() => this.closeGeminiKeyModal(), 1200);
-    });
-  }
-
-  openGeminiKeyModal() {
-    if (this.geminiModalEl) {
-      this.geminiModalEl.querySelector('#geminiKeyInputField').value = store.getState().geminiApiKey;
-      this.geminiModalEl.querySelector('#geminiKeySuccess').style.display = 'none';
-      this.geminiModalEl.style.display = 'flex';
-    }
-  }
-
-  closeGeminiKeyModal() {
-    if (this.geminiModalEl) this.geminiModalEl.style.display = 'none';
-  }
-
   escapeHtml(str) {
     if (!str) return '';
     return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 }
 
-function bootstrap() {
-  window.pdfForgeApp = new PDFForgeApp();
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootstrap);
-} else {
-  bootstrap();
-}
+// Bootstrap on DOM Ready
+window.addEventListener('DOMContentLoaded', () => {
+  new PDFForgeApp();
+});

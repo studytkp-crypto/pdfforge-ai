@@ -164,6 +164,10 @@ export class APIClient {
     return this.request('/admin/stats');
   }
 
+  static getAdminUsers() {
+    return this.request('/admin/users');
+  }
+
   // Study OS & Analytics
   static getStudyOsStats() {
     return this.request('/study-os/stats');

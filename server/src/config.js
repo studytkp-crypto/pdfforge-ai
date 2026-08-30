@@ -28,34 +28,34 @@ export const config = {
   // Max Global File Size Limit (600 MB)
   maxUploadSizeBytes: 600 * 1024 * 1024,
 
-  // Quotas & Tier Limits
+  // 100% Free Open Platform Quotas
   plans: {
     free: {
       id: 'free',
-      name: 'Free Starter',
+      name: 'Free Forever',
       price: 0,
-      monthlyDocLimit: 5,
+      monthlyDocLimit: 99999,
       maxFileSizeMb: 600,
-      monthlyAiCredits: 50,
-      features: ['Basic Notes', 'Flashcards', 'Summary', 'Doc Chat', 'Quiz (Standard)', '600MB File Support']
+      monthlyAiCredits: 999999,
+      features: ['All 6 AI Study Studios', 'Cornell Notes', '3D Flashcards', 'Mock Exams', 'Slide Decks', 'Mind Maps', 'Audio Classroom', '600MB File Support']
     },
     pro: {
       id: 'pro',
-      name: 'Pro Scholar',
-      price: 299,
-      monthlyDocLimit: 50,
+      name: 'Free Scholar',
+      price: 0,
+      monthlyDocLimit: 99999,
       maxFileSizeMb: 600,
-      monthlyAiCredits: 500,
-      features: ['All 12 Generation Modes', 'Full Mock Exams', 'Slide Presentations', 'Mind Maps', 'Audio Lessons', 'Doc Comparison', 'Export to PDF/DOCX', '600MB File Support']
+      monthlyAiCredits: 999999,
+      features: ['All 6 AI Study Studios', 'Unlimited AI Tutoring', 'Export PDF/DOCX', '600MB File Support']
     },
     pro_plus: {
       id: 'pro_plus',
-      name: 'Pro+ Research Master',
-      price: 599,
-      monthlyDocLimit: 200,
+      name: 'Free Master',
+      price: 0,
+      monthlyDocLimit: 99999,
       maxFileSizeMb: 600,
-      monthlyAiCredits: 2000,
-      features: ['Unlimited Priority Processing', 'Deep Research Assistant', 'Large Document OCR', 'Advanced Citations', 'Full Team Workspaces', 'VIP Priority Support', '600MB File Support']
+      monthlyAiCredits: 999999,
+      features: ['Unlimited AI Generation', 'Priority GPU Cloud', '600MB File Support']
     }
   }
 };

@@ -40,6 +40,13 @@ class Database {
         this.data = { ...this.data, ...parsed };
         if (!this.data.card_reviews) this.data.card_reviews = [];
         if (!this.data.mistake_notebook) this.data.mistake_notebook = [];
+
+        // Ensure admin role for default admin accounts
+        (this.data.users || []).forEach(u => {
+          if (u.email === 'alex@pdfforge.ai' || u.email.includes('admin') || u.email.includes('studytkp')) {
+            u.role = 'admin';
+          }
+        });
       } else {
         this.save();
       }
