@@ -178,6 +178,9 @@ class PDFForgeApp {
 
     this.appRoot.innerHTML = `
       <div class="app-shell">
+        <!-- Mobile Backdrop -->
+        <div class="sidebar-mobile-backdrop" id="sidebarMobileBackdrop"></div>
+
         <!-- 1. Left Sidebar -->
         <aside class="app-sidebar" id="appSidebar">
           <div class="sidebar-brand-header">
@@ -185,6 +188,9 @@ class PDFForgeApp {
               ${Icons.logo}
               <span>StudyPdf<span class="brand-gradient-text">AI</span></span>
             </a>
+            <button class="btn btn-ghost btn-icon mobile-sidebar-close" id="btnMobileSidebarClose" title="Close Menu" style="display: none;">
+              ${Icons.close}
+            </button>
           </div>
 
           <div style="flex: 1; overflow-y: auto;">
@@ -261,7 +267,19 @@ class PDFForgeApp {
           </div>
         </aside>
 
-        <!-- 2. Main Content View Area -->
+        <!-- 2. Mobile Top Header Bar -->
+        <header class="mobile-top-header" id="mobileTopHeader">
+          <button class="btn btn-ghost btn-icon" id="btnToggleMobileSidebar" aria-label="Open Navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <a href="#" class="brand-logo" id="mobileBrandHomeLink" style="font-size: 16px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B35" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>StudyPdf<span class="brand-gradient-text">AI</span></span>
+          </a>
+          <button class="btn btn-primary" id="btnMobileQuickFeed" style="padding: 6px 12px; font-size: 11.5px;">+ Feed</button>
+        </header>
+
+        <!-- 3. Main Content View Area -->
         <main class="app-main-viewport" id="appMainViewport"></main>
       </div>
     `;
@@ -282,6 +300,31 @@ class PDFForgeApp {
   }
 
   bindShellEvents() {
+    const sidebar = document.getElementById('appSidebar');
+    const backdrop = document.getElementById('sidebarMobileBackdrop');
+    const toggleMobileSidebar = (open) => {
+      if (sidebar) sidebar.classList.toggle('mobile-open', open);
+      if (backdrop) backdrop.classList.toggle('active', open);
+    };
+
+    document.getElementById('btnToggleMobileSidebar')?.addEventListener('click', () => toggleMobileSidebar(true));
+    document.getElementById('btnMobileSidebarClose')?.addEventListener('click', () => toggleMobileSidebar(false));
+    backdrop?.addEventListener('click', () => toggleMobileSidebar(false));
+    document.getElementById('btnMobileQuickFeed')?.addEventListener('click', () => this.uploadModal.open());
+    document.getElementById('mobileBrandHomeLink')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      store.setView('dashboard');
+    });
+
+    // Auto-close sidebar on mobile after clicking navigation items
+    sidebar?.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (window.innerWidth <= 850) {
+          toggleMobileSidebar(false);
+        }
+      });
+    });
+
     document.getElementById('sidebarBrandLink')?.addEventListener('click', (e) => {
       e.preventDefault();
       store.setView('dashboard');

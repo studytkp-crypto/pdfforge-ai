@@ -445,7 +445,7 @@ export class DocumentViewer {
           </div>
 
           ${this.isCompressedView ? `
-            <div style="display: grid; grid-template-columns: 240px 1fr; gap: 16px; background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
+            <div class="cornell-matrix-grid" style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
               <!-- Cues Column -->
               <div style="border-right: 1px solid var(--line-hairline); padding-right: 16px; display: flex; flex-direction: column; gap: 12px;">
                 <div class="font-label" style="color: var(--accent-ember);">🔑 Recall Prompts</div>
@@ -515,14 +515,14 @@ export class DocumentViewer {
             <span class="font-mono" style="font-size: 12px; color: var(--mastery-strong);">${this.cardState.masteredCount} Mastered</span>
           </div>
 
-          <div id="flashcard3dBox" style="background: var(--bg-base); border: 1.5px solid var(--line-hairline-bright); border-radius: var(--radius-md); padding: 48px 32px; min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 150ms;">
+          <div id="flashcard3dBox" style="background: var(--bg-base); border: 1.5px solid var(--line-hairline-bright); border-radius: var(--radius-md); padding: 36px 20px; min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 150ms;">
             <div class="font-label" style="margin-bottom: 14px; color: var(--accent-ember);" id="fcSideLabel">PROMPT (CLICK TO FLIP)</div>
             <div class="font-display" style="font-size: 18px; font-weight: 700; color: var(--ink-primary); line-height: 1.5;" id="fcContentText">
               ${cards[this.cardState.currentIndex]?.question || 'Loading concept prompt...'}
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
             <button class="btn btn-ghost" id="btnRateForgot" style="color: var(--mastery-weak); border-color: rgba(232,93,93,0.3);">
               ❌ Forgot
             </button>
@@ -580,7 +580,7 @@ export class DocumentViewer {
       
       container.innerHTML = `
         <div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px; flex-wrap: wrap; gap: 10px;">
             <div>
               <span class="font-label" style="color: var(--accent-ember);">Timed Examination</span>
               <h2 class="font-display" style="font-size: 18px; font-weight: 700;">Diagnostic Certification Exam</h2>
@@ -595,15 +595,13 @@ export class DocumentViewer {
             ${questions.map((q, qIdx) => `
               <div class="exam-q-box" data-q="${qIdx}" style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-sm); padding: 18px;">
                 <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary); margin-bottom: 12px;">Q${qIdx + 1}. ${this.escapeHtml(q.question)}</div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <div class="exam-options-grid" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
                   ${(q.options || []).map((opt, oIdx) => `
                     <button class="btn btn-ghost exam-opt-btn" data-q="${qIdx}" data-opt="${oIdx}" style="font-size: 12px; text-align: left; justify-content: flex-start; padding: 8px 12px;">
                       ${['A', 'B', 'C', 'D'][oIdx]}. ${this.escapeHtml(opt)}
                     </button>
                   `).join('')}
                 </div>
-                <div class="exam-feedback-strip" style="display: none; margin-top: 10px; padding: 10px; border-radius: var(--radius-xs); font-size: 12px;"></div>
-              </div>
             `).join('')}
           </div>
         </div>

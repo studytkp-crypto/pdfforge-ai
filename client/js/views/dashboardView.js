@@ -41,10 +41,10 @@ export class DashboardView {
       <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px;">
         
         <!-- 1. Header & Live Controls -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--line-hairline); padding-bottom: 20px;">
+        <div class="dash-header-bar">
           <div>
             <div class="font-label" style="margin-bottom: 6px; color: var(--accent-ember);">Spaced Repetition & Retention Engine</div>
-            <h1 class="font-display" style="font-size: 32px; font-weight: 800; color: var(--ink-primary); line-height: 1.15;">
+            <h1 class="font-display" style="font-size: clamp(26px, 5vw, 32px); font-weight: 800; color: var(--ink-primary); line-height: 1.15;">
               Study Desk
             </h1>
             <p style="font-size: 13px; color: var(--ink-muted); margin-top: 4px;">
@@ -52,7 +52,7 @@ export class DashboardView {
             </p>
           </div>
 
-          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <div class="dash-header-actions">
             ${user && user.role === 'admin' ? `
               <button class="btn btn-ghost" id="btnOpenAdminPortal" style="font-size: 11.5px; border-color: var(--accent-ember-border); color: var(--accent-ember);">
                 🛡️ Admin Registry
@@ -71,19 +71,19 @@ export class DashboardView {
         </div>
 
         <!-- 2. Hero Practice & Retention Meter (Real Dynamic Numbers) -->
-        <div class="dashboard-card" style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: center;">
+        <div class="dashboard-card hero-retention-card">
           <div>
             <div class="font-label" style="margin-bottom: 8px;">Today's Active Recall Target</div>
             <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;">
-              <span class="font-display" style="font-size: 64px; font-weight: 800; color: var(--ink-primary); line-height: 1;" id="heroReviewsDone">0</span>
-              <span class="font-mono" style="font-size: 24px; color: var(--ink-muted);" id="heroReviewsTarget">/ 20 cards</span>
+              <span class="font-display" style="font-size: clamp(44px, 8vw, 64px); font-weight: 800; color: var(--ink-primary); line-height: 1;" id="heroReviewsDone">0</span>
+              <span class="font-mono" style="font-size: clamp(18px, 4vw, 24px); color: var(--ink-muted);" id="heroReviewsTarget">/ 20 cards</span>
             </div>
             <div style="font-size: 13px; color: var(--ink-muted); margin-bottom: 20px;" id="heroReviewsSubtext">
               Real review progress based on your active document flashcards and quizzes.
             </div>
 
             <!-- Monospace Real Data Grid -->
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; border-top: 1px solid var(--line-hairline); padding-top: 16px;">
+            <div class="kpi-data-grid">
               <div>
                 <div class="font-label">Streak Active</div>
                 <div class="font-mono" style="font-size: 18px; font-weight: 700; color: var(--accent-ember); margin-top: 4px;" id="kpiStreakDays">0 Days</div>
