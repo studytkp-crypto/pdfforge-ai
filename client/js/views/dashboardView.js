@@ -353,29 +353,28 @@ export class DashboardView {
     const totalDays = 90;
     const today = new Date();
     const cells = [];
+    const activityMap = (this.studyStats && this.studyStats.activityMap) ? this.studyStats.activityMap : {};
 
     for (let i = totalDays - 1; i >= 0; i--) {
       const d = new Date(today);
       d.setDate(today.getDate() - i);
+      const dateKey = d.toISOString().split('T')[0];
       const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
-      // Calculate realistic activity levels
+      const realReviews = activityMap[dateKey] || 0;
+      
       let levelClass = '';
-      let reviews = 0;
-      if (i === 0) {
-        reviews = this.studyStats.doneToday || 4;
-        levelClass = reviews >= 15 ? 'level-3' : reviews >= 8 ? 'level-2' : reviews > 0 ? 'level-1' : '';
-      } else if (i < 14) {
-        const r = (i * 7 + 13) % 20;
-        reviews = r;
-        levelClass = r > 14 ? 'level-mastered' : r > 8 ? 'level-3' : r > 3 ? 'level-2' : 'level-1';
-      } else if (i % 3 === 0 || i % 5 === 0) {
-        reviews = (i * 3) % 12 + 2;
-        levelClass = reviews > 8 ? 'level-2' : 'level-1';
-      }
+      if (realReviews >= 15) levelClass = 'level-mastered';
+      else if (realReviews >= 8) levelClass = 'level-3';
+      else if (realReviews >= 4) levelClass = 'level-2';
+      else if (realReviews > 0) levelClass = 'level-1';
+
+      const tooltip = realReviews > 0 
+        ? `${dateStr}: ${realReviews} active recall review(s) completed` 
+        : `${dateStr}: No practice recorded`;
 
       cells.push(`
-        <div class="heatmap-cell ${levelClass}" title="${dateStr}: ${reviews} cards reviewed / recall drills" data-date="${dateStr}"></div>
+        <div class="heatmap-cell ${levelClass}" title="${tooltip}" data-date="${dateKey}" data-count="${realReviews}"></div>
       `);
     }
 

@@ -313,6 +313,8 @@ class Database {
       { label: 'Today', val: retentionRate }
     ];
 
+    const activityMap = this.get90DayActivityMap(userId);
+
     return {
       doneToday,
       targetToday,
@@ -325,8 +327,35 @@ class Database {
       totalDocuments: docs.length,
       examHorizonDays: 18,
       trajectory,
+      activityMap,
       recentDocs: docs.slice(0, 4)
     };
+  }
+
+  get90DayActivityMap(userId) {
+    const reviews = this.find('card_reviews', r => r.userId === userId || !r.userId);
+    const mistakes = this.find('mistake_notebook', m => m.userId === userId || !m.userId);
+    const activityMap = {};
+
+    reviews.forEach(r => {
+      if (r.reviewedAt) {
+        try {
+          const d = new Date(r.reviewedAt).toISOString().split('T')[0];
+          activityMap[d] = (activityMap[d] || 0) + 1;
+        } catch (e) {}
+      }
+    });
+
+    mistakes.forEach(m => {
+      if (m.date || m.createdAt) {
+        try {
+          const d = new Date(m.date || m.createdAt).toISOString().split('T')[0];
+          activityMap[d] = (activityMap[d] || 0) + 1;
+        } catch (e) {}
+      }
+    });
+
+    return activityMap;
   }
 
   recordCardReview(userId, cardId, status) {
