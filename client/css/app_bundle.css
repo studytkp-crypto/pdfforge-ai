@@ -757,8 +757,81 @@ svg, svg.icon, .icon {
   align-self: flex-end;
 }
 
-.ai-chat-input-bar {
-  padding: 14px;
-  border-top: 1px solid var(--border-subtle);
-  background: var(--bg-card);
+/* --------------------------------------------------------------------------
+   8. Upload Modal & Format-Picker Grid Styles
+   -------------------------------------------------------------------------- */
+.upload-dropzone {
+  border: 2px dashed rgba(0, 240, 255, 0.3);
+  border-radius: var(--radius-xl);
+  padding: 24px 20px;
+  text-align: center;
+  background: #080c16;
+  cursor: pointer;
+  transition: all var(--trans-fast);
 }
+
+.upload-dropzone:hover, .upload-dropzone.dragover {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 240, 255, 0.05);
+}
+
+.format-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.format-tile-card {
+  background: #080c16;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  user-select: none;
+}
+
+.format-tile-card:hover {
+  border-color: var(--accent-cyan);
+  background: #0d1424;
+}
+
+.format-tile-card.selected {
+  border-color: var(--accent-cyan);
+  background: rgba(0, 240, 255, 0.08);
+  box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+}
+
+.format-tile-card input[type="checkbox"] {
+  accent-color: var(--accent-cyan);
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}
+
+.format-name {
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.format-desc {
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.3;
+}
+
+.modal-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  background: #080c16;
+}
+

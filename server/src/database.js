@@ -18,6 +18,7 @@ class Database {
       subscriptions: [],
       usage: [],
       credit_ledger: [],
+      payments: [],
       projects: [],
       documents: [],
       generations: [],
@@ -38,6 +39,9 @@ class Database {
         this.data = { ...this.data, ...parsed };
         if (!this.data.study_os) {
           this.data.study_os = this.getDefaultStudyOs();
+        }
+        if (!this.data.payments) {
+          this.data.payments = [];
         }
       } else {
         this.save();
@@ -86,6 +90,10 @@ class Database {
     } catch (e) {
       console.warn('[DB] Save error:', e.message);
     }
+  }
+
+  saveData() {
+    this.save();
   }
 
   get(collection) {
@@ -248,6 +256,34 @@ class Database {
       timestamp: new Date().toISOString()
     };
     return this.insert('chats', msg);
+  }
+
+  getUserLedger(userId) {
+    const ledger = this.find('credit_ledger', l => l.userId === userId || !l.userId);
+    if (ledger.length === 0) {
+      return [
+        {
+          id: 'tx_init',
+          userId,
+          actionType: 'account_created',
+          creditsChanged: 50,
+          balanceAfter: 50,
+          description: 'Welcome Bonus: 50 Free AI Starter Credits',
+          timestamp: new Date().toISOString()
+        }
+      ];
+    }
+    return ledger;
+  }
+
+  recordLedgerEntry(userId, entry) {
+    const record = {
+      id: `tx_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      userId,
+      timestamp: new Date().toISOString(),
+      ...entry
+    };
+    return this.insert('credit_ledger', record);
   }
 
   async deductCreditsAtomic(userId, amount, action, metadata = {}) {
