@@ -229,6 +229,27 @@ class Database {
     return this.update('usage', u => u.userId === userId, updates);
   }
 
+  incrementUsage(userId, increments = {}) {
+    const usage = this.getUserUsage(userId);
+    if (increments.credits) usage.creditsUsedThisMonth = (usage.creditsUsedThisMonth || 0) + increments.credits;
+    if (increments.docs) usage.documentsUploadedCount = (usage.documentsUploadedCount || 0) + increments.docs;
+    this.save();
+    return usage;
+  }
+
+  addChatMessage(userId, documentId, role, message, citations = []) {
+    const msg = {
+      id: `msg_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      userId,
+      documentId,
+      role,
+      message,
+      citations,
+      timestamp: new Date().toISOString()
+    };
+    return this.insert('chats', msg);
+  }
+
   async deductCreditsAtomic(userId, amount, action, metadata = {}) {
     const usage = this.getUserUsage(userId);
     usage.creditsUsedThisMonth = (usage.creditsUsedThisMonth || 0) + amount;
