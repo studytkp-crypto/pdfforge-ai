@@ -47,7 +47,10 @@ app.use('/api/study-os', studyOsRoutes);
 app.use('/api/tutor', tutorRoutes);
 app.use('/api/planner', plannerRoutes);
 
-// Google Site Verification Endpoint
+// Google Site Verification Endpoints
+app.get('/google62d5196cc2892433.html', (req, res) => {
+  res.send('google-site-verification: google62d5196cc2892433.html');
+});
 app.get('/googleKZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c.html', (req, res) => {
   res.send('google-site-verification: googleKZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c.html');
 });
