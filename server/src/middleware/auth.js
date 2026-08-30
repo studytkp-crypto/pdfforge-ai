@@ -190,8 +190,26 @@ export function requireAdmin(req, res, next) {
  * Upload Limits Check Middleware (100% Free Platform - Unlimited)
  */
 export function checkUploadLimit(req, res, next) {
-  // Free platform - unlimited uploads allowed
   next();
+}
+
+export function checkCredits(type = 'default') {
+  return (req, res, next) => {
+    // 100% Free platform - Unlimited credits
+    next();
+  };
+}
+
+export function deductCredits(type = 'default') {
+  return (req, res, next) => {
+    next();
+  };
+}
+
+export function requirePlan(planLevel) {
+  return (req, res, next) => {
+    next();
+  };
 }
 
 export function getCreditCostForType(type) {
