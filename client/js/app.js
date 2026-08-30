@@ -1,5 +1,6 @@
 /**
  * StudyPdfAI — Master Application Bootstrap & Router
+ * Positioning: "Study once. Remember forever. My Study OS."
  */
 
 import { Icons } from './core/icons.js';
@@ -19,7 +20,7 @@ import { PdfConverterModal } from './modules/pdfConverterModal.js';
 
 class PDFForgeApp {
   constructor() {
-    window.pdfForgeApp = this; // Assigned immediately
+    window.pdfForgeApp = this;
 
     this.appRoot = document.getElementById('appRoot');
     this.authModal = new AuthModal();
@@ -38,7 +39,17 @@ class PDFForgeApp {
     store.on('modal:checkout', (plan) => this.checkoutModal.open(plan || 'pro'));
     store.on('modal:converter', () => this.pdfConverterModal.open());
 
+    this.bindGlobalShortcuts();
     this.init();
+  }
+
+  bindGlobalShortcuts() {
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        this.commandPalette.open();
+      }
+    });
   }
 
   async init() {
@@ -83,7 +94,7 @@ class PDFForgeApp {
 
     this.appRoot.innerHTML = `
       <div class="app-shell">
-        <!-- 1. Collapsible Sidebar -->
+        <!-- 1. Left Sidebar -->
         <aside class="app-sidebar" id="appSidebar">
           <div class="sidebar-brand-header">
             <a href="#" class="brand-logo" id="sidebarBrandLink">
@@ -93,22 +104,27 @@ class PDFForgeApp {
           </div>
 
           <div style="flex: 1; overflow-y: auto;">
+            <!-- Core Navigation -->
             <div class="sidebar-nav-section">
-              <div class="sidebar-heading">Main Navigation</div>
+              <div class="sidebar-heading">My Study OS</div>
               <button class="sidebar-nav-btn ${activeView === 'dashboard' ? 'active' : ''}" id="navDashBtn">
-                <div class="sidebar-btn-left">${Icons.document} <span>Dashboard</span></div>
+                <div class="sidebar-btn-left">📊 <span>Dashboard</span></div>
               </button>
               <button class="sidebar-nav-btn" id="navUploadBtn">
-                <div class="sidebar-btn-left">${Icons.upload} <span>Upload PDF</span></div>
+                <div class="sidebar-btn-left">⚡ <span>Upload PDF</span></div>
+              </button>
+              <button class="sidebar-nav-btn" id="navTutorBtn" style="color: var(--accent-violet);">
+                <div class="sidebar-btn-left">🎓 <span>AI Tutor Mode</span></div>
+                <span class="badge badge-violet">Hot</span>
               </button>
               <button class="sidebar-nav-btn" id="navConvertPdfBtn" style="color: var(--accent-cyan);">
-                <div class="sidebar-btn-left">${Icons.sparkles} <span>Convert to PDF</span></div>
-                <span class="badge badge-cyan">New</span>
+                <div class="sidebar-btn-left">✨ <span>Convert to PDF</span></div>
               </button>
             </div>
 
+            <!-- 6 Study Formats -->
             <div class="sidebar-nav-section">
-              <div class="sidebar-heading">6 AI Study Formats</div>
+              <div class="sidebar-heading">6 AI Study Studios</div>
               <button class="sidebar-nav-btn" data-gen="notes">
                 <div class="sidebar-btn-left">📝 <span>Cornell Notes</span></div>
               </button>
@@ -125,7 +141,7 @@ class PDFForgeApp {
                 <div class="sidebar-btn-left">🧠 <span>Mind Map</span></div>
               </button>
               <button class="sidebar-nav-btn" data-gen="audio_lesson">
-                <div class="sidebar-btn-left">🎙️ <span>Audio Lecture</span></div>
+                <div class="sidebar-btn-left">🎙️ <span>Audio Classroom</span></div>
               </button>
             </div>
           </div>
@@ -148,7 +164,7 @@ class PDFForgeApp {
             <div class="sidebar-user-row">
               <div class="user-avatar">${user.name ? user.name.charAt(0).toUpperCase() : 'U'}</div>
               <div style="flex: 1; overflow: hidden;">
-                <div style="font-size: var(--text-xs); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${this.escapeHtml(user.name || 'User')}</div>
+                <div style="font-size: var(--text-xs); font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${this.escapeHtml(user.name || 'Scholar')}</div>
                 <div style="font-size: 10px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${this.escapeHtml(user.email)}</div>
               </div>
               <button class="btn btn-ghost btn-icon" id="btnLogoutBtn" title="Sign Out">
@@ -186,6 +202,14 @@ class PDFForgeApp {
     document.getElementById('navConvertPdfBtn')?.addEventListener('click', () => this.pdfConverterModal.open());
     document.getElementById('btnUpgradeSidebar')?.addEventListener('click', () => this.billingModal.open());
 
+    document.getElementById('navTutorBtn')?.addEventListener('click', () => {
+      store.setView('dashboard');
+      setTimeout(() => {
+        const dash = new DashboardView(document.getElementById('appMainViewport'));
+        dash.openTutorModal();
+      }, 100);
+    });
+
     document.getElementById('btnLogoutBtn')?.addEventListener('click', () => {
       store.logout();
       store.setView('landing');
@@ -222,7 +246,7 @@ class PDFForgeApp {
 
         <div class="modal-body">
           <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: 14px;">
-            Enter your free Google AI Studio Gemini API key to activate full grounded AI features:
+            Enter your free Google AI Studio Gemini API key to activate full grounded AI reasoning:
           </p>
 
           <div style="margin-bottom: 14px;">

@@ -163,4 +163,65 @@ export class APIClient {
   static getAdminStats() {
     return this.request('/admin/stats');
   }
+
+  // Study OS & Analytics
+  static getStudyOsStats() {
+    return this.request('/study-os/stats');
+  }
+
+  static toggleStudyTask(taskId, done) {
+    return this.request('/study-os/task-toggle', {
+      method: 'POST',
+      body: JSON.stringify({ taskId, done })
+    });
+  }
+
+  static logMistake(mistakeData) {
+    return this.request('/study-os/mistake', {
+      method: 'POST',
+      body: JSON.stringify(mistakeData)
+    });
+  }
+
+  static getMistakes() {
+    return this.request('/study-os/mistakes');
+  }
+
+  static updateExamCountdown(examName, targetDate) {
+    return this.request('/study-os/countdown', {
+      method: 'POST',
+      body: JSON.stringify({ examName, targetDate })
+    });
+  }
+
+  // AI Tutor Mode
+  static getTutorLesson(documentId, topicIndex, level, language) {
+    return this.request('/tutor/teach', {
+      method: 'POST',
+      body: JSON.stringify({ documentId, topicIndex, level, language })
+    });
+  }
+
+  static getTutorReteach(question, userAnswer, correctAnswer, level, language) {
+    return this.request('/tutor/reteach', {
+      method: 'POST',
+      body: JSON.stringify({ question, userAnswer, correctAnswer, level, language })
+    });
+  }
+
+  // Exam Planner & Formula Sheet
+  static generateStudyPlan(examName, subjects, durationDays, dailyHours) {
+    return this.request('/planner/generate', {
+      method: 'POST',
+      body: JSON.stringify({ examName, subjects, durationDays, dailyHours })
+    });
+  }
+
+  static generateFormulaSheet(documentId) {
+    return this.request('/planner/formula-sheet', {
+      method: 'POST',
+      body: JSON.stringify({ documentId })
+    });
+  }
 }
+

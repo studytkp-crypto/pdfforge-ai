@@ -15,6 +15,9 @@ import billingRoutes from './routes/billingRoutes.js';
 import adminRoutes from './routes/adminRoutes.js';
 import queueRoutes from './routes/queueRoutes.js';
 import convertRoutes from './routes/convertRoutes.js';
+import studyOsRoutes from './routes/studyOsRoutes.js';
+import tutorRoutes from './routes/tutorRoutes.js';
+import plannerRoutes from './routes/plannerRoutes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,6 +43,9 @@ app.use('/api/billing', billingRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/queue', queueRoutes);
 app.use('/api/convert', convertRoutes);
+app.use('/api/study-os', studyOsRoutes);
+app.use('/api/tutor', tutorRoutes);
+app.use('/api/planner', plannerRoutes);
 
 // Health Check
 app.get('/api/health', (req, res) => {
