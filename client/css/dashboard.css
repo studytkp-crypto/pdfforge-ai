@@ -1,7 +1,5 @@
 /* ==========================================================================
-   StudyPdfAI — Study Desk Dashboard & Workspace Shell
-   Theme: Void (#0A0A0F) with Frosted Glass (#161622), Signature Violet (#7C5CFF),
-          Retained Emerald (#3ECF8E), Fading Amber (#F5A623), Weak Rose (#FF6B6B)
+   StudyPdfAI — Premium Dark Mode Dashboard & Workspace Shell
    ========================================================================== */
 
 .app-shell {
@@ -18,8 +16,8 @@
 .app-sidebar {
   width: 260px;
   min-width: 260px;
-  background: var(--bg-sidebar);
-  border-right: 1px solid var(--border-subtle);
+  background: #080c16;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -29,7 +27,7 @@
 
 .sidebar-brand-header {
   padding: 18px 20px;
-  border-bottom: 1px solid var(--border-subtle);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -85,9 +83,9 @@
 }
 
 .sidebar-nav-btn.active {
-  background: rgba(124, 92, 255, 0.12);
-  border-color: rgba(124, 92, 255, 0.35);
-  color: var(--accent-violet);
+  background: rgba(0, 240, 255, 0.08);
+  border-color: rgba(0, 240, 255, 0.3);
+  color: var(--accent-cyan);
   font-weight: 700;
 }
 
@@ -107,16 +105,16 @@
 /* Sidebar Bottom Footer */
 .sidebar-footer {
   padding: 14px;
-  border-top: 1px solid var(--border-subtle);
-  background: #0A0A0F;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #050810;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 .credit-counter-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-default);
+  background: #0d1322;
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-lg);
   padding: 12px 14px;
 }
@@ -132,14 +130,14 @@
 
 .credit-progress-bar {
   height: 5px;
-  background: #0A0A0F;
+  background: #060911;
   border-radius: var(--radius-full);
   overflow: hidden;
 }
 
 .credit-progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent-violet), var(--accent-emerald));
+  background: linear-gradient(90deg, var(--accent-cyan), var(--accent-violet));
   border-radius: var(--radius-full);
 }
 
@@ -153,408 +151,166 @@
   width: 32px;
   height: 32px;
   border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--accent-violet), #4A33B3);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--accent-cyan), var(--accent-violet));
+  color: #030712;
   font-weight: 800;
   font-size: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 12px rgba(124, 92, 255, 0.4);
 }
 
 /* --------------------------------------------------------------------------
-   2. Main Dashboard Canvas Viewport
+   2. Main Dashboard Canvas
    -------------------------------------------------------------------------- */
 .app-main-viewport {
   flex: 1;
   overflow-y: auto;
   padding: 32px 40px;
-  background: var(--bg-app);
-  background-image: radial-gradient(circle at 50% 0%, rgba(124, 92, 255, 0.06), transparent 70%);
+  background: #060911;
+  background-image: radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.03), transparent 70%);
 }
 
-.dash-header-bar {
+.dashboard-hero {
+  background: linear-gradient(135deg, #0d1424, #080c16);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  border-radius: var(--radius-xl);
+  padding: 24px 30px;
+  margin-bottom: 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.dash-header-actions {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-/* --------------------------------------------------------------------------
-   3. HERO: .hero-retention-card & KPIs
-   -------------------------------------------------------------------------- */
-.dashboard-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-md);
-}
-
-.hero-retention-card {
-  background: rgba(20, 20, 31, 0.65) !important;
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(124, 92, 255, 0.25) !important;
-  border-radius: var(--radius-2xl);
-  padding: 32px;
-  margin-bottom: 28px;
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 32px;
-  align-items: center;
-  box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.6), 0 0 30px -5px rgba(124, 92, 255, 0.15);
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-retention-card::before {
-  content: '';
-  position: absolute;
-  top: -40px;
-  left: -40px;
-  width: 260px;
-  height: 260px;
-  background: radial-gradient(circle, rgba(124, 92, 255, 0.18) 0%, transparent 70%);
-  pointer-events: none;
-  z-index: 0;
-}
-
-.hero-retention-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-#heroReviewsDone {
-  font-family: var(--font-display) !important;
-  font-size: clamp(56px, 8vw, 72px) !important;
-  font-weight: 400 !important;
-  line-height: 0.95 !important;
-  letter-spacing: -0.04em !important;
-  color: #FFFFFF !important;
-  text-shadow: 0 0 24px rgba(124, 92, 255, 0.3);
-}
-
-#heroReviewsTarget {
-  font-family: var(--font-sans) !important;
-  font-size: clamp(18px, 3.5vw, 24px) !important;
-  font-weight: 400 !important;
-  color: var(--text-secondary) !important;
-  margin-left: 6px;
-}
-
-.kpi-data-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 16px;
-  border-top: 1px solid var(--border-subtle);
-  padding-top: 18px;
-  margin-top: 18px;
-}
-
-/* Ebbinghaus Memory Trajectory Card */
-#decayCurveContainer {
-  background: rgba(14, 14, 23, 0.7) !important;
-  border: 1px solid rgba(232, 230, 240, 0.1) !important;
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(12px);
-  padding: 20px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-}
-
-/* --------------------------------------------------------------------------
-   4. SIGNATURE MEMORY CONSTELLATION SECTION
-   -------------------------------------------------------------------------- */
-.memory-constellation-section {
-  position: relative;
-  width: 100%;
-  height: 220px;
-  border-radius: var(--radius-xl);
-  overflow: hidden;
-  background: radial-gradient(circle at 50% 50%, #151524 0%, #0A0A0F 90%);
-  border: 1px solid rgba(124, 92, 255, 0.25);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  margin-bottom: 28px;
+}
+
+.dashboard-hero-title {
+  font-size: 24px;
+  font-weight: 900;
+  margin-bottom: 4px;
+}
+
+.dashboard-hero-sub {
+  color: var(--text-secondary);
+  font-size: 13px;
+  max-width: 540px;
+}
+
+/* 6 Study Format Quick Action Cards */
+.quick-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.quick-action-card {
+  background: #0c1220;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  padding: 18px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.quick-action-card:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 240, 255, 0.15);
+  background: #111a2e;
+}
+
+.quick-action-card .qa-icon-bubble {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  background: #080c16;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 4px;
+}
+
+.quick-action-card .qa-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+.quick-action-card .qa-desc {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* Document Library Cards */
+.docs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 20px;
+}
+
+.doc-card {
+  background: #0c1220;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: var(--radius-xl);
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 150px;
+}
+
+.doc-card:hover {
+  border-color: var(--accent-cyan);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  background: #111a2e;
+}
+
+.doc-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.doc-card-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-primary);
+  line-height: 1.4;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.doc-card-summary {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin-bottom: 14px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.doc-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24px 32px;
-}
-
-.constellation-canvas-bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.constellation-info-overlay {
-  position: relative;
-  z-index: 10;
-  max-width: 480px;
-}
-
-.constellation-stats-badge {
-  position: relative;
-  z-index: 10;
-  display: flex;
-  gap: 14px;
-  background: rgba(22, 22, 34, 0.85);
-  backdrop-filter: blur(16px);
-  padding: 14px 20px;
-  border-radius: var(--radius-lg);
-  border: 1px solid rgba(124, 92, 255, 0.35);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-}
-
-/* --------------------------------------------------------------------------
-   5. REVISION ENGINE: 4 Stages with Colored Dots & Glow
-   -------------------------------------------------------------------------- */
-.revision-stages-strip {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-top: 14px;
-}
-
-.revision-stage-card {
-  background: rgba(22, 22, 34, 0.72) !important;
-  border: 1px solid var(--border-default) !important;
-  border-radius: var(--radius-lg) !important;
-  padding: 20px !important;
-  backdrop-filter: blur(16px);
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
-  position: relative;
-  overflow: hidden;
-}
-
-.revision-stage-card:hover {
-  transform: translateY(-4px);
-  border-color: rgba(124, 92, 255, 0.45) !important;
-  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.7);
-}
-
-.revision-stage-card:nth-child(1):hover {
-  border-color: rgba(62, 207, 142, 0.5) !important;
-  box-shadow: 0 12px 32px -8px rgba(62, 207, 142, 0.3);
-}
-
-.revision-stage-card:nth-child(2):hover {
-  border-color: rgba(245, 166, 35, 0.5) !important;
-  box-shadow: 0 12px 32px -8px rgba(245, 166, 35, 0.25);
-}
-
-.revision-stage-card:nth-child(3):hover {
-  border-color: rgba(255, 107, 107, 0.5) !important;
-  box-shadow: 0 12px 32px -8px rgba(255, 107, 107, 0.3);
-}
-
-.revision-stage-card:nth-child(4) {
-  border-color: rgba(124, 92, 255, 0.4) !important;
-  background: rgba(26, 26, 42, 0.8) !important;
-}
-
-.revision-stage-card:nth-child(4):hover {
-  box-shadow: 0 12px 32px -8px rgba(124, 92, 255, 0.35);
-}
-
-#btnStartDueReviews {
-  background: linear-gradient(135deg, #7C5CFF, #5D3DF2) !important;
-  border-color: rgba(124, 92, 255, 0.4) !important;
-  color: #FFFFFF !important;
-  font-weight: 700 !important;
-  border-radius: var(--radius-lg) !important;
-  padding: 8px 14px !important;
-  box-shadow: 0 4px 14px rgba(124, 92, 255, 0.35) !important;
-  transition: all 0.2s ease !important;
-}
-
-#btnStartDueReviews:hover {
-  box-shadow: 0 6px 20px rgba(124, 92, 255, 0.5) !important;
-  transform: translateY(-1px);
-}
-
-/* --------------------------------------------------------------------------
-   6. 90-DAY STUDY CONSISTENCY & RETENTION HEATMAP
-   -------------------------------------------------------------------------- */
-.study-heatmap-container {
-  background: rgba(22, 22, 34, 0.72) !important;
-  border: 1px solid var(--border-default) !important;
-  border-radius: var(--radius-xl) !important;
-  padding: 24px 28px !important;
-  backdrop-filter: blur(16px);
-  position: relative;
-}
-
-.heatmap-grid {
-  display: grid;
-  grid-template-columns: repeat(15, 1fr);
-  gap: 6px;
-  padding: 12px 0 6px;
-}
-
-.heatmap-cell {
-  aspect-ratio: 1;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.04);
-  cursor: pointer;
-  position: relative;
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
-}
-
-.heatmap-cell:hover, .heatmap-cell:focus-visible, .heatmap-cell.active-zoom {
-  transform: scale(1.65);
-  z-index: 50;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.8), 0 0 14px var(--accent-emerald);
-}
-
-.heatmap-cell.level-1 { background: rgba(62, 207, 142, 0.25); }
-.heatmap-cell.level-2 { background: rgba(62, 207, 142, 0.50); }
-.heatmap-cell.level-3 { background: rgba(62, 207, 142, 0.75); }
-.heatmap-cell.level-mastered { 
-  background: #3ECF8E; 
-  box-shadow: 0 0 10px rgba(62, 207, 142, 0.4); 
-}
-
-/* Positioned Tooltip Popover */
-.matrix-tooltip-popover {
-  position: absolute;
-  z-index: 100;
-  background: rgba(18, 18, 28, 0.96);
-  border: 1px solid rgba(124, 92, 255, 0.45);
-  backdrop-filter: blur(16px);
-  padding: 10px 14px;
-  border-radius: var(--radius-md);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-  pointer-events: none;
-  font-size: 11.5px;
-  color: var(--text-primary);
-  white-space: nowrap;
-  animation: fadeInPop 0.2s ease;
-}
-
-@keyframes fadeInPop {
-  from { opacity: 0; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-/* --------------------------------------------------------------------------
-   7. LO-FI STUDY RADIO PILL (FIXED BOTTOM-RIGHT)
-   -------------------------------------------------------------------------- */
-.lofi-pill-player {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 999;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 18px 9px 12px;
-  border-radius: var(--radius-full);
-  background: rgba(22, 22, 34, 0.85);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid var(--border-default);
-  box-shadow: var(--shadow-xl);
-  cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-}
-
-.lofi-pill-player:hover {
-  border-color: var(--accent-violet);
-  transform: translateY(-2px);
-  box-shadow: 0 0 24px -4px rgba(124, 92, 255, 0.4);
-}
-
-.lofi-pill-player.playing {
-  border-color: rgba(62, 207, 142, 0.5);
-  box-shadow: 0 0 28px -4px rgba(62, 207, 142, 0.35);
-}
-
-.lofi-play-btn {
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--accent-violet);
-  display: grid;
-  place-items: center;
-  transition: background 0.2s;
-  flex-shrink: 0;
-}
-
-.lofi-pill-player.playing .lofi-play-btn {
-  background: var(--accent-emerald);
-}
-
-.lofi-play-btn svg {
-  width: 13px;
-  height: 13px;
-  fill: #FFFFFF;
-}
-
-.lofi-waveform {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  height: 12px;
-  margin-left: 2px;
-}
-
-.lofi-wave-bar {
-  width: 2.5px;
-  height: 3px;
-  background: var(--text-tertiary);
-  border-radius: 2px;
-  transition: height 0.2s;
-}
-
-.lofi-pill-player.playing .lofi-wave-bar {
-  background: var(--accent-emerald);
-  animation: lofiWave 1.2s infinite ease-in-out;
-}
-
-.lofi-pill-player.playing .lofi-wave-bar:nth-child(1) { animation-delay: 0.0s; }
-.lofi-pill-player.playing .lofi-wave-bar:nth-child(2) { animation-delay: 0.2s; }
-.lofi-pill-player.playing .lofi-wave-bar:nth-child(3) { animation-delay: 0.4s; }
-.lofi-pill-player.playing .lofi-wave-bar:nth-child(4) { animation-delay: 0.1s; }
-
-@keyframes lofiWave {
-  0%, 100% { height: 3px; }
-  50% { height: 12px; }
-}
-
-/* --------------------------------------------------------------------------
-   8. Responsive Reflows
-   -------------------------------------------------------------------------- */
-@media (max-width: 900px) {
-  .hero-retention-card {
-    grid-template-columns: 1fr;
-  }
-  .revision-stages-strip {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .revision-stages-strip {
-    grid-template-columns: 1fr;
-  }
-  .heatmap-grid {
-    grid-template-columns: repeat(10, 1fr);
-  }
-  .app-main-viewport {
-    padding: 20px 16px;
-  }
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+  font-size: 11px;
+  color: var(--text-tertiary);
 }

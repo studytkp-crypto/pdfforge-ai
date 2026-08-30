@@ -159,12 +159,12 @@ export class APIClient {
     });
   }
 
-  static generateOutput(documentId, type, parameters = {}, secondaryDocumentId = null) {
-    return this.generateContent(documentId, type, parameters, secondaryDocumentId);
+  static generateOutput(documentId, type, parameters = {}) {
+    return this.generateContent(documentId, type, parameters);
   }
 
-  static generate(documentId, type, parameters = {}, secondaryDocumentId = null) {
-    return this.generateContent(documentId, type, parameters, secondaryDocumentId);
+  static generate(documentId, type, parameters = {}) {
+    return this.generateContent(documentId, type, parameters);
   }
 
   static sendChatMessage(documentId, question) {

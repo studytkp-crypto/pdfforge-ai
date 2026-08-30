@@ -9,7 +9,6 @@ import { store } from './core/state.js';
 import { APIClient } from './core/api.js';
 import { LandingView } from './views/landingView.js';
 import { DashboardView } from './views/dashboardView.js';
-import { StudyDeskView } from './views/studyDeskView.js';
 import { DocumentViewer } from './views/documentViewer.js';
 import { AdminView } from './views/adminView.js';
 import { AuthModal } from './views/authView.js';
@@ -221,10 +220,6 @@ class PDFForgeApp {
               <button class="sidebar-nav-btn ${activeView === 'dashboard' ? 'active' : ''}" id="navDashBtn">
                 <div class="sidebar-btn-left">📊 <span>Dashboard</span></div>
               </button>
-              <button class="sidebar-nav-btn ${activeView === 'studydesk' ? 'active' : ''}" id="navDeskBtn" style="color: var(--accent-violet);">
-                <div class="sidebar-btn-left">🌌 <span>Study Desk & Memory</span></div>
-                <span class="badge badge-violet">New</span>
-              </button>
               <button class="sidebar-nav-btn" id="navUploadBtn">
                 <div class="sidebar-btn-left">⚡ <span>Upload PDF</span></div>
               </button>
@@ -326,9 +321,6 @@ class PDFForgeApp {
     if (activeView === 'dashboard') {
       const dash = new DashboardView(viewport);
       dash.render();
-    } else if (activeView === 'studydesk') {
-      const desk = new StudyDeskView(viewport);
-      desk.render();
     } else if (activeView === 'viewer') {
       const viewer = new DocumentViewer(viewport);
       viewer.render();
@@ -370,7 +362,6 @@ class PDFForgeApp {
     });
 
     document.getElementById('navDashBtn')?.addEventListener('click', () => store.setView('dashboard'));
-    document.getElementById('navDeskBtn')?.addEventListener('click', () => store.setView('studydesk'));
     document.getElementById('navUploadBtn')?.addEventListener('click', () => this.uploadModal.open());
     document.getElementById('navConvertPdfBtn')?.addEventListener('click', () => this.pdfConverterModal.open());
     document.getElementById('navAdminBtn')?.addEventListener('click', () => store.setView('admin'));

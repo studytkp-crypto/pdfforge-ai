@@ -1,64 +1,47 @@
 /* ==========================================================================
    StudyPdfAI — Signature Visual Identity & Design System
-   Positioning: "Study once. Remember forever. My Study OS."
-   Palette: Void (#0A0A0F), Glass (#161622), Signature Violet (#7C5CFF),
-            Retained Emerald (#3ECF8E), Fading Amber (#F5A623), Weak Rose (#FF6B6B)
+   Positioning: "One document. Every study format."
    ========================================================================== */
 
 :root {
-  /* Signature Brand Palette (Replaced Tokens as per Design Direction) */
-  --bg-app: #0A0A0F;
-  --bg-sidebar: #0d0d14;
-  --bg-surface: #161622;
-  --bg-surface-hover: #1f1f30;
-  --bg-surface-active: #28283e;
-  --bg-surface-raised: rgba(26, 26, 40, 0.65);
-  --bg-card: #14141f;
-  --bg-input: #0e0e17;
-  --bg-overlay: rgba(10, 10, 15, 0.88);
-  --bg-base: #10101a;
+  /* Signature Brand Palette (Deep Obsidian + Electric Cyber Cyan & Vivid Violet) */
+  --bg-app: #060911;
+  --bg-sidebar: #0a0e1a;
+  --bg-surface: #0f1524;
+  --bg-surface-hover: #161e33;
+  --bg-surface-active: #1d2742;
+  --bg-card: #0d1322;
+  --bg-input: #080c16;
+  --bg-overlay: rgba(3, 6, 12, 0.88);
 
   /* Glassmorphism & Borders */
-  --border-subtle: rgba(232, 230, 240, 0.08);
-  --border-default: rgba(232, 230, 240, 0.14);
-  --border-focus: #7C5CFF;
-  --border-glow: rgba(124, 92, 255, 0.35);
-  --line-hairline: rgba(232, 230, 240, 0.1);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-default: rgba(255, 255, 255, 0.14);
+  --border-focus: #00f0ff;
+  --border-glow: rgba(0, 240, 255, 0.35);
 
   /* Signature Accents */
-  --accent-cyan: #7C5CFF; /* Signature Violet (variable kept for compat) */
-  --accent-cyan-subtle: rgba(124, 92, 255, 0.14);
-  --accent-violet: #7C5CFF;
-  --accent-violet-subtle: rgba(124, 92, 255, 0.14);
-  --accent-blue: #7C5CFF;
-  --accent-blue-subtle: rgba(124, 92, 255, 0.12);
-  --accent-emerald: #3ECF8E; /* Strong/Retained State */
-  --accent-emerald-subtle: rgba(62, 207, 142, 0.14);
-  --accent-amber: #F5A623; /* Fading/Due State */
-  --accent-amber-subtle: rgba(245, 166, 35, 0.14);
-  --accent-rose: #FF6B6B; /* Weak Concepts State */
-  --accent-rose-subtle: rgba(255, 107, 107, 0.14);
-  --accent-ember: #7C5CFF;
-  --accent-ember-border: rgba(124, 92, 255, 0.3);
-
-  /* Mastery State Aliases */
-  --mastery-strong: #3ECF8E;
-  --mastery-fading: #F5A623;
-  --mastery-weak: #FF6B6B;
+  --accent-cyan: #00f0ff;
+  --accent-cyan-subtle: rgba(0, 240, 255, 0.12);
+  --accent-violet: #8b5cf6;
+  --accent-violet-subtle: rgba(139, 92, 246, 0.14);
+  --accent-blue: #38bdf8;
+  --accent-blue-subtle: rgba(56, 189, 248, 0.12);
+  --accent-emerald: #10b981;
+  --accent-emerald-subtle: rgba(16, 185, 129, 0.14);
+  --accent-amber: #f59e0b;
+  --accent-amber-subtle: rgba(245, 158, 11, 0.14);
+  --accent-rose: #f43f5e;
+  --accent-rose-subtle: rgba(244, 63, 94, 0.14);
 
   /* Typography */
-  --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  --font-mono: 'Fira Code', 'Consolas', monospace;
 
-  /* Text & Ink Tokens */
-  --text-primary: #E8E6F0;
-  --text-secondary: #9B98AE;
-  --text-tertiary: #6B6880;
-  --text-inverse: #0A0A0F;
-  --ink-primary: #E8E6F0;
-  --ink-muted: #9B98AE;
-  --ink-faint: #6B6880;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-tertiary: #64748b;
+  --text-inverse: #030712;
 
   --text-xs: 12px;
   --text-sm: 13.5px;
@@ -101,8 +84,8 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
   --shadow-lg: 0 10px 24px rgba(0, 0, 0, 0.6);
   --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.75);
-  --glow-cyan: 0 0 24px rgba(124, 92, 255, 0.25);
-  --glow-violet: 0 0 24px rgba(124, 92, 255, 0.35);
+  --glow-cyan: 0 0 24px rgba(0, 240, 255, 0.25);
+  --glow-violet: 0 0 24px rgba(139, 92, 246, 0.3);
 
   /* Transitions */
   --trans-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
@@ -134,12 +117,6 @@ body {
   overflow-x: hidden;
 }
 
-/* Accessible Focus States */
-:focus-visible {
-  outline: 2px solid var(--accent-violet);
-  outline-offset: 3px;
-}
-
 /* Universal SVG Icon Sizing & Clean Vector Line Styles */
 svg.icon, .icon, svg {
   max-width: 24px;
@@ -161,24 +138,8 @@ h1, h2, h3, h4, h5, h6 {
   line-height: 1.25;
 }
 
-.font-display {
-  font-family: var(--font-display);
-}
-
-.font-mono {
-  font-family: var(--font-mono);
-}
-
-.font-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-tertiary);
-}
-
 .brand-gradient-text {
-  background: linear-gradient(135deg, #7C5CFF 0%, #3ECF8E 100%);
+  background: linear-gradient(135deg, #00f0ff 0%, #8b5cf6 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -214,32 +175,32 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #7C5CFF, #5D3DF2);
-  border-color: rgba(124, 92, 255, 0.4);
-  color: #FFFFFF;
-  font-weight: var(--weight-bold);
-  box-shadow: 0 4px 14px rgba(124, 92, 255, 0.3);
+  background: linear-gradient(135deg, #00f0ff, #0284c7);
+  border-color: rgba(0, 240, 255, 0.4);
+  color: #030712;
+  font-weight: var(--weight-extrabold);
+  box-shadow: 0 4px 14px rgba(0, 240, 255, 0.25);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(135deg, #9074FF, #7C5CFF);
-  box-shadow: 0 6px 20px rgba(124, 92, 255, 0.45);
-  border-color: #7C5CFF;
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #38bdf8, #00f0ff);
+  box-shadow: 0 6px 20px rgba(0, 240, 255, 0.4);
+  border-color: #00f0ff;
+  color: #030712;
 }
 
 .btn-violet {
-  background: linear-gradient(135deg, #7C5CFF, #5D3DF2);
-  border-color: rgba(124, 92, 255, 0.4);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  border-color: rgba(139, 92, 246, 0.4);
+  color: #ffffff;
   font-weight: var(--weight-bold);
-  box-shadow: 0 4px 14px rgba(124, 92, 255, 0.3);
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
 }
 
 .btn-violet:hover {
-  background: linear-gradient(135deg, #9074FF, #7C5CFF);
-  box-shadow: 0 6px 20px rgba(124, 92, 255, 0.45);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #a78bfa, #8b5cf6);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.45);
+  color: #ffffff;
 }
 
 .btn-ghost {
@@ -275,37 +236,31 @@ h1, h2, h3, h4, h5, h6 {
 .badge-cyan {
   background: var(--accent-cyan-subtle);
   color: var(--accent-cyan);
-  border: 1px solid rgba(124, 92, 255, 0.3);
+  border: 1px solid rgba(0, 240, 255, 0.3);
 }
 
 .badge-violet {
   background: var(--accent-violet-subtle);
   color: var(--accent-violet);
-  border: 1px solid rgba(124, 92, 255, 0.3);
+  border: 1px solid rgba(139, 92, 246, 0.3);
 }
 
 .badge-emerald {
   background: var(--accent-emerald-subtle);
   color: var(--accent-emerald);
-  border: 1px solid rgba(62, 207, 142, 0.3);
-}
-
-.badge-green {
-  background: var(--accent-emerald-subtle);
-  color: var(--accent-emerald);
-  border: 1px solid rgba(62, 207, 142, 0.3);
+  border: 1px solid rgba(16, 185, 129, 0.3);
 }
 
 .badge-amber {
   background: var(--accent-amber-subtle);
   color: var(--accent-amber);
-  border: 1px solid rgba(245, 166, 35, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.3);
 }
 
 .badge-rose {
   background: var(--accent-rose-subtle);
   color: var(--accent-rose);
-  border: 1px solid rgba(255, 107, 107, 0.3);
+  border: 1px solid rgba(244, 63, 94, 0.3);
 }
 
 /* Inputs */
@@ -324,7 +279,7 @@ h1, h2, h3, h4, h5, h6 {
 .input:focus {
   outline: none;
   border-color: var(--border-focus);
-  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.2);
+  box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
 }
 
 /* Modals */
@@ -332,8 +287,7 @@ h1, h2, h3, h4, h5, h6 {
   position: fixed;
   inset: 0;
   background: var(--bg-overlay);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(12px);
   z-index: var(--z-modal);
   display: flex;
   align-items: center;
