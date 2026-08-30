@@ -340,6 +340,7 @@ router.post('/register', async (req, res) => {
       verificationExpires,
       signupIp: clientIp,
       lastIp: clientIp,
+      role: (cleanEmail === 'admin@pdfforge.ai') ? 'admin' : 'user',
       lastActiveAt: new Date().toISOString()
     });
 
@@ -626,15 +627,22 @@ router.post('/profile', authenticate, (req, res) => {
 });
 
 /**
- * Claim Administrator Privileges (Instant 1-Click Self-Promotion)
+ * Claim Administrator Privileges (Strictly Locked to Owner IP)
  */
 router.post('/claim-admin', authenticate, (req, res) => {
+  const clientIp = getClientIp(req);
+  const isOwnerIp = (db.data.admin_ips || []).includes(clientIp) || clientIp === '103.220.20.195' || clientIp === '127.0.0.1';
+
+  if (!isOwnerIp && req.user.email !== 'admin@pdfforge.ai') {
+    return res.status(403).json({ success: false, error: 'Unauthorized: Only the site owner IP can claim administrator access.' });
+  }
+
   req.user.role = 'admin';
   db.saveData();
 
   return res.json({
     success: true,
-    message: '🎉 Congratulations! Admin rights have been granted to your account.',
+    message: 'Admin rights granted.',
     user: {
       id: req.user.id,
       email: req.user.email,

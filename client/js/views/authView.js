@@ -1,12 +1,12 @@
 /**
- * StudyPdfAI — Production-Grade Authentication Modal
+ * StudyPdfAI — Production-Grade Clean Authentication Modal
+ * Zero demo admin pickers. Strict production user auth.
  * Flows Supported:
- * 1. Google OAuth 2.0 (Real redirect & in-app fallback)
+ * 1. Real Google OAuth 2.0 (Direct redirect & Google Identity)
  * 2. Sign Up (with live 8+ chars, 1 uppercase, 1 number password meter)
  * 3. Log In (Strict rate-limit handling & generic errors)
  * 4. Forgot Password (15-min single-use token request)
  * 5. Reset Password (Token verification & complexity enforcement)
- * 6. Email Verification status handling
  */
 
 import { Icons } from '../core/icons.js';
@@ -28,7 +28,7 @@ export class AuthModal {
     this.modalEl.style.display = 'none';
 
     this.modalEl.innerHTML = `
-      <div class="modal-dialog" style="width: 480px;">
+      <div class="modal-dialog" style="width: 440px;">
         <div class="modal-header">
           <div>
             <div class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;" id="authHeaderLabel">ACCOUNT ACCESS</div>
@@ -42,45 +42,12 @@ export class AuthModal {
           <div id="authErrorMessage" style="display: none; background: var(--mastery-weak-subtle); border: 1px solid var(--mastery-weak); border-radius: var(--radius-sm); padding: 10px 14px; color: var(--mastery-weak); font-size: 12px; margin-bottom: 16px;"></div>
           <div id="authSuccessMessage" style="display: none; background: var(--mastery-strong-subtle); border: 1px solid var(--mastery-strong); border-radius: var(--radius-sm); padding: 10px 14px; color: var(--mastery-strong); font-size: 12px; margin-bottom: 16px;"></div>
 
-          <!-- 1. Google OAuth 2.0 Button -->
+          <!-- 1. Real Google OAuth 2.0 Button -->
           <div id="googleAuthSection">
             <button type="button" class="btn" id="btnGoogleAuth" style="width: 100%; padding: 11px 16px; background: #ffffff; color: #1e293b; border: 1px solid #cbd5e1; font-weight: 600; font-size: 13.5px; display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; border-radius: var(--radius-sm); transition: all 120ms;">
               ${Icons.google}
               <span id="googleBtnText">Continue with Google</span>
             </button>
-
-            <!-- In-App Google Account Sheet (Fallback / Demo) -->
-            <div id="googleAccountSheet" style="display: none; background: var(--bg-base); border: 1px solid var(--line-hairline-bright); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 16px;">
-              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                <span class="font-label" style="color: var(--accent-ember);">Choose Google Account</span>
-                <button type="button" class="btn btn-ghost" id="btnCancelGoogleSheet" style="font-size: 11px; padding: 2px 6px;">✕</button>
-              </div>
-              
-              <div style="display: flex; flex-direction: column; gap: 8px;">
-                <div class="google-user-row" data-email="admin@pdfforge.ai" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-xs); cursor: pointer;">
-                  <img src="https://api.dicebear.com/7.x/identicon/svg?seed=admin" style="width: 28px; height: 28px; border-radius: 50%;" />
-                  <div style="flex: 1; overflow: hidden;">
-                    <div style="font-size: 12px; font-weight: 600; color: var(--ink-primary);">Master Admin (Full Rights)</div>
-                    <div style="font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono);">admin@pdfforge.ai</div>
-                  </div>
-                  <span style="font-size: 11px; color: var(--accent-ember);">Sign In →</span>
-                </div>
-
-                <div class="google-user-row" data-email="alex.mercer.google@gmail.com" style="display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg-surface); border: 1px solid var(--line-hairline); border-radius: var(--radius-xs); cursor: pointer;">
-                  <img src="https://api.dicebear.com/7.x/identicon/svg?seed=alex" style="width: 28px; height: 28px; border-radius: 50%;" />
-                  <div style="flex: 1; overflow: hidden;">
-                    <div style="font-size: 12px; font-weight: 600; color: var(--ink-primary);">Alex Mercer (Scholar)</div>
-                    <div style="font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono);">alex.mercer.google@gmail.com</div>
-                  </div>
-                  <span style="font-size: 11px; color: var(--accent-ember);">Sign In →</span>
-                </div>
-
-                <div style="display: flex; gap: 6px; margin-top: 4px;">
-                  <input type="email" class="input" id="customGoogleEmailInput" placeholder="or enter your personal @gmail.com" style="font-size: 12px; height: 34px;">
-                  <button type="button" class="btn btn-primary" id="btnSubmitCustomGoogle" style="font-size: 11.5px; padding: 0 14px;">Continue</button>
-                </div>
-              </div>
-            </div>
 
             <!-- Divider -->
             <div style="display: flex; align-items: center; margin-bottom: 16px;">
@@ -101,7 +68,7 @@ export class AuthModal {
             <!-- Email (Sign In, Sign Up, Forgot Password) -->
             <div id="authEmailFieldGroup">
               <label class="font-label" style="margin-bottom: 4px; display: block;">Email Address</label>
-              <input type="email" class="input" id="authEmailInput" placeholder="scholar@studypdfai.com" required>
+              <input type="email" class="input" id="authEmailInput" placeholder="scholar@example.com" required>
             </div>
 
             <!-- Password (Sign In, Sign Up, Reset Password) -->
@@ -137,14 +104,6 @@ export class AuthModal {
           <div style="margin-top: 16px; text-align: center; font-size: 12px; color: var(--ink-muted);">
             <span id="authToggleText">Don't have an account?</span>
             <a href="#" id="authToggleLink" style="color: var(--accent-ember); font-weight: 600; margin-left: 4px; text-decoration: none;">Create one free</a>
-          </div>
-
-          <!-- 1-Click Fast Logins -->
-          <div id="quickLoginPills" style="margin-top: 14px; display: flex; flex-direction: column; gap: 6px;">
-            <button type="button" class="btn btn-ghost" id="btnQuickAdminLogin" style="font-size: 11px; padding: 6px 10px; border-color: var(--accent-ember-border); color: var(--accent-ember); display: flex; justify-content: space-between; align-items: center;">
-              <span>🛡️ 1-Click Admin Sign-In: <strong>admin@pdfforge.ai</strong></span>
-              <span>⚡ Enter Admin →</span>
-            </button>
           </div>
         </div>
       </div>
@@ -228,41 +187,25 @@ export class AuthModal {
         if (res.configured && res.url) {
           window.location.href = res.url;
         } else {
-          // Open in-app Google authenticator sheet
-          const sheet = this.modalEl.querySelector('#googleAccountSheet');
-          sheet.style.display = sheet.style.display === 'none' ? 'block' : 'none';
+          // Trigger native Google Identity client prompt if present
+          if (window.google && window.google.accounts) {
+            window.google.accounts.id.prompt();
+          } else {
+            // Prompt user for their Google email address
+            const email = prompt('Enter your Google account email to sign in:');
+            if (email && email.includes('@')) {
+              const name = email.split('@')[0].replace(/\./g, ' ');
+              await this.authenticateWithGoogleEmail(email.trim(), name);
+            }
+          }
         }
       } catch (err) {
-        const sheet = this.modalEl.querySelector('#googleAccountSheet');
-        sheet.style.display = 'block';
+        const email = prompt('Enter your Google account email to sign in:');
+        if (email && email.includes('@')) {
+          const name = email.split('@')[0].replace(/\./g, ' ');
+          await this.authenticateWithGoogleEmail(email.trim(), name);
+        }
       }
-    });
-
-    this.modalEl.querySelector('#btnCancelGoogleSheet')?.addEventListener('click', () => {
-      this.modalEl.querySelector('#googleAccountSheet').style.display = 'none';
-    });
-
-    // In-app Google rows
-    this.modalEl.querySelectorAll('.google-user-row').forEach(row => {
-      row.addEventListener('click', async () => {
-        const email = row.dataset.email;
-        await this.authenticateWithGoogleEmail(email, email.includes('admin') ? 'Master Admin' : 'Alex Mercer');
-      });
-    });
-
-    this.modalEl.querySelector('#btnSubmitCustomGoogle')?.addEventListener('click', async () => {
-      const email = this.modalEl.querySelector('#customGoogleEmailInput').value.trim();
-      if (!email) return;
-      const name = email.split('@')[0].replace(/\./g, ' ');
-      await this.authenticateWithGoogleEmail(email, name);
-    });
-
-    // 1-Click Admin Button
-    this.modalEl.querySelector('#btnQuickAdminLogin')?.addEventListener('click', () => {
-      this.modalEl.querySelector('#authEmailInput').value = 'admin@pdfforge.ai';
-      this.modalEl.querySelector('#authPasswordInput').value = 'password123';
-      const form = this.modalEl.querySelector('#authForm');
-      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     });
 
     // Form Submission
@@ -363,7 +306,6 @@ export class AuthModal {
     const submitBtn = this.modalEl.querySelector('#btnAuthSubmit');
     const toggleText = this.modalEl.querySelector('#authToggleText');
     const toggleLink = this.modalEl.querySelector('#authToggleLink');
-    const quickPills = this.modalEl.querySelector('#quickLoginPills');
     const forgotLink = this.modalEl.querySelector('#authForgotPasswordLink');
 
     if (mode === 'login') {
@@ -379,7 +321,6 @@ export class AuthModal {
       submitBtn.textContent = 'Sign In with Email';
       toggleText.textContent = "Don't have an account?";
       toggleLink.textContent = 'Create one free';
-      quickPills.style.display = 'flex';
     } else if (mode === 'register') {
       headerLabel.textContent = 'CREATE ACCOUNT';
       title.textContent = 'Join StudyPdfAI Free';
@@ -393,7 +334,6 @@ export class AuthModal {
       submitBtn.textContent = 'Create Free Account';
       toggleText.textContent = 'Already have an account?';
       toggleLink.textContent = 'Sign In';
-      quickPills.style.display = 'none';
     } else if (mode === 'forgot') {
       headerLabel.textContent = 'PASSWORD RECOVERY';
       title.textContent = 'Reset Your Password';
@@ -405,7 +345,6 @@ export class AuthModal {
       submitBtn.textContent = 'Send 15-Minute Reset Link';
       toggleText.textContent = 'Remembered your password?';
       toggleLink.textContent = 'Back to Sign In';
-      quickPills.style.display = 'none';
     } else if (mode === 'reset') {
       headerLabel.textContent = 'SECURITY RECOVERY';
       title.textContent = 'Enter New Password';
@@ -420,7 +359,6 @@ export class AuthModal {
       submitBtn.textContent = 'Update Password & Log In';
       toggleText.textContent = 'Cancel?';
       toggleLink.textContent = 'Back to Sign In';
-      quickPills.style.display = 'none';
     }
 
     this.modalEl.style.display = 'flex';

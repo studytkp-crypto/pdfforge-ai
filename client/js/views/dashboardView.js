@@ -53,15 +53,11 @@ export class DashboardView {
           </div>
 
           <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-            ${user && user.role !== 'admin' ? `
-              <button class="btn btn-ghost" id="btnClaimAdminRole" style="font-size: 11.5px; border-color: var(--accent-ember-border); color: var(--accent-ember);">
-                🛡️ Claim Admin Role
-              </button>
-            ` : `
+            ${user && user.role === 'admin' ? `
               <button class="btn btn-ghost" id="btnOpenAdminPortal" style="font-size: 11.5px; border-color: var(--accent-ember-border); color: var(--accent-ember);">
                 🛡️ Admin Registry
               </button>
-            `}
+            ` : ''}
             <button class="btn btn-ghost" id="btnResetMetrics" title="Reset all review counts to zero" style="font-size: 12px; color: var(--ink-muted);">
               ↻ Reset Metrics
             </button>
@@ -334,17 +330,6 @@ export class DashboardView {
 
     this.container.querySelector('#btnLaunchTutorMode')?.addEventListener('click', () => {
       this.openTutorModal();
-    });
-
-    this.container.querySelector('#btnClaimAdminRole')?.addEventListener('click', async () => {
-      try {
-        const res = await APIClient.claimAdmin();
-        alert('🎉 Admin privileges activated! You now have access to the Admin Registry.');
-        if (store.state.user) store.state.user.role = 'admin';
-        store.setView('admin');
-      } catch (err) {
-        alert('Error claiming admin: ' + err.message);
-      }
     });
 
     this.container.querySelector('#btnOpenAdminPortal')?.addEventListener('click', () => {
