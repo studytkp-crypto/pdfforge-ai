@@ -267,19 +267,35 @@ export class AuthModal {
       // 3. FORGOT PASSWORD
       } else if (this.mode === 'forgot') {
         const res = await APIClient.forgotPassword(email);
+        const token = res.resetToken || (res.resetUrl ? (res.resetUrl.split('token=')[1] || '') : '');
         successBox.innerHTML = `
-          <strong>✓ Password Reset Dispatched</strong><br>
-          ${res.message}<br>
-          ${res.resetUrl ? `<a href="${res.resetUrl}" style="color: var(--mastery-strong); text-decoration: underline; font-weight: 700; display: inline-block; margin-top: 6px;">Click here to simulate Resetting Password →</a>` : ''}
+          <div style="font-weight: 700; color: var(--mastery-strong); margin-bottom: 4px;">✓ Password Reset Dispatched!</div>
+          <div style="font-size: 11.5px; color: var(--ink-secondary); margin-bottom: 10px;">${res.message || '15-minute secure single-use recovery link has been generated.'}</div>
+          
+          <div style="background: var(--bg-surface); border: 1px solid var(--accent-ember-border); border-radius: var(--radius-sm); padding: 12px; margin-top: 8px;">
+            <div style="font-size: 11px; font-weight: 700; color: var(--accent-ember); margin-bottom: 6px;">⚡ INSTANT RECOVERY (1-CLICK):</div>
+            <button type="button" class="btn btn-primary" id="btnInstantResetNow" style="width: 100%; font-size: 12.5px; padding: 8px 12px; cursor: pointer;">
+              🔑 Click Here to Set New Password Now →
+            </button>
+            <div style="font-size: 10.5px; color: var(--ink-muted); text-align: center; margin-top: 6px;">
+              Or link: <a href="${res.resetUrl || `/#auth=reset-password&token=${token}`}" style="color: var(--accent-ember); word-break: break-all;">Direct Reset URL</a>
+            </div>
+          </div>
         `;
         successBox.style.display = 'block';
+
+        this.modalEl.querySelector('#btnInstantResetNow')?.addEventListener('click', () => {
+          this.open('reset', token);
+        });
 
       // 4. RESET PASSWORD
       } else if (this.mode === 'reset') {
         const token = this.resetToken || this.modalEl.querySelector('#authResetTokenInput')?.value.trim();
         const res = await APIClient.resetPassword(token, password);
-        alert('🎉 Password reset successfully! You can now log in.');
+        alert('🎉 Password updated successfully! You can now log in.');
         this.open('login');
+        const passInput = this.modalEl.querySelector('#authPasswordInput');
+        if (passInput) passInput.value = password;
       }
     } catch (err) {
       errBox.textContent = err.message || 'Authentication error.';
