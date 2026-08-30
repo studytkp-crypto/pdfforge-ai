@@ -13,11 +13,14 @@ export async function extractTextFromDocument(filePath, mimeType, originalName) 
   let extractedImages = [];
   let detectedType = 'text';
 
+  const getBuffer = () => Buffer.isBuffer(filePath) ? filePath : fs.readFileSync(filePath);
+  const getString = (enc = 'utf8') => Buffer.isBuffer(filePath) ? filePath.toString(enc) : fs.readFileSync(filePath, enc);
+
   try {
     // 1. PDF Documents
     if (ext === '.pdf' || mimeType === 'application/pdf') {
       detectedType = 'pdf';
-      const dataBuffer = fs.readFileSync(filePath);
+      const dataBuffer = getBuffer();
       const pdfData = await pdfParse(dataBuffer);
       fullText = pdfData.text || '';
       pageCount = pdfData.numpages || Math.max(1, Math.ceil(fullText.length / 2500));
@@ -26,21 +29,21 @@ export async function extractTextFromDocument(filePath, mimeType, originalName) 
     // 2. Word Documents (.docx)
     else if (ext === '.docx') {
       detectedType = 'docx';
-      const buffer = fs.readFileSync(filePath);
+      const buffer = getBuffer();
       fullText = extractTextFromDocxBuffer(buffer);
       pageCount = Math.max(1, Math.ceil(fullText.length / 2500));
     }
     // 3. Word Legacy (.doc)
     else if (ext === '.doc') {
       detectedType = 'doc';
-      const buffer = fs.readFileSync(filePath);
+      const buffer = getBuffer();
       fullText = buffer.toString('utf8').replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim();
       pageCount = Math.max(1, Math.ceil(fullText.length / 2500));
     }
     // 4. Image Files (PNG, JPG, JPEG, WEBP, SVG, GIF, BMP)
     else if (['.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.bmp'].includes(ext) || (mimeType && mimeType.startsWith('image/'))) {
       detectedType = 'image';
-      const buffer = fs.readFileSync(filePath);
+      const buffer = getBuffer();
       const imgMime = mimeType || (ext === '.png' ? 'image/png' : ext === '.svg' ? 'image/svg+xml' : ext === '.webp' ? 'image/webp' : 'image/jpeg');
       const base64Data = buffer.toString('base64');
       const dataUri = `data:${imgMime};base64,${base64Data}`;
@@ -57,14 +60,14 @@ export async function extractTextFromDocument(filePath, mimeType, originalName) 
     // 5. CSV & TSV Data Sheets
     else if (ext === '.csv' || ext === '.tsv') {
       detectedType = 'csv';
-      const content = fs.readFileSync(filePath, 'utf8');
+      const content = getString('utf8');
       fullText = formatCsvToStructuredText(content, ext === '.tsv' ? '\t' : ',');
       pageCount = Math.max(1, Math.ceil(fullText.length / 2000));
     }
     // 6. JSON Data
     else if (ext === '.json') {
       detectedType = 'json';
-      const content = fs.readFileSync(filePath, 'utf8');
+      const content = getString('utf8');
       try {
         const parsed = JSON.parse(content);
         fullText = `\`\`\`json\n${JSON.stringify(parsed, null, 2)}\n\`\`\``;
@@ -76,13 +79,13 @@ export async function extractTextFromDocument(filePath, mimeType, originalName) 
     // 7. Markdown (.md, .markdown)
     else if (ext === '.md' || ext === '.markdown') {
       detectedType = 'markdown';
-      fullText = fs.readFileSync(filePath, 'utf8');
+      fullText = getString('utf8');
       pageCount = Math.max(1, Math.ceil(fullText.length / 2500));
     }
     // 8. Code & Developer Files
     else if (['.js', '.ts', '.jsx', '.tsx', '.py', '.java', '.cpp', '.c', '.h', '.cs', '.html', '.css', '.sql', '.sh', '.bash', '.yaml', '.yml', '.rs', '.go', '.php', '.rb', '.xml'].includes(ext)) {
       detectedType = 'code';
-      const content = fs.readFileSync(filePath, 'utf8');
+      const content = getString('utf8');
       const lang = ext.replace('.', '');
       fullText = `# Source Code: ${originalName}\n\n\`\`\`${lang}\n${content}\n\`\`\``;
       pageCount = Math.max(1, Math.ceil(fullText.length / 1800));
@@ -90,13 +93,13 @@ export async function extractTextFromDocument(filePath, mimeType, originalName) 
     // 9. Plain Text and generic fallbacks
     else {
       detectedType = 'text';
-      fullText = fs.readFileSync(filePath, 'utf8');
+      fullText = getString('utf8');
       pageCount = Math.max(1, Math.ceil(fullText.length / 2500));
     }
   } catch (err) {
     console.warn(`[TextExtractor] Warning parsing ${originalName}: ${err.message}. Running robust text recovery.`);
     try {
-      const buffer = fs.readFileSync(filePath);
+      const buffer = getBuffer();
       fullText = buffer.toString('utf8').replace(/[^\x20-\x7E\n\r\t]/g, ' ').replace(/\s+/g, ' ').trim();
       pageCount = Math.max(1, Math.ceil(fullText.length / 2500));
     } catch (fallbackErr) {

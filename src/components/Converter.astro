@@ -334,8 +334,17 @@
         method: 'POST',
         body: formData
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Conversion failed');
+
+      const contentType = res.headers.get('content-type') || '';
+      let data;
+      if (contentType.includes('application/json')) {
+        data = await res.json();
+      } else {
+        const rawText = await res.text();
+        throw new Error(rawText || 'Server error HTTP ' + res.status);
+      }
+
+      if (!res.ok) throw new Error(data?.error || 'Conversion failed (HTTP ' + res.status + ')');
 
       currentHtml = data.brandedHtml;
       currentDocTitle = data.title || title;
@@ -345,7 +354,7 @@
       previewFrame.srcdoc = data.brandedHtml;
 
       previewStatus.textContent = '✓ Document Ready (' + paperSelect.value + ')';
-      previewStatus.classList.add('success');
+      previewStatus.className = 'preview-status-badge success';
       previewActionButtons.style.display = 'flex';
     } catch (err) {
       alert('Conversion Error: ' + err.message);

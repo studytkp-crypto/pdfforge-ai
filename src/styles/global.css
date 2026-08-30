@@ -1,5 +1,8 @@
+@import "tailwindcss";
+
 :root {
   --bg-primary: #0b0d13;
+
   --bg-surface: #131722;
   --bg-card: #181d2c;
   --bg-card-hover: #1e2436;
