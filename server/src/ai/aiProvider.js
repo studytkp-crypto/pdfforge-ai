@@ -174,3 +174,17 @@ ${userQuestion}
 }
 
 export const aiProvider = new AIProvider();
+
+export async function generateWithAI(prompt, apiKey = null) {
+  const key = aiProvider.getEffectiveGeminiKey(apiKey);
+  if (key) {
+    try {
+      const text = await aiProvider.callGemini(prompt, key);
+      if (text) return text;
+    } catch (e) {
+      console.warn('[AIProvider] Gemini call failed:', e.message);
+    }
+  }
+  return '';
+}
+
