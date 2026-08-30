@@ -1,5 +1,5 @@
 /**
- * StudyPdfAI — Database Schema & In-Memory Store with Study OS State
+ * StudyPdfAI — Database Schema & In-Memory Store with Study OS State & Helper Methods
  */
 
 import fs from 'fs';
@@ -22,63 +22,7 @@ class Database {
       generations: [],
       chats: [],
       queue: [],
-      study_os: {
-        streakDays: 7,
-        lastActiveDate: new Date().toISOString(),
-        examCountdown: {
-          examName: 'Final Semester & Certification Exam',
-          targetDate: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString(),
-          daysLeft: 18
-        },
-        todayPlan: [
-          { id: 'task-1', time: '08:00 - 09:00', task: 'Revise Cellular Respiration Cornell Notes', done: true, subject: 'Biology' },
-          { id: 'task-2', time: '11:00 - 11:30', task: 'Spaced Repetition Flashcards (15 Cards)', done: true, subject: 'Physics' },
-          { id: 'task-3', time: '14:00 - 15:00', task: 'AI Tutor Mode: Thermodynamics Step-by-Step', done: false, subject: 'Physics' },
-          { id: 'task-4', time: '18:00 - 18:45', task: 'Timed Mock Exam (20 MCQs)', done: false, subject: 'Chemistry' }
-        ],
-        weakTopics: [
-          { topic: 'Krebs Cycle & ATP Yield', subject: 'Biology', accuracy: 42, mistakesCount: 6 },
-          { topic: 'Rotational Dynamics & Torque', subject: 'Physics', accuracy: 55, mistakesCount: 4 },
-          { topic: 'Buffer Solutions & pH Kinetics', subject: 'Chemistry', accuracy: 60, mistakesCount: 3 }
-        ],
-        mistakeNotebook: [
-          {
-            id: 'mistake-1',
-            question: 'What is the net ATP yield per glucose molecule during oxidative phosphorylation?',
-            userAnswer: '38 ATP',
-            correctAnswer: '30 to 32 ATP',
-            mistakeType: 'Concept Mistake',
-            explanation: 'Modern biochemical measurements account for proton leakage and ATP-ADP translocase cost, resulting in ~30-32 ATP rather than the theoretical maximum 38 ATP.',
-            documentName: 'Cellular_Respiration_XI.pdf',
-            date: new Date().toISOString()
-          },
-          {
-            id: 'mistake-2',
-            question: 'Calculate torque when a 20N force acts perpendicularly at 0.5m from pivot.',
-            userAnswer: '40 N·m',
-            correctAnswer: '10 N·m',
-            mistakeType: 'Numerical Mistake',
-            explanation: 'Torque tau = Force * radius = 20N * 0.5m = 10 N·m. You divided instead of multiplying.',
-            documentName: 'Physics_Mechanics_Ch3.pdf',
-            date: new Date().toISOString()
-          }
-        ],
-        weeklyActivity: [
-          { day: 'Mon', hours: 2.5, credits: 14 },
-          { day: 'Tue', hours: 3.2, credits: 18 },
-          { day: 'Wed', hours: 2.8, credits: 15 },
-          { day: 'Thu', hours: 4.5, credits: 26 },
-          { day: 'Fri', hours: 3.0, credits: 16 },
-          { day: 'Sat', hours: 1.8, credits: 8 },
-          { day: 'Sun', hours: 3.5, credits: 20 }
-        ],
-        studyDistribution: {
-          notes: 35,
-          flashcards: 28,
-          quizzes: 22,
-          tutor: 15
-        }
-      }
+      study_os: this.getDefaultStudyOs()
     };
     this.init();
   }
@@ -180,6 +124,80 @@ class Database {
     return this.data[collection].length < initialLen;
   }
 
+  // --- Convenience Helper Methods ---
+  findUserByEmail(email) {
+    return this.findOne('users', u => u.email.toLowerCase() === email.toLowerCase());
+  }
+
+  findUserById(id) {
+    return this.findOne('users', u => u.id === id);
+  }
+
+  createUser(userData) {
+    const user = {
+      id: `usr_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      createdAt: new Date().toISOString(),
+      ...userData
+    };
+    this.insert('users', user);
+
+    // Default Subscription
+    this.insert('subscriptions', {
+      id: `sub_${Date.now()}`,
+      userId: user.id,
+      planId: 'free',
+      status: 'active',
+      currentPeriodEnd: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString()
+    });
+
+    // Default Usage
+    this.insert('usage', {
+      id: `usg_${Date.now()}`,
+      userId: user.id,
+      creditsUsedThisMonth: 0,
+      documentsUploadedCount: 0,
+      storageUsedMb: 0
+    });
+
+    return user;
+  }
+
+  getUserDocuments(userId) {
+    return this.find('documents', d => d.userId === userId || !d.userId);
+  }
+
+  getDocumentById(id) {
+    return this.findOne('documents', d => d.id === id);
+  }
+
+  createDocument(docData) {
+    const doc = {
+      id: `doc_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      createdAt: new Date().toISOString(),
+      ...docData
+    };
+    return this.insert('documents', doc);
+  }
+
+  createGeneration(genData) {
+    const gen = {
+      id: `gen_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
+      createdAt: new Date().toISOString(),
+      ...genData
+    };
+    return this.insert('generations', gen);
+  }
+
+  getUserUsage(userId) {
+    return this.findOne('usage', u => u.userId === userId) || {
+      userId,
+      creditsUsedThisMonth: 0,
+      documentsUploadedCount: 0,
+      storageUsedMb: 0
+    };
+  }
+
+  // --- Study OS Methods ---
   getStudyOs() {
     if (!this.data.study_os) this.data.study_os = this.getDefaultStudyOs();
     return this.data.study_os;
