@@ -1,0 +1,198 @@
+import express from 'express';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import { db } from '../database.js';
+import { config } from '../config.js';
+import { authenticate } from '../middleware/auth.js';
+
+const router = express.Router();
+
+// 1. Standard Email/Password Register
+router.post('/register', async (req, res) => {
+  try {
+    const { email, password, name } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'Email and password are required.' });
+    }
+
+    if (password.length < 6) {
+      return res.status(400).json({ success: false, error: 'Password must be at least 6 characters.' });
+    }
+
+    const existingUser = db.findUserByEmail(email);
+    if (existingUser) {
+      return res.status(400).json({ success: false, error: 'An account with this email already exists.' });
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(password, salt);
+
+    const user = db.createUser({
+      email,
+      name: name || email.split('@')[0],
+      passwordHash,
+      role: email.includes('admin') ? 'admin' : 'user'
+    });
+
+    const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
+    const subscription = db.getUserSubscription(user.id);
+    const usage = db.getUserUsage(user.id);
+
+    return res.status(201).json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        avatar: user.avatar,
+        createdAt: user.createdAt
+      },
+      subscription,
+      usage
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: `Registration error: ${err.message}` });
+  }
+});
+
+// 2. Standard Email/Password Login
+router.post('/login', async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ success: false, error: 'Email and password are required.' });
+    }
+
+    const user = db.findUserByEmail(email);
+    if (!user) {
+      return res.status(401).json({ success: false, error: 'Invalid email or password.' });
+    }
+
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
+      return res.status(401).json({ success: false, error: 'Invalid email or password.' });
+    }
+
+    const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
+    const subscription = db.getUserSubscription(user.id);
+    const usage = db.getUserUsage(user.id);
+
+    return res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        avatar: user.avatar,
+        geminiKeySet: Boolean(user.geminiApiKey),
+        createdAt: user.createdAt
+      },
+      subscription,
+      usage
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: `Login error: ${err.message}` });
+  }
+});
+
+// 3. Direct Google Authentication (Sign In & Sign Up with Google)
+router.post('/google', async (req, res) => {
+  try {
+    let { email, name, avatar, googleId } = req.body;
+
+    if (!email) {
+      return res.status(400).json({ success: false, error: 'Google email address is required.' });
+    }
+
+    email = email.toLowerCase().trim();
+    let user = db.findUserByEmail(email);
+
+    if (!user) {
+      // Auto-create new user via Google Sign Up
+      const salt = await bcrypt.genSalt(10);
+      const randomPassword = `google_${googleId || Date.now()}_${Math.random()}`;
+      const passwordHash = await bcrypt.hash(randomPassword, salt);
+
+      user = db.createUser({
+        email,
+        name: name || email.split('@')[0],
+        passwordHash,
+        avatar: avatar || `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(email)}`,
+        role: 'user'
+      });
+    }
+
+    const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
+    const subscription = db.getUserSubscription(user.id);
+    const usage = db.getUserUsage(user.id);
+
+    return res.json({
+      success: true,
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        avatar: user.avatar,
+        geminiKeySet: Boolean(user.geminiApiKey),
+        createdAt: user.createdAt
+      },
+      subscription,
+      usage,
+      message: `Signed in successfully with Google (${user.email})`
+    });
+  } catch (err) {
+    return res.status(500).json({ success: false, error: `Google authentication failed: ${err.message}` });
+  }
+});
+
+// 4. Current User Profile
+router.get('/me', authenticate, (req, res) => {
+  const subscription = db.getUserSubscription(req.user.id);
+  const usage = db.getUserUsage(req.user.id);
+
+  return res.json({
+    success: true,
+    user: {
+      id: req.user.id,
+      email: req.user.email,
+      name: req.user.name,
+      role: req.user.role,
+      avatar: req.user.avatar,
+      geminiKeySet: Boolean(req.user.geminiApiKey),
+      createdAt: req.user.createdAt
+    },
+    subscription,
+    usage
+  });
+});
+
+// 5. Update Profile & API Keys
+router.post('/profile', authenticate, (req, res) => {
+  const { name, geminiApiKey } = req.body;
+  if (name) req.user.name = name;
+  if (geminiApiKey !== undefined) req.user.geminiApiKey = geminiApiKey.trim();
+  db.saveData();
+
+  return res.json({
+    success: true,
+    message: 'Profile and API configuration updated successfully.',
+    user: {
+      id: req.user.id,
+      email: req.user.email,
+      name: req.user.name,
+      role: req.user.role,
+      avatar: req.user.avatar,
+      geminiKeySet: Boolean(req.user.geminiApiKey)
+    }
+  });
+});
+
+export default router;
