@@ -1,33 +1,44 @@
-import express from 'express';
-import cors from 'cors';
+import fs from 'fs';
 import path from 'path';
-import { fileURLToPath } from 'url';
+import { fileURLToPath, pathToFileURL } from 'url';
 import { config } from './config.js';
-import { seedDatabase } from './seed.js';
 
-import authRoutes from './routes/authRoutes.js';
-import documentRoutes from './routes/documentRoutes.js';
-import chatRoutes from './routes/chatRoutes.js';
-import generationRoutes from './routes/generationRoutes.js';
-import projectRoutes from './routes/projectRoutes.js';
-import usageRoutes from './routes/usageRoutes.js';
-import billingRoutes from './routes/billingRoutes.js';
-import adminRoutes from './routes/adminRoutes.js';
-import queueRoutes from './routes/queueRoutes.js';
-import convertRoutes from './routes/convertRoutes.js';
-import studyOsRoutes from './routes/studyOsRoutes.js';
-import tutorRoutes from './routes/tutorRoutes.js';
-import plannerRoutes from './routes/plannerRoutes.js';
+const astroEntry = path.join(config.rootDir, 'dist/server/entry.mjs');
+if (fs.existsSync(astroEntry) && process.env.RUN_EXPRESS_ONLY !== 'true') {
+  console.log('🚀 [Boot] Starting Astro.js Standalone Production Server...');
+  await import(pathToFileURL(astroEntry).href);
+} else {
+  startExpressServer();
+}
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+async function startExpressServer() {
+  const express = (await import('express')).default;
+  const cors = (await import('cors')).default;
+  const { seedDatabase } = await import('./seed.js');
+  const authRoutes = (await import('./routes/authRoutes.js')).default;
+  const documentRoutes = (await import('./routes/documentRoutes.js')).default;
+  const chatRoutes = (await import('./routes/chatRoutes.js')).default;
+  const generationRoutes = (await import('./routes/generationRoutes.js')).default;
+  const projectRoutes = (await import('./routes/projectRoutes.js')).default;
+  const usageRoutes = (await import('./routes/usageRoutes.js')).default;
+  const billingRoutes = (await import('./routes/billingRoutes.js')).default;
+  const adminRoutes = (await import('./routes/adminRoutes.js')).default;
+  const queueRoutes = (await import('./routes/queueRoutes.js')).default;
+  const convertRoutes = (await import('./routes/convertRoutes.js')).default;
+  const studyOsRoutes = (await import('./routes/studyOsRoutes.js')).default;
+  const tutorRoutes = (await import('./routes/tutorRoutes.js')).default;
+  const plannerRoutes = (await import('./routes/plannerRoutes.js')).default;
 
-const app = express();
+  const __filename = fileURLToPath(import.meta.url);
+  const __dirname = path.dirname(__filename);
 
-// Middleware (Support large files up to 600MB)
-app.use(cors());
-app.use(express.json({ limit: '600mb' }));
-app.use(express.urlencoded({ extended: true, limit: '600mb' }));
+  const app = express();
+
+  // Middleware (Support large files up to 600MB)
+  app.use(cors());
+  app.use(express.json({ limit: '600mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '600mb' }));
+
 
 // Static Frontend Asset Hosting (Astro dist or client)
 import fs from 'fs';
@@ -115,4 +126,6 @@ app.listen(PORT, () => {
   console.log(`  Native Launcher: C:\\Users\\123\\Desktop\\StudyPdfAI_AI.exe`);
   console.log(`======================================================\n`);
   seedDatabase();
-});
+  });
+}
+
