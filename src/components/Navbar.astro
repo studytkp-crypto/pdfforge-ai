@@ -1,43 +1,50 @@
 ---
 ---
-<header class="astro-navbar">
+<header class="astro-navbar border-b border-emerald-500/30 bg-black/90 backdrop-blur-md">
   <a href="/" class="brand-wrapper">
-    <div class="brand-icon">📄</div>
+    <div class="brand-icon">
+      ⚡
+    </div>
     <div class="brand-text">
-      <span class="brand-title">StudyPdfAI</span>
-      <span class="brand-subtitle">Any File to PDF (Astro.js)</span>
+      <div class="flex items-center gap-2">
+        <span class="brand-title font-mono font-black text-emerald-400">StudyPdfAI</span>
+        <span class="rounded border border-red-500/50 bg-red-500/10 px-1.5 py-0.5 text-[9px] font-mono font-bold text-red-400 animate-pulse">GLITCH 303</span>
+      </div>
+      <span class="brand-subtitle text-[10px] font-mono font-bold text-cyan-400 tracking-wider">
+        MADE BY 7XDARK // CYBER PDF ENGINE
+      </span>
     </div>
   </a>
 
   <div class="nav-actions">
-    <div class="astro-badge">
-      <span class="status-dot"></span>
-      <span>Astro 600MB Engine</span>
+    <div class="astro-badge hidden sm:inline-flex border-emerald-500/40 bg-emerald-500/10 text-emerald-400">
+      <span class="status-dot bg-emerald-400"></span>
+      <span class="font-mono text-xs">ROOT 600MB ENGINE</span>
     </div>
 
     <!-- Multi-Theme Dropdown -->
     <div class="relative inline-block text-left" id="themeDropdownWrapper">
-      <button class="theme-toggle-btn" id="btnThemeDropdown" type="button" title="Select Theme">
-        <span id="currentThemeIcon">🎨</span>
-        <span id="currentThemeLabel">Theme</span>
+      <button class="theme-toggle-btn border-emerald-500/40 bg-black/80 text-emerald-400 hover:border-emerald-400" id="btnThemeDropdown" type="button" title="Select Theme">
+        <span id="currentThemeIcon">⚡</span>
+        <span id="currentThemeLabel" class="font-mono text-xs">Hacker 303</span>
         <span class="text-[10px] opacity-70">▼</span>
       </button>
 
-      <div id="themeMenu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); box-shadow: var(--shadow-elevated); min-width: 170px; z-index: 1000; padding: 6px;">
-        <button type="button" class="theme-opt-btn" data-set-theme="midnight" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
-          <span>🌌</span> <span>Midnight (Dark)</span>
+      <div id="themeMenu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); background: #071012; border: 1px solid rgba(0, 255, 102, 0.4); border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 255, 102, 0.25); min-width: 175px; z-index: 1000; padding: 6px;">
+        <button type="button" class="theme-opt-btn" data-set-theme="hacker" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: #00ff66; font-size: 12.5px; font-weight: 700; cursor: pointer; border-radius: 6px; text-align: left; font-family: monospace;">
+          <span>⚡</span> <span>Hacker (GLITCH 303)</span>
         </button>
-        <button type="button" class="theme-opt-btn" data-set-theme="light" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
-          <span>☀️</span> <span>Daybreak (Light)</span>
+        <button type="button" class="theme-opt-btn" data-set-theme="midnight" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: #38bdf8; font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left; font-family: monospace;">
+          <span>🌌</span> <span>Midnight Cyber</span>
         </button>
-        <button type="button" class="theme-opt-btn" data-set-theme="emerald" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
-          <span>🌲</span> <span>Nordic Forest</span>
-        </button>
-        <button type="button" class="theme-opt-btn" data-set-theme="synthwave" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
+        <button type="button" class="theme-opt-btn" data-set-theme="synthwave" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: #c084fc; font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left; font-family: monospace;">
           <span>🔮</span> <span>Synthwave</span>
         </button>
-        <button type="button" class="theme-opt-btn" data-set-theme="sepia" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
-          <span>☕</span> <span>Warm Sepia</span>
+        <button type="button" class="theme-opt-btn" data-set-theme="emerald" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: #34d399; font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left; font-family: monospace;">
+          <span>🌲</span> <span>Nordic Forest</span>
+        </button>
+        <button type="button" class="theme-opt-btn" data-set-theme="light" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: #f8fafc; font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left; font-family: monospace;">
+          <span>☀️</span> <span>Clean Light</span>
         </button>
       </div>
     </div>
@@ -51,6 +58,8 @@
   const currentLabel = document.getElementById('currentThemeLabel');
 
   const themeIcons = {
+    hacker: '⚡',
+    glitch303: '⚡',
     midnight: '🌌',
     light: '☀️',
     emerald: '🌲',
@@ -59,6 +68,8 @@
   };
 
   const themeNames = {
+    hacker: 'Hacker 303',
+    glitch303: 'Hacker 303',
     midnight: 'Midnight',
     light: 'Daybreak',
     emerald: 'Forest',
@@ -70,13 +81,12 @@
     document.documentElement.setAttribute('data-theme', themeName);
     document.documentElement.classList.toggle('dark', themeName !== 'light' && themeName !== 'sepia');
     localStorage.setItem('studypdf_theme', themeName);
-    if (currentIcon) currentIcon.textContent = themeIcons[themeName] || '🎨';
-    if (currentLabel) currentLabel.textContent = themeNames[themeName] || 'Theme';
+    if (currentIcon) currentIcon.textContent = themeIcons[themeName] || '⚡';
+    if (currentLabel) currentLabel.textContent = themeNames[themeName] || 'Hacker 303';
     if (themeMenu) themeMenu.style.display = 'none';
   }
 
-  // Load saved theme
-  const initialTheme = localStorage.getItem('studypdf_theme') || 'midnight';
+  const initialTheme = localStorage.getItem('studypdf_theme') || 'hacker';
   applyTheme(initialTheme);
 
   btnDropdown?.addEventListener('click', (e) => {
@@ -98,4 +108,3 @@
     if (themeMenu) themeMenu.style.display = 'none';
   });
 </script>
-

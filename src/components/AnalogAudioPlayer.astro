@@ -1,0 +1,157 @@
+---
+---
+<!-- Procedural Analog Horror / Cyber Ambient Synth HUD Player -->
+<div id="analogAudioContainer" class="fixed bottom-4 right-4 z-50 flex items-center gap-2.5 rounded-xl border border-emerald-500/50 bg-black/95 px-3.5 py-2 text-xs font-mono backdrop-blur-md shadow-lg shadow-emerald-950/70 transition hover:border-emerald-400">
+  <button id="btnToggleAudio" type="button" class="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition" title="Toggle Analog Horror Ambient Audio (Low Vol)">
+    <div id="audioWaveVisualizer" class="flex items-end gap-0.5 h-3.5 w-4 opacity-50">
+      <span class="w-0.5 bg-emerald-400 h-1.5 rounded-full transition-all duration-150"></span>
+      <span class="w-0.5 bg-emerald-400 h-3 rounded-full transition-all duration-150"></span>
+      <span class="w-0.5 bg-emerald-400 h-2 rounded-full transition-all duration-150"></span>
+      <span class="w-0.5 bg-emerald-400 h-1 rounded-full transition-all duration-150"></span>
+    </div>
+    <span id="audioStatusText" class="font-bold tracking-wider text-[11px]">📼 AUDIO: MUTED</span>
+  </button>
+  <span class="text-[10px] text-emerald-500 font-bold border-l border-emerald-900/80 pl-2">7XDARK // 303</span>
+</div>
+
+<script is:inline>
+  let audioCtx = null;
+  let isPlaying = false;
+  let masterGain = null;
+  let droneOsc1 = null;
+  let droneOsc2 = null;
+  let noiseNode = null;
+  let chimeInterval = null;
+
+  const btnToggle = document.getElementById('btnToggleAudio');
+  const statusText = document.getElementById('audioStatusText');
+  const visualizer = document.getElementById('audioWaveVisualizer');
+
+  function initAudioEngine() {
+    if (audioCtx) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AudioContext();
+
+    // Master Gain (Low volume default ~12%)
+    masterGain = audioCtx.createGain();
+    masterGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    masterGain.connect(audioCtx.destination);
+
+    // 1. Low Frequency Analog Horror Sub-Bass Drone (45Hz)
+    droneOsc1 = audioCtx.createOscillator();
+    droneOsc1.type = 'sawtooth';
+    droneOsc1.frequency.setValueAtTime(45, audioCtx.currentTime);
+
+    const lfo = audioCtx.createOscillator();
+    const lfoGain = audioCtx.createGain();
+    lfo.frequency.setValueAtTime(0.18, audioCtx.currentTime);
+    lfoGain.gain.setValueAtTime(1.5, audioCtx.currentTime);
+    lfo.connect(droneOsc1.frequency);
+    lfo.start();
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(140, audioCtx.currentTime);
+    droneOsc1.connect(filter);
+    filter.connect(masterGain);
+    droneOsc1.start();
+
+    // 2. Second Dissonant Dark Pad (67.5 Hz fifth)
+    droneOsc2 = audioCtx.createOscillator();
+    droneOsc2.type = 'triangle';
+    droneOsc2.frequency.setValueAtTime(67.5, audioCtx.currentTime);
+    const filter2 = audioCtx.createBiquadFilter();
+    filter2.type = 'lowpass';
+    filter2.frequency.setValueAtTime(180, audioCtx.currentTime);
+    const gain2 = audioCtx.createGain();
+    gain2.gain.setValueAtTime(0.6, audioCtx.currentTime);
+    droneOsc2.connect(filter2);
+    filter2.connect(gain2);
+    gain2.connect(masterGain);
+    droneOsc2.start();
+
+    // 3. Vintage Tape Hiss & Vinyl Static Crackle Buffer
+    const bufferSize = audioCtx.sampleRate * 2;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * 0.015;
+    }
+    noiseNode = audioCtx.createBufferSource();
+    noiseNode.buffer = noiseBuffer;
+    noiseNode.loop = true;
+
+    const noiseFilter = audioCtx.createBiquadFilter();
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+    noiseFilter.Q.setValueAtTime(1.2, audioCtx.currentTime);
+
+    noiseNode.connect(noiseFilter);
+    noiseFilter.connect(masterGain);
+    noiseNode.start();
+
+    // 4. Random Analog Horror Dissonant Chimes
+    chimeInterval = setInterval(() => {
+      if (!isPlaying || !audioCtx || audioCtx.state !== 'running') return;
+      try {
+        const freqs = [220, 233.08, 311.13, 440, 466.16];
+        const randomFreq = freqs[Math.floor(Math.random() * freqs.length)];
+        const chime = audioCtx.createOscillator();
+        const chimeGain = audioCtx.createGain();
+        chime.type = 'sine';
+        chime.frequency.setValueAtTime(randomFreq, audioCtx.currentTime);
+
+        chimeGain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        chimeGain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 4.5);
+
+        chime.connect(chimeGain);
+        chimeGain.connect(masterGain);
+        chime.start();
+        chime.stop(audioCtx.currentTime + 5.0);
+      } catch (e) {}
+    }, 6000);
+  }
+
+  function startAudio() {
+    initAudioEngine();
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    isPlaying = true;
+    if (statusText) statusText.textContent = '🔊 ANALOG: ACTIVE';
+    if (visualizer) {
+      visualizer.classList.remove('opacity-50');
+      visualizer.classList.add('animate-pulse');
+    }
+  }
+
+  function stopAudio() {
+    if (audioCtx) {
+      audioCtx.suspend();
+    }
+    isPlaying = false;
+    if (statusText) statusText.textContent = '📼 AUDIO: MUTED';
+    if (visualizer) {
+      visualizer.classList.add('opacity-50');
+      visualizer.classList.remove('animate-pulse');
+    }
+  }
+
+  btnToggle?.addEventListener('click', () => {
+    if (isPlaying) {
+      stopAudio();
+    } else {
+      startAudio();
+    }
+  });
+
+  const triggerAutoPlay = () => {
+    if (!isPlaying && !audioCtx) {
+      startAudio();
+    }
+    window.removeEventListener('click', triggerAutoPlay);
+    window.removeEventListener('keydown', triggerAutoPlay);
+  };
+  window.addEventListener('click', triggerAutoPlay, { once: true });
+  window.addEventListener('keydown', triggerAutoPlay, { once: true });
+</script>

@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import AnalogAudioPlayer from '../components/AnalogAudioPlayer.astro';
 
 interface Props {
   title?: string;
@@ -8,14 +9,14 @@ interface Props {
 }
 
 const { 
-  title = "Any File to PDF – Free Online File to PDF Converter", 
-  description = "Convert any supported file to PDF online for free. Convert Word, JPG, PNG, Excel, PowerPoint, images and documents quickly and easily.",
+  title = "Any File to PDF // GLITCH 303 by 7xdark – Free Online PDF Converter", 
+  description = "Convert any supported file to PDF online for free. Word, JPG, PNG, Excel, PowerPoint, images and documents by 7xdark ./ GLITCH 303.",
   canonical = "https://studypdfai.onrender.com/"
 } = Astro.props;
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-theme="midnight" class="dark">
+<html lang="en" data-theme="hacker" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
@@ -23,42 +24,39 @@ const {
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=no" />
-  <meta name="HandheldFriendly" content="true" />
   
   <title>{title}</title>
   <meta name="title" content={title} />
   <meta name="description" content={description} />
-  <meta name="keywords" content="PDF Converter, Online PDF Converter, Free PDF Converter, File to PDF Converter, Convert File to PDF, Convert Any File to PDF, PDF Converter Online Free, Word to PDF, DOC to PDF, DOCX to PDF, JPG to PDF, JPEG to PDF, PNG to PDF, WEBP to PDF, Excel to PDF, XLS to PDF, XLSX to PDF, PowerPoint to PDF, PPT to PDF, PPTX to PDF, TXT to PDF, HTML to PDF, Image to PDF, Photo to PDF, Document to PDF" />
-  <meta name="author" content="Any File to PDF" />
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="keywords" content="7xdark, glitch 303, PDF Converter, Online PDF Converter, Free PDF Converter, File to PDF Converter, Convert File to PDF, Convert Any File to PDF, Word to PDF, JPG to PDF, PNG to PDF, Excel to PDF, PowerPoint to PDF" />
+  <meta name="author" content="7xdark ./ GLITCH 303" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
   <meta name="google-site-verification" content="KZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c" />
   <link rel="canonical" href={canonical} />
-  <meta name="theme-color" content="#0284c7" />
+  <meta name="theme-color" content="#030708" />
 
-  <!-- Open Graph Meta Tags -->
+  <!-- Open Graph -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:site_name" content="Any File to PDF" />
-  <meta property="og:image" content="https://studypdfai.onrender.com/og-image.png" />
-  <meta property="og:image:alt" content="Any File to PDF online converter" />
+  <meta property="og:site_name" content="StudyPdfAI // GLITCH 303 by 7xdark" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content="https://studypdfai.onrender.com/og-image.png" />
 
-  <!-- Google Fonts -->
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <slot />
+  <AnalogAudioPlayer />
   <script is:inline>
-    const savedTheme = localStorage.getItem('studypdf_theme') || 'midnight';
+    const savedTheme = localStorage.getItem('studypdf_theme') || 'hacker';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.documentElement.classList.toggle('dark', savedTheme !== 'light' && savedTheme !== 'sepia');
   </script>
