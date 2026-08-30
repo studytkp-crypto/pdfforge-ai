@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="dark" data-theme="hacker">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>StudyPdfAI — Universal Any File to PDF Converter</title>
-  <meta name="description" content="Convert any file format (DOCX, PDF, Images PNG/JPG, Markdown, CSV, Code, Text) into publication-grade, beautiful certified PDFs with instant live preview.">
-  <meta name="keywords" content="StudyPdfAI, astro, tailwindcss, any file to pdf, docx to pdf, image to pdf, markdown to pdf, code to pdf, csv to pdf, pdf converter">
-  <meta name="author" content="StudyPdfAI">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <title>Any File to PDF // GLITCH 303 by 7xdark – Free Online PDF Converter</title>
+  <meta name="description" content="Convert any file format (Word, Images, PDF, Markdown, CSV, Code, Text) into certified publication-grade PDFs by 7xdark ./ GLITCH 303.">
+  <meta name="keywords" content="7xdark, glitch 303, any file to pdf, word to pdf, docx to pdf, image to pdf, pdf converter">
+  <meta name="author" content="7xdark ./ GLITCH 303">
   <meta name="google-site-verification" content="KZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c" />
   <link rel="canonical" href="https://studypdfai.onrender.com/">
-  <meta name="theme-color" content="#0284c7">
+  <meta name="theme-color" content="#030708">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -21,83 +21,152 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'sans-serif'],
+            sans: ['JetBrains Mono', 'monospace'],
             mono: ['JetBrains Mono', 'monospace']
+          },
+          colors: {
+            hackerGreen: '#00ff66',
+            hackerCyan: '#00f0ff',
+            hackerRed: '#ff003c'
           }
         }
       }
     }
   </script>
+  <style>
+    body::before {
+      content: " ";
+      display: block;
+      position: fixed;
+      top: 0; left: 0; bottom: 0; right: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.3) 50%), linear-gradient(90deg, rgba(0, 255, 102, 0.02), rgba(0, 0, 0, 0), rgba(255, 0, 60, 0.02));
+      z-index: 40;
+      background-size: 100% 2px, 3px 100%;
+      pointer-events: none;
+      opacity: 0.6;
+    }
+    @keyframes glitch-anim {
+      0% { transform: translate(0) }
+      20% { transform: translate(-2px, 2px) }
+      40% { transform: translate(-2px, -2px) }
+      60% { transform: translate(2px, 2px) }
+      80% { transform: translate(2px, -2px) }
+      100% { transform: translate(0) }
+    }
+    .glitch-text:hover {
+      animation: glitch-anim 0.25s infinite;
+    }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-sky-500 selection:text-white">
+<body class="bg-[#030708] text-[#00ff66] min-h-screen font-mono antialiased selection:bg-[#00ff66] selection:text-black">
 
   <!-- Navbar -->
-  <header class="sticky top-0 z-50 flex items-center justify-between border-b border-slate-800/80 bg-slate-900/90 px-6 py-4 backdrop-blur-md">
-    <a href="/" class="flex items-center gap-3 text-slate-100 hover:opacity-90 transition">
-      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 text-xl font-bold shadow-lg shadow-sky-500/20">
-        📄
+  <header class="sticky top-0 z-50 flex items-center justify-between border-b border-emerald-500/30 bg-black/90 px-4 sm:px-6 py-3.5 backdrop-blur-md">
+    <a href="/" class="flex items-center gap-3 text-emerald-400 hover:opacity-90 transition">
+      <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#00ff66] to-[#00f0ff] text-xl font-black text-black shadow-lg shadow-emerald-500/30">
+        ⚡
       </div>
       <div class="flex flex-col">
-        <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
-          StudyPdfAI
-        </span>
-        <span class="text-[10px] font-bold uppercase tracking-wider text-sky-400">
-          Any File to PDF Engine
+        <div class="flex items-center gap-2">
+          <span class="text-lg font-black tracking-tight text-[#00ff66] drop-shadow-[0_0_10px_rgba(0,255,102,0.4)]">
+            StudyPdfAI
+          </span>
+          <span class="rounded border border-red-500/50 bg-red-500/10 px-1.5 py-0.5 text-[9px] font-bold text-red-400 animate-pulse">
+            GLITCH 303
+          </span>
+        </div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00f0ff]">
+          MADE BY 7XDARK // CYBER PDF ENGINE
         </span>
       </div>
     </a>
 
     <div class="flex items-center gap-3">
-      <div class="hidden sm:flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-3.5 py-1 text-xs font-semibold text-sky-300">
+      <div class="hidden sm:flex items-center gap-2 rounded-full border border-emerald-500/40 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-400">
         <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>600MB Engine Ready</span>
+        <span>ROOT 600MB ENGINE ONLINE</span>
       </div>
-      <button id="btnThemeToggle" class="rounded-lg border border-slate-700 bg-slate-800/80 px-3.5 py-1.5 text-xs font-medium text-slate-300 hover:border-slate-600 hover:bg-slate-700 transition" title="Toggle Theme">
-        🌓 Theme
+      <button id="btnThemeToggle" class="rounded-lg border border-emerald-500/40 bg-black/80 px-3.5 py-1.5 text-xs font-bold text-emerald-400 hover:border-emerald-400 hover:bg-emerald-500/10 transition" title="Toggle Theme">
+        ⚡ HACKER 303
       </button>
     </div>
   </header>
 
   <!-- Hero Section -->
-  <section class="relative overflow-hidden pt-12 pb-8 text-center">
+  <section class="relative overflow-hidden pt-10 pb-8 text-center font-mono">
     <div class="pointer-events-none absolute inset-0 flex items-center justify-center -z-10">
-      <div class="h-[350px] w-[650px] rounded-full bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-purple-500/10 blur-[90px]"></div>
+      <div class="h-[320px] w-[650px] rounded-full bg-gradient-to-tr from-emerald-500/25 via-cyan-500/20 to-red-500/15 blur-[95px]"></div>
     </div>
-    <div class="mx-auto max-w-5xl px-6">
-      <div class="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-4 py-1.5 text-xs font-bold text-sky-400 backdrop-blur-md mb-6">
-        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
-        <span>Universal Any-File-to-PDF Engine • Up to 600 MB</span>
+    <div class="mx-auto max-w-5xl px-4 sm:px-6">
+      
+      <!-- Hacker HUD Badge -->
+      <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/50 bg-black/80 px-4 py-1.5 text-xs font-bold text-emerald-400 backdrop-blur-md mb-5 shadow-lg shadow-emerald-500/10">
+        <span class="h-2 w-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>[+] SYSTEM INITIALIZED // 7XDARK ./ GLITCH 303</span>
       </div>
-      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
-        Transform <span class="bg-gradient-to-r from-sky-400 via-blue-400 to-indigo-400 bg-clip-text text-transparent">Any File</span> Into Publication-Grade PDF
+
+      <!-- Animated Cyber Scramble Headline -->
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
+        <span id="scrambleHeadline" class="text-emerald-400 glitch-text cursor-pointer drop-shadow-[0_0_15px_rgba(0,255,102,0.5)]" data-original="TRANSFORM ANY FILE">TRANSFORM ANY FILE</span>
+        <span class="block mt-1 bg-gradient-to-r from-emerald-400 via-cyan-300 to-red-400 bg-clip-text text-transparent">
+          INTO PUBLICATION PDF
+        </span>
       </h1>
-      <p class="mt-4 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
-        Turn Word documents, slides, high-res images, markdown, source code, and CSV tables into beautifully styled, certified A4 PDFs with instant interactive preview.
+
+      <!-- Terminal Log Ticker -->
+      <div class="mt-4 inline-flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-black/90 px-4 py-2 text-xs font-mono text-emerald-300 shadow-inner">
+        <span class="text-red-400 font-bold">></span>
+        <span id="terminalTicker" class="tracking-wide">ROOT ACCESS GRANTED: 600MB ENGINE ONLINE</span>
+        <span class="animate-pulse text-emerald-400 font-black">_</span>
+      </div>
+
+      <p class="mt-4 text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Turn Word documents, slides, images, markdown, source code, and CSV tables into beautifully styled, certified A4 PDFs with instant interactive preview.
       </p>
+
+      <!-- Stat Highlights -->
+      <div class="mt-6 sm:mt-8 grid grid-cols-2 gap-2.5 sm:gap-4 sm:grid-cols-4 max-w-3xl mx-auto">
+        <div class="rounded-xl border border-emerald-500/30 bg-black/80 p-3 sm:p-3.5 backdrop-blur-sm hover:border-emerald-400 transition">
+          <div class="text-lg sm:text-xl font-black text-emerald-400">600 MB</div>
+          <div class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-0.5">[ MAX CAPACITY ]</div>
+        </div>
+        <div class="rounded-xl border border-emerald-500/30 bg-black/80 p-3 sm:p-3.5 backdrop-blur-sm hover:border-emerald-400 transition">
+          <div class="text-lg sm:text-xl font-black text-cyan-400">4 STYLES</div>
+          <div class="text-[10px] font-bold text-cyan-600 uppercase tracking-wider mt-0.5">[ ARCHITECTURE ]</div>
+        </div>
+        <div class="rounded-xl border border-emerald-500/30 bg-black/80 p-3 sm:p-3.5 backdrop-blur-sm hover:border-emerald-400 transition">
+          <div class="text-lg sm:text-xl font-black text-emerald-400">INSTANT</div>
+          <div class="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mt-0.5">[ A4 LIVE STAGE ]</div>
+        </div>
+        <div class="rounded-xl border border-red-500/30 bg-black/80 p-3 sm:p-3.5 backdrop-blur-sm hover:border-red-400 transition">
+          <div class="text-lg sm:text-xl font-black text-red-400">7XDARK</div>
+          <div class="text-[10px] font-bold text-red-500 uppercase tracking-wider mt-0.5">[ GLITCH 303 ]</div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- Converter Workspace -->
-  <main class="mx-auto max-w-[1600px] p-6 lg:p-8">
+  <main class="mx-auto max-w-[1600px] p-4 sm:p-6 lg:p-8">
     <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
       
       <!-- Left Column: Input Panel -->
-      <section class="flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl backdrop-blur-sm">
+      <section class="flex flex-col rounded-2xl border border-emerald-500/30 bg-[#071012] p-6 shadow-2xl backdrop-blur-sm">
         <div class="mb-6">
-          <h2 class="text-2xl font-extrabold tracking-tight text-white">
-            📄 Convert to Publication PDF
+          <h2 class="text-2xl font-extrabold tracking-tight text-white drop-shadow-[0_0_10px_rgba(0,255,102,0.3)]">
+            ⚡ Convert to Publication PDF
           </h2>
-          <p class="mt-1 text-sm text-slate-400">
+          <p class="mt-1 text-xs text-emerald-400/80">
             Transform Word, Images, PDF, Markdown, CSV, Code, or Text into certified PDFs.
           </p>
         </div>
 
         <!-- Mode Tabs -->
-        <div class="mb-6 flex rounded-xl border border-slate-800 bg-slate-950/60 p-1">
-          <button id="tabFileMode" type="button" class="flex-1 rounded-lg bg-slate-800 py-2.5 text-xs font-bold text-white shadow-sm transition">
+        <div class="mb-6 flex rounded-xl border border-emerald-500/30 bg-black p-1">
+          <button id="tabFileMode" type="button" class="flex-1 rounded-lg bg-emerald-500 py-2.5 text-xs font-black text-black shadow-lg shadow-emerald-500/30 transition">
             📁 Upload Any File
           </button>
-          <button id="tabTextMode" type="button" class="flex-1 rounded-lg py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition">
+          <button id="tabTextMode" type="button" class="flex-1 rounded-lg py-2.5 text-xs font-bold text-emerald-400/70 hover:text-emerald-400 transition">
             ✍️ Type / Paste Notes & Code
           </button>
         </div>
@@ -106,80 +175,80 @@
           
           <!-- File Dropzone -->
           <div id="paneFileDrop">
-            <div id="fileDropzone" class="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-700/80 bg-slate-950/40 p-8 text-center transition hover:border-sky-500 hover:bg-sky-500/5">
+            <div id="fileDropzone" class="group relative flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-emerald-500/40 bg-black/60 p-8 text-center transition hover:border-emerald-400 hover:bg-emerald-500/10 hover:shadow-[0_0_25px_rgba(0,255,102,0.2)]">
               <input type="file" id="fileInput" class="hidden" accept=".pdf,.docx,.doc,.txt,.md,.markdown,.csv,.tsv,.json,.js,.ts,.py,.java,.cpp,.c,.html,.css,.sql,.sh,.yml,.yaml,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp" />
               <div class="mb-3 text-4xl group-hover:scale-110 transition">📥</div>
-              <div class="text-sm font-semibold text-slate-200">
-                Drag & Drop <strong class="text-white">ANY file</strong> here, or <span class="text-sky-400 underline">browse</span>
+              <div class="text-sm font-bold text-slate-100">
+                Drag & Drop <strong class="text-emerald-400 font-black">ANY file</strong> here, or <span class="text-cyan-400 underline">browse</span>
               </div>
-              <p class="mt-1 text-xs text-slate-400">
+              <p class="mt-1 text-xs text-emerald-500/70">
                 Supports DOCX, PDF, Images (PNG/JPG), TXT, Markdown, CSV, Code (up to 600MB)
               </p>
             </div>
 
-            <div id="fileSelectedBadge" class="mt-3 hidden items-center justify-between rounded-xl border border-slate-700/80 bg-slate-800/80 px-4 py-3">
+            <div id="fileSelectedBadge" class="mt-3 hidden items-center justify-between rounded-xl border border-emerald-500/50 bg-black/90 px-4 py-3">
               <div class="flex items-center gap-2 overflow-hidden">
                 <span class="text-lg">📎</span>
-                <span id="fileNameTxt" class="truncate text-xs font-bold text-slate-100">document.docx</span>
-                <span id="fileSizeTxt" class="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300">0 KB</span>
+                <span id="fileNameTxt" class="truncate text-xs font-bold text-emerald-300">document.docx</span>
+                <span id="fileSizeTxt" class="rounded border border-emerald-500/40 bg-emerald-950 px-1.5 py-0.5 text-[10px] font-mono text-emerald-400">0 KB</span>
               </div>
-              <button type="button" id="btnRemoveFile" class="text-slate-400 hover:text-red-400 transition" title="Remove file">✕</button>
+              <button type="button" id="btnRemoveFile" class="text-red-400 hover:text-red-300 font-bold transition" title="Remove file">✕</button>
             </div>
           </div>
 
           <!-- Direct Text Editor -->
           <div id="paneTextEditor" class="hidden flex-col gap-2">
-            <textarea id="rawTextInput" rows="7" class="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 p-3.5 font-mono text-xs text-slate-200 placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition" placeholder="Paste study notes, article, markdown (# Headings, - Lists), code snippets, or CSV tables here..."></textarea>
+            <textarea id="rawTextInput" rows="7" class="w-full rounded-xl border border-emerald-500/40 bg-black/80 p-3.5 font-mono text-xs text-emerald-300 placeholder-emerald-800 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition" placeholder="Paste study notes, article, markdown (# Headings, - Lists), code snippets, or CSV tables here..."></textarea>
             <div class="flex flex-wrap items-center gap-2 pt-1">
-              <span class="text-[11px] font-medium text-slate-400">Quick Samples:</span>
-              <button type="button" id="btnSampleStudy" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-sky-500 hover:text-white transition">🎓 Study Notes</button>
-              <button type="button" id="btnSampleReport" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-sky-500 hover:text-white transition">💼 Executive Brief</button>
-              <button type="button" id="btnSampleCode" class="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-semibold text-slate-300 hover:border-sky-500 hover:text-white transition">💻 Code Snippet</button>
+              <span class="text-[11px] font-bold text-emerald-500">[ Quick Samples: ]</span>
+              <button type="button" id="btnSampleStudy" class="rounded-lg border border-emerald-500/40 bg-black px-2.5 py-1 text-[11px] font-bold text-emerald-400 hover:border-emerald-300 hover:bg-emerald-500/10 transition">🎓 Study Notes</button>
+              <button type="button" id="btnSampleReport" class="rounded-lg border border-emerald-500/40 bg-black px-2.5 py-1 text-[11px] font-bold text-emerald-400 hover:border-emerald-300 hover:bg-emerald-500/10 transition">💼 Executive Brief</button>
+              <button type="button" id="btnSampleCode" class="rounded-lg border border-emerald-500/40 bg-black px-2.5 py-1 text-[11px] font-bold text-emerald-400 hover:border-emerald-300 hover:bg-emerald-500/10 transition">💻 Code Snippet</button>
             </div>
           </div>
 
           <!-- Title & Author Row -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Document Title</label>
-              <input type="text" id="docTitleInput" class="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition" placeholder="e.g. Master Study Guide" />
+              <label class="mb-1.5 block text-xs font-bold text-emerald-400">Document Title</label>
+              <input type="text" id="docTitleInput" class="w-full rounded-xl border border-emerald-500/40 bg-black/80 px-3.5 py-2.5 text-xs text-emerald-200 placeholder-emerald-800 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition" placeholder="e.g. Master Security Architecture" />
             </div>
             <div>
-              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Author / Source</label>
-              <input type="text" id="docAuthorInput" class="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-xs text-white placeholder-slate-500 outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition" placeholder="e.g. Academic Research Team" />
+              <label class="mb-1.5 block text-xs font-bold text-emerald-400">Author / Source</label>
+              <input type="text" id="docAuthorInput" class="w-full rounded-xl border border-emerald-500/40 bg-black/80 px-3.5 py-2.5 text-xs text-emerald-200 placeholder-emerald-800 outline-none focus:border-emerald-400 focus:ring-1 focus:ring-emerald-400 transition" placeholder="e.g. 7xdark ./ GLITCH 303 Team" />
             </div>
           </div>
 
           <!-- Template Grid -->
           <div>
-            <label class="mb-2 block text-xs font-semibold text-slate-300">Publication Style Template</label>
+            <label class="mb-2 block text-xs font-bold text-emerald-400">Publication Style Template</label>
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div class="template-card active flex cursor-pointer items-start gap-3 rounded-xl border-2 border-sky-500 bg-sky-500/10 p-3.5 transition" data-template="academic">
+              <div class="template-card active flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 p-3.5 transition shadow-[0_0_15px_rgba(0,255,102,0.25)]" data-template="developer">
+                <span class="text-2xl">⚡</span>
+                <div>
+                  <div class="text-xs font-bold text-emerald-300">Developer & Hacker Sheet</div>
+                  <div class="text-[11px] text-emerald-500">Monospace typography, syntax blocks & cyber badges</div>
+                </div>
+              </div>
+              <div class="template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-500/30 bg-black/60 p-3.5 hover:border-emerald-400 transition" data-template="academic">
                 <span class="text-2xl">🎓</span>
                 <div>
                   <div class="text-xs font-bold text-white">Academic & Study Guide</div>
-                  <div class="text-[11px] text-slate-400">Cornell notes, takeaways, definitions & badges</div>
+                  <div class="text-[11px] text-slate-400">Cornell notes, takeaways & definitions</div>
                 </div>
               </div>
-              <div class="template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-800 bg-slate-950/60 p-3.5 hover:border-slate-700 transition" data-template="executive">
+              <div class="template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-500/30 bg-black/60 p-3.5 hover:border-emerald-400 transition" data-template="executive">
                 <span class="text-2xl">💼</span>
                 <div>
                   <div class="text-xs font-bold text-white">Executive Report</div>
                   <div class="text-[11px] text-slate-400">Corporate header, verified doc ID & metadata</div>
                 </div>
               </div>
-              <div class="template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-800 bg-slate-950/60 p-3.5 hover:border-slate-700 transition" data-template="minimal">
+              <div class="template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-500/30 bg-black/60 p-3.5 hover:border-emerald-400 transition" data-template="minimal">
                 <span class="text-2xl">📄</span>
                 <div>
                   <div class="text-xs font-bold text-white">Minimalist Clean</div>
                   <div class="text-[11px] text-slate-400">High-readability typography & clean margins</div>
-                </div>
-              </div>
-              <div class="template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-800 bg-slate-950/60 p-3.5 hover:border-slate-700 transition" data-template="developer">
-                <span class="text-2xl">💻</span>
-                <div>
-                  <div class="text-xs font-bold text-white">Developer Sheet</div>
-                  <div class="text-[11px] text-slate-400">Monospace typography & syntax highlight blocks</div>
                 </div>
               </div>
             </div>
@@ -188,73 +257,72 @@
           <!-- Format & Palette Row -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 items-center">
             <div>
-              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Paper Format</label>
-              <select id="paperSizeSelect" class="w-full rounded-xl border border-slate-700/80 bg-slate-950/70 px-3.5 py-2.5 text-xs text-white outline-none focus:border-sky-500 focus:ring-1 focus:ring-sky-500 transition">
+              <label class="mb-1.5 block text-xs font-bold text-emerald-400">Paper Format</label>
+              <select id="paperSizeSelect" class="w-full rounded-xl border border-emerald-500/40 bg-black/80 px-3.5 py-2.5 text-xs text-emerald-300 outline-none focus:border-emerald-400 transition">
                 <option value="A4" selected>A4 (Standard 210 x 297 mm)</option>
                 <option value="Letter">US Letter (8.5 x 11 in)</option>
               </select>
             </div>
 
             <div>
-              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Accent Palette</label>
+              <label class="mb-1.5 block text-xs font-bold text-emerald-400">Accent Palette</label>
               <div class="flex items-center gap-2">
-                <button type="button" class="color-dot active h-6 w-6 rounded-full border-2 border-white ring-2 ring-sky-500/50 transition hover:scale-110" data-color="#0284c7" style="background: #0284c7;" title="Ocean Blue"></button>
-                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#10b981" style="background: #10b981;" title="Emerald Green"></button>
-                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#6366f1" style="background: #6366f1;" title="Indigo"></button>
-                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#f59e0b" style="background: #f59e0b;" title="Amber"></button>
-                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#ef4444" style="background: #ef4444;" title="Crimson"></button>
-                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#334155" style="background: #334155;" title="Dark Slate"></button>
+                <button type="button" class="color-dot active h-6 w-6 rounded-full border-2 border-white ring-2 ring-emerald-400/60 transition hover:scale-110 shadow-[0_0_10px_#00ff66]" data-color="#00ff66" style="background: #00ff66;" title="Matrix Green"></button>
+                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#00f0ff" style="background: #00f0ff;" title="Cyber Cyan"></button>
+                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#ff003c" style="background: #ff003c;" title="Glitch Red"></button>
+                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#a855f7" style="background: #a855f7;" title="Synthwave"></button>
+                <button type="button" class="color-dot h-6 w-6 rounded-full border-2 border-transparent hover:scale-110 transition" data-color="#0284c7" style="background: #0284c7;" title="Ocean Blue"></button>
               </div>
             </div>
           </div>
 
           <div class="flex items-center gap-5 pt-1">
-            <label class="flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer">
-              <input type="checkbox" id="sealCheckbox" checked class="h-4 w-4 rounded border-slate-700 bg-slate-900 text-sky-500 focus:ring-sky-500" />
-              <span>Verification Seal</span>
+            <label class="flex items-center gap-2 text-xs font-bold text-emerald-400 cursor-pointer">
+              <input type="checkbox" id="sealCheckbox" checked class="h-4 w-4 rounded border-emerald-500/40 bg-black text-emerald-400 focus:ring-emerald-400" />
+              <span>7XDARK ./ GLITCH 303 Verification Seal</span>
             </label>
-            <label class="flex items-center gap-2 text-xs font-medium text-slate-300 cursor-pointer">
-              <input type="checkbox" id="pageNumsCheckbox" checked class="h-4 w-4 rounded border-slate-700 bg-slate-900 text-sky-500 focus:ring-sky-500" />
+            <label class="flex items-center gap-2 text-xs font-bold text-emerald-400 cursor-pointer">
+              <input type="checkbox" id="pageNumsCheckbox" checked class="h-4 w-4 rounded border-emerald-500/40 bg-black text-emerald-400 focus:ring-emerald-400" />
               <span>Page Numbers</span>
             </label>
           </div>
 
-          <button type="submit" id="btnSubmitConvert" class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 py-3.5 text-sm font-bold text-white shadow-lg shadow-sky-500/25 transition hover:from-sky-400 hover:to-blue-500 hover:shadow-sky-500/40 disabled:opacity-50">
-            <span>⚡ Generate Publication PDF</span>
+          <button type="submit" id="btnSubmitConvert" class="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00ff66] to-[#00f0ff] py-3.5 text-sm font-black text-black shadow-lg shadow-emerald-500/30 transition hover:brightness-110 disabled:opacity-50 uppercase tracking-wider">
+            <span>⚡ GENERATE PUBLICATION PDF</span>
           </button>
         </form>
       </section>
 
       <!-- Right Column: Live A4 Interactive Preview -->
-      <section class="flex flex-col rounded-2xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-xl backdrop-blur-sm">
-        <div class="mb-4 flex items-center justify-between border-b border-slate-800 pb-4">
+      <section class="flex flex-col rounded-2xl border border-emerald-500/30 bg-[#071012] p-6 shadow-2xl backdrop-blur-sm">
+        <div class="mb-4 flex items-center justify-between border-b border-emerald-500/30 pb-4">
           <div class="flex items-center gap-2">
-            <span id="previewStatus" class="text-xs font-bold text-slate-400">Ready for Conversion</span>
-            <span id="previewDocId" class="text-[11px] font-mono text-slate-500"></span>
+            <span id="previewStatus" class="text-xs font-bold text-emerald-400">READY FOR CONVERSION</span>
+            <span id="previewDocId" class="text-[11px] font-mono text-emerald-600"></span>
           </div>
           <div id="previewActionButtons" class="hidden items-center gap-2">
-            <button type="button" id="btnPrintPdf" class="flex items-center gap-1 rounded-lg bg-sky-500 px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-sky-400 transition">🖨️ Save as PDF</button>
-            <button type="button" id="btnDownloadHtml" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition">📥 HTML</button>
-            <button type="button" id="btnFullscreen" class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition">⛶ Fullscreen</button>
+            <button type="button" id="btnPrintPdf" class="flex items-center gap-1 rounded-lg bg-emerald-500 px-3.5 py-1.5 text-xs font-black text-black shadow hover:bg-emerald-400 transition">🖨️ Save as PDF</button>
+            <button type="button" id="btnDownloadHtml" class="rounded-lg border border-emerald-500/40 bg-black px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/10 transition">📥 HTML</button>
+            <button type="button" id="btnFullscreen" class="rounded-lg border border-emerald-500/40 bg-black px-3 py-1.5 text-xs font-bold text-emerald-400 hover:bg-emerald-500/10 transition">⛶ Fullscreen</button>
           </div>
         </div>
 
-        <div class="relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border border-slate-800 bg-slate-950/60 min-h-[580px]">
+        <div class="relative flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border border-emerald-500/30 bg-black min-h-[580px]">
           <div id="emptyPreviewBox" class="flex flex-col items-center p-8 text-center">
-            <div class="mb-3 text-5xl opacity-40">📄</div>
-            <h3 class="text-base font-bold text-slate-200">Interactive PDF Live Preview</h3>
-            <p class="mt-1 max-w-sm text-xs text-slate-400">
+            <div class="mb-3 text-5xl opacity-60">⚡</div>
+            <h3 class="text-base font-bold text-emerald-400">Interactive PDF Live Preview Stage</h3>
+            <p class="mt-1 max-w-sm text-xs text-emerald-600">
               Upload any file or enter notes on the left to see your publication-grade PDF live here.
             </p>
             <div class="mt-4 flex flex-wrap justify-center gap-1.5">
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.DOCX</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.PDF</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.PNG / .JPG</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.TXT</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.MD</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.CSV</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.JSON</span>
-              <span class="rounded bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] text-slate-300">.JS / .PY</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.DOCX</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.PDF</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.PNG / .JPG</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.TXT</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.MD</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.CSV</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.JSON</span>
+              <span class="rounded border border-emerald-500/30 bg-black px-2 py-0.5 font-mono text-[10px] text-emerald-400">.JS / .PY</span>
             </div>
           </div>
           <iframe id="pdfPreviewFrame" class="hidden h-full w-full flex-1 border-0 bg-white min-h-[620px]"></iframe>
@@ -264,13 +332,132 @@
     </div>
   </main>
 
+  <!-- Footer -->
+  <footer class="border-t border-emerald-500/30 bg-black py-10 px-6 text-center text-xs font-mono text-emerald-500">
+    <div class="mx-auto max-w-5xl flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-bold text-emerald-400">
+        <span class="text-lg">⚡</span>
+        <span>StudyPdfAI</span>
+        <span class="rounded border border-red-500/40 bg-red-500/10 px-2 py-0.5 text-[10px] font-bold text-red-400">GLITCH 303</span>
+        <span class="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400">BY 7XDARK</span>
+      </div>
+      <div class="text-slate-400 text-[11px]">
+        SYSTEM ARCHITECTURE & PROTOCOLS DESIGNED BY <strong class="text-emerald-400 font-bold">7XDARK ./ GLITCH 303</strong> • 600MB ENGINE READY
+      </div>
+      <div class="text-emerald-600 text-[11px]">
+        © 2026 7XDARK // GLITCH 303. ALL RIGHTS RESERVED.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Procedural Analog Horror Ambient Audio Player -->
+  <div id="analogAudioContainer" class="fixed bottom-4 right-4 z-50 flex items-center gap-2.5 rounded-xl border border-emerald-500/50 bg-black/95 px-3.5 py-2 text-xs font-mono backdrop-blur-md shadow-lg shadow-emerald-950/70 transition hover:border-emerald-400">
+    <button id="btnToggleAudio" type="button" class="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition" title="Toggle Analog Horror Ambient Audio (Low Vol)">
+      <div id="audioWaveVisualizer" class="flex items-end gap-0.5 h-3.5 w-4 opacity-50">
+        <span class="w-0.5 bg-emerald-400 h-1.5 rounded-full transition-all duration-150"></span>
+        <span class="w-0.5 bg-emerald-400 h-3 rounded-full transition-all duration-150"></span>
+        <span class="w-0.5 bg-emerald-400 h-2 rounded-full transition-all duration-150"></span>
+        <span class="w-0.5 bg-emerald-400 h-1 rounded-full transition-all duration-150"></span>
+      </div>
+      <span id="audioStatusText" class="font-bold tracking-wider text-[11px]">📼 AUDIO: MUTED</span>
+    </button>
+    <span class="text-[10px] text-emerald-500 font-bold border-l border-emerald-900/80 pl-2">7XDARK // 303</span>
+  </div>
+
   <script>
+    // 1. Audio Engine
+    let audioCtx = null;
+    let isPlaying = false;
+    let masterGain = null;
+
+    function initAudioEngine() {
+      if (audioCtx) return;
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      const drone = audioCtx.createOscillator();
+      drone.type = 'sawtooth';
+      drone.frequency.setValueAtTime(45, audioCtx.currentTime);
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(140, audioCtx.currentTime);
+      drone.connect(filter);
+      filter.connect(masterGain);
+      drone.start();
+
+      const noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate * 2, audioCtx.sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < output.length; i++) output[i] = (Math.random() * 2 - 1) * 0.015;
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = noiseBuffer;
+      noise.loop = true;
+      const noiseFilter = audioCtx.createBiquadFilter();
+      noiseFilter.type = 'bandpass';
+      noiseFilter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+      noise.connect(noiseFilter);
+      noiseFilter.connect(masterGain);
+      noise.start();
+    }
+
+    function toggleAudio() {
+      if (isPlaying) {
+        if (audioCtx) audioCtx.suspend();
+        isPlaying = false;
+        document.getElementById('audioStatusText').textContent = '📼 AUDIO: MUTED';
+        document.getElementById('audioWaveVisualizer').classList.add('opacity-50');
+      } else {
+        initAudioEngine();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        isPlaying = true;
+        document.getElementById('audioStatusText').textContent = '🔊 ANALOG: ACTIVE';
+        document.getElementById('audioWaveVisualizer').classList.remove('opacity-50');
+      }
+    }
+    document.getElementById('btnToggleAudio')?.addEventListener('click', toggleAudio);
+    window.addEventListener('click', () => { if (!isPlaying && !audioCtx) toggleAudio(); }, { once: true });
+
+    // 2. Scramble Text Animation
+    const scrambleHeadline = document.getElementById('scrambleHeadline');
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*<>[]{}";
+    function triggerScramble() {
+      if (!scrambleHeadline) return;
+      const target = "TRANSFORM ANY FILE";
+      let iter = 0;
+      const intv = setInterval(() => {
+        scrambleHeadline.innerText = target.split("").map((l, idx) => idx < iter ? target[idx] : letters[Math.floor(Math.random() * letters.length)]).join("");
+        if (iter >= target.length) clearInterval(intv);
+        iter += 0.5;
+      }, 30);
+    }
+    scrambleHeadline?.addEventListener('mouseover', triggerScramble);
+    setTimeout(triggerScramble, 400);
+
+    // 3. Ticker
+    const ticker = document.getElementById('terminalTicker');
+    const logs = [
+      "ROOT ACCESS GRANTED: 600MB ENGINE ONLINE",
+      "PROTOCOL 7XDARK ./ GLITCH 303 INITIALIZED",
+      "ANY-FILE-TO-PDF KERNEL LOADED [100% FREE]",
+      "ANALOG AUDIO HARMONICS RUNNING (LOW VOL)"
+    ];
+    let lIdx = 0;
+    setInterval(() => {
+      if (ticker) {
+        lIdx = (lIdx + 1) % logs.length;
+        ticker.textContent = logs[lIdx];
+      }
+    }, 4000);
+
+    // 4. Converter logic
     let selectedFile = null;
     let activeTab = 'file';
-    let selectedTemplate = 'academic';
-    let selectedColor = '#0284c7';
+    let selectedTemplate = 'developer';
+    let selectedColor = '#00ff66';
     let currentHtml = null;
-    let currentDocTitle = 'Knowledge Document';
+    let currentDocTitle = 'Document';
 
     const tabFile = document.getElementById('tabFileMode');
     const tabText = document.getElementById('tabTextMode');
@@ -298,29 +485,26 @@
 
     tabFile?.addEventListener('click', () => {
       activeTab = 'file';
-      tabFile.className = 'flex-1 rounded-lg bg-slate-800 py-2.5 text-xs font-bold text-white shadow-sm transition';
-      tabText.className = 'flex-1 rounded-lg py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition';
+      tabFile.className = 'flex-1 rounded-lg bg-emerald-500 py-2.5 text-xs font-black text-black shadow-lg shadow-emerald-500/30 transition';
+      tabText.className = 'flex-1 rounded-lg py-2.5 text-xs font-bold text-emerald-400/70 hover:text-emerald-400 transition';
       paneFile.style.display = 'block';
       paneText.style.display = 'none';
     });
 
     tabText?.addEventListener('click', () => {
       activeTab = 'text';
-      tabText.className = 'flex-1 rounded-lg bg-slate-800 py-2.5 text-xs font-bold text-white shadow-sm transition';
-      tabFile.className = 'flex-1 rounded-lg py-2.5 text-xs font-semibold text-slate-400 hover:text-white transition';
+      tabText.className = 'flex-1 rounded-lg bg-emerald-500 py-2.5 text-xs font-black text-black shadow-lg shadow-emerald-500/30 transition';
+      tabFile.className = 'flex-1 rounded-lg py-2.5 text-xs font-bold text-emerald-400/70 hover:text-emerald-400 transition';
       paneFile.style.display = 'none';
       paneText.style.display = 'flex';
     });
 
     dropzone?.addEventListener('click', () => fileInput.click());
-    dropzone?.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      dropzone.classList.add('border-sky-500', 'bg-sky-500/10');
-    });
-    dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-sky-500', 'bg-sky-500/10'));
+    dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-emerald-400', 'bg-emerald-500/20'); });
+    dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-emerald-400', 'bg-emerald-500/20'));
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropzone.classList.remove('border-sky-500', 'bg-sky-500/10');
+      dropzone.classList.remove('border-emerald-400', 'bg-emerald-500/20');
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
     });
     fileInput?.addEventListener('change', (e) => {
@@ -349,9 +533,9 @@
     tmplCards.forEach(card => {
       card.addEventListener('click', () => {
         tmplCards.forEach(c => {
-          c.className = 'template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-slate-800 bg-slate-950/60 p-3.5 hover:border-slate-700 transition';
+          c.className = 'template-card flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-500/30 bg-black/60 p-3.5 hover:border-emerald-400 transition';
         });
-        card.className = 'template-card active flex cursor-pointer items-start gap-3 rounded-xl border-2 border-sky-500 bg-sky-500/10 p-3.5 transition';
+        card.className = 'template-card active flex cursor-pointer items-start gap-3 rounded-xl border-2 border-emerald-400 bg-emerald-500/15 p-3.5 transition shadow-[0_0_15px_rgba(0,255,102,0.25)]';
         selectedTemplate = card.dataset.template;
         if (currentHtml) triggerConvert();
       });
@@ -361,31 +545,29 @@
     colorDots.forEach(dot => {
       dot.addEventListener('click', () => {
         colorDots.forEach(d => {
-          d.classList.remove('active', 'border-white', 'ring-2', 'ring-sky-500/50');
+          d.classList.remove('active', 'border-white', 'ring-2', 'ring-emerald-400/60', 'shadow-[0_0_10px_#00ff66]');
           d.classList.add('border-transparent');
         });
-        dot.classList.add('active', 'border-white', 'ring-2', 'ring-sky-500/50');
+        dot.classList.add('active', 'border-white', 'ring-2', 'ring-emerald-400/60', 'shadow-[0_0_10px_#00ff66]');
         dot.classList.remove('border-transparent');
         selectedColor = dot.dataset.color;
         if (currentHtml) triggerConvert();
       });
     });
 
-    paperSelect?.addEventListener('change', () => { if (currentHtml) triggerConvert(); });
-
     document.getElementById('btnSampleStudy')?.addEventListener('click', () => {
-      docTitleInput.value = 'Quantum Physics & Relativity Master Study Guide';
-      rawTextInput.value = '# Section 1: Introduction to Special Relativity\\n\\nDefinition: Special relativity describes spacetime physics under constant velocities.\\n\\nKey Takeaway: The speed of light is invariant across all reference frames (c = 3.0 x 10^8 m/s).\\n\\n| Body | Velocity | Time Factor |\\n| Rocket | 0.90 c | 2.29x |\\n| Starship | 0.99 c | 7.09x |';
+      docTitleInput.value = 'Quantum Physics Master Notes';
+      rawTextInput.value = '# Special Relativity & Mechanics\n\nDefinition: Special relativity describes spacetime physics under constant velocity frames.\n\nKey Takeaway: The speed of light is invariant across all reference frames (c = 3.0 x 10^8 m/s).\n\n| Body | Velocity | Time Factor |\n| Rocket | 0.90 c | 2.29x |\n| Starship | 0.99 c | 7.09x |';
     });
 
     document.getElementById('btnSampleReport')?.addEventListener('click', () => {
-      docTitleInput.value = 'Q3 Cloud Infrastructure Architecture Review';
-      rawTextInput.value = '# Executive Summary\\n\\nDefinition: Multi-region zero downtime failover eliminates system outages.\\n\\nKey Takeaway: Moving to containerized microservices achieved 99.99% uptime and 34% cost savings.\\n\\n| Cluster | Nodes | Latency |\\n| US-East | 64 | 22 ms |\\n| EU-Central | 32 | 18 ms |';
+      docTitleInput.value = 'Q3 Infrastructure Security Audit';
+      rawTextInput.value = '# Executive Security Brief\n\nDefinition: Multi-region zero downtime failover eliminates single points of failure.\n\nKey Takeaway: Moving to containerized microservices achieved 99.99% uptime and 34% cost savings.\n\n| Cluster | Nodes | Latency |\n| US-East | 64 | 22 ms |\n| EU-Central | 32 | 18 ms |';
     });
 
     document.getElementById('btnSampleCode')?.addEventListener('click', () => {
-      docTitleInput.value = 'Distributed Redis Cache Architecture';
-      rawTextInput.value = '# Cache Engine Architecture\\n\\nDefinition: Two-layer in-memory cache accelerates hot SQL queries.\\n\\n\`\`\`javascript\\nimport Redis from "ioredis";\\nconst redis = new Redis(process.env.REDIS_URL);\\nconst cached = await redis.get("key");\\n\`\`\`\\n\\nKey Takeaway: Sub-millisecond latency for hot records.';
+      docTitleInput.value = 'Distributed Redis Cluster Specification';
+      rawTextInput.value = '# Redis Cluster Engine\n\nDefinition: Two-layer in-memory cache accelerates hot SQL queries.\n\n```javascript\nimport Redis from "ioredis";\nconst redis = new Redis(process.env.REDIS_URL);\nconst cached = await redis.get("key");\n```\n\nKey Takeaway: Sub-millisecond latency for hot records.';
     });
 
     document.getElementById('astroConverterForm')?.addEventListener('submit', async (e) => {
@@ -395,7 +577,7 @@
 
     async function triggerConvert() {
       const title = docTitleInput.value.trim() || (selectedFile ? selectedFile.name : 'Knowledge Document');
-      const author = docAuthorInput.value.trim() || 'Author';
+      const author = docAuthorInput.value.trim() || '7xdark ./ GLITCH 303';
       const textContent = rawTextInput.value.trim();
 
       if (activeTab === 'file' && !selectedFile && !textContent) {
@@ -408,7 +590,7 @@
       }
 
       btnSubmit.disabled = true;
-      btnSubmit.innerHTML = '<span>⚡ Generating PDF...</span>';
+      btnSubmit.innerHTML = '<span>⚡ GENERATING PDF...</span>';
 
       const formData = new FormData();
       formData.append('title', title);
@@ -446,15 +628,21 @@
         previewFrame.style.display = 'block';
         previewFrame.srcdoc = data.brandedHtml;
 
-        previewStatus.textContent = '✓ Document Ready (' + paperSelect.value + ')';
+        previewStatus.textContent = '✓ DOCUMENT READY (' + paperSelect.value + ')';
         previewStatus.className = 'text-xs font-bold text-emerald-400';
         previewDocId.textContent = 'ID: ' + (data.documentId || '');
         previewActionButtons.style.display = 'flex';
+
+        if (window.innerWidth <= 800) {
+          setTimeout(() => {
+            previewFrame.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 150);
+        }
       } catch (err) {
         alert('Conversion Error: ' + err.message);
       } finally {
         btnSubmit.disabled = false;
-        btnSubmit.innerHTML = '<span>⚡ Generate Publication PDF</span>';
+        btnSubmit.innerHTML = '<span>⚡ GENERATE PUBLICATION PDF</span>';
       }
     }
 
@@ -489,10 +677,6 @@
         win.document.write(currentHtml);
         win.document.close();
       }
-    });
-
-    document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
-      document.documentElement.classList.toggle('dark');
     });
   </script>
 </body>
