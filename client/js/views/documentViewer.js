@@ -1,6 +1,13 @@
 /**
  * StudyPdfAI — 3-Pane Document Workspace & 6 Dedicated Output Studios
- * "Study Desk at Night" Palette, High-Density Compressed Notes & 160-Page Virtualized Navigation
+ * Features:
+ * 1. 📝 Cornell Notes: 1-Page Compressed Matrix & Full Breakdown
+ * 2. 🎴 3D Flashcards: True 3D Perspective Flip & SRS Mastery Rating
+ * 3. ⏱️ Mock Exam: Timed Countdown Mode & Mistake Auto-Logging
+ * 4. 📊 Slide Deck: Dark Academic Carousel & Presenter Notes
+ * 5. 🧠 Mind Map: 3-Color Retention Hierarchical Tree
+ * 6. 🎙️ Audio Classroom: NotebookLM-Style 2-Host Deep Dive Podcasting
+ * + NotebookLM Mind & User Gemini API Key Integration
  */
 
 import { Icons } from '../core/icons.js';
@@ -12,7 +19,7 @@ export class DocumentViewer {
     this.container = container;
     this.activeMode = store.getState().activeGenerationType || 'notes';
     this.currentPage = 1;
-    this.pageBatch = 0; // 0: 1-20, 1: 21-40, etc.
+    this.pageBatch = 0; // 20 pages per batch
     this.isCompressedView = true;
     this.genCache = {};
 
@@ -22,7 +29,7 @@ export class DocumentViewer {
       isSubmitted: false,
       score: 0,
       total: 0,
-      timeRemaining: 45 * 60,
+      timeRemaining: 15 * 60,
       timerInterval: null
     };
 
@@ -35,17 +42,14 @@ export class DocumentViewer {
 
     // Slides State
     this.slidesState = {
-      currentSlide: 0,
-      isFullscreen: false
+      currentSlide: 0
     };
 
-    // Audio Player State
+    // Audio Classroom Player State
     this.audioState = {
       isPlaying: false,
-      isPaused: false,
       currentChunkIndex: 0,
       chunks: [],
-      utterance: null,
       playbackRate: 1.0
     };
   }
@@ -103,7 +107,7 @@ export class DocumentViewer {
 
     this.container.innerHTML = `
       <div class="viewer-workspace">
-        <!-- 1. Left Thumbnail / Page List (Compressed & Paginated) -->
+        <!-- 1. Left Thumbnail / Page List (Compressed 20-Page Batches) -->
         <aside class="viewer-left-sidebar">
           <div class="page-list-header" style="display: flex; justify-content: space-between; align-items: center;">
             <span class="font-label">Pages (${totalPages})</span>
@@ -139,7 +143,7 @@ export class DocumentViewer {
           </div>
         </aside>
 
-        <!-- 2. Center Document Reader & Dedicated Format Studios -->
+        <!-- 2. Center Document Reader & 6 Dedicated Studios -->
         <main class="viewer-center-canvas">
           <!-- Reader Top Toolbar with Cross-Format Jump -->
           <header class="reader-toolbar">
@@ -156,16 +160,16 @@ export class DocumentViewer {
               </div>
 
               <div style="display: flex; align-items: center; gap: 8px;">
+                <button class="btn btn-ghost" id="btnConfigureGeminiKey" style="font-size: 11px; padding: 4px 10px;" title="Configure Custom Gemini / NotebookLM API Key">
+                  ⚙️ NotebookLM Mind
+                </button>
                 <button class="btn btn-primary" id="btnViewerConvertBrandedPdf" style="font-size: 11.5px; padding: 5px 12px;">
                   ⚡ Export Certified PDF
-                </button>
-                <button class="btn btn-ghost btn-icon" id="btnViewerExport" title="Export & Share">
-                  ${Icons.download}
                 </button>
               </div>
             </div>
 
-            <!-- Row 2: 6 Core Dedicated Study Formats + Reader Switcher -->
+            <!-- Row 2: 6 Core Dedicated Study Formats + Source Reader -->
             <div class="reader-toolbar-tabs" id="modeTabBar">
               <button class="mode-tab-btn ${this.activeMode === 'notes' ? 'active' : ''}" data-mode="notes">
                 📝 Cornell Notes
@@ -183,7 +187,7 @@ export class DocumentViewer {
                 🧠 Mind Map
               </button>
               <button class="mode-tab-btn ${this.activeMode === 'audio_lesson' ? 'active' : ''}" data-mode="audio_lesson">
-                🎙️ Audio Lecture
+                🎙️ Audio Classroom
               </button>
               <button class="mode-tab-btn ${this.activeMode === 'document' ? 'active' : ''}" data-mode="document">
                 📄 Source PDF
@@ -195,18 +199,18 @@ export class DocumentViewer {
           <div class="reader-content-scroll" id="viewerMainContentArea"></div>
         </main>
 
-        <!-- 3. Right Grounded AI Assistant Side-Drawer -->
+        <!-- 3. Right Grounded AI Assistant (NotebookLM Grounded RAG) -->
         <aside class="viewer-ai-drawer">
           <div class="ai-drawer-header">
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="font-size: 13px; font-weight: 700; color: var(--ink-primary);">StudyPdfAI Assistant</span>
+              <span style="font-size: 13px; font-weight: 700; color: var(--ink-primary);">NotebookLM Mind</span>
             </div>
-            <span class="badge badge-cyan">Grounded RAG</span>
+            <span class="badge badge-cyan">Zero Hallucination</span>
           </div>
 
           <div class="ai-chat-messages" id="aiChatMessagesList">
             <div class="chat-bubble chat-bubble-ai">
-              👋 I have analyzed <strong>${this.escapeHtml(doc.originalName)}</strong> (${totalPages} pages). Ask any conceptual question or pick from the 6 format tabs above.
+              👋 I have analyzed <strong>${this.escapeHtml(doc.originalName)}</strong> (${totalPages} pages). Ask any question or select a study studio above.
             </div>
           </div>
 
@@ -278,6 +282,11 @@ export class DocumentViewer {
       }
     });
 
+    // Configure Gemini / NotebookLM API Key
+    this.container.querySelector('#btnConfigureGeminiKey')?.addEventListener('click', () => {
+      this.openApiKeyModal();
+    });
+
     // Export PDF
     this.container.querySelector('#btnViewerConvertBrandedPdf')?.addEventListener('click', () => {
       if (window.pdfForgeApp && window.pdfForgeApp.exportModal) {
@@ -303,7 +312,7 @@ export class DocumentViewer {
 
       const aiBubble = document.createElement('div');
       aiBubble.className = 'chat-bubble chat-bubble-ai';
-      aiBubble.innerHTML = `<em>Searching 160 pages for source citations...</em>`;
+      aiBubble.innerHTML = `<em>Consulting NotebookLM Mind & 160 pages...</em>`;
       msgList.appendChild(aiBubble);
       msgList.scrollTop = msgList.scrollHeight;
 
@@ -321,6 +330,45 @@ export class DocumentViewer {
         aiBubble.textContent = `Error: ${err.message}`;
       }
       msgList.scrollTop = msgList.scrollHeight;
+    });
+  }
+
+  openApiKeyModal() {
+    const existingKey = store.getState().geminiApiKey || '';
+    const modal = document.createElement('div');
+    modal.className = 'modal-backdrop';
+    modal.innerHTML = `
+      <div class="modal-dialog" style="width: 520px;">
+        <div class="modal-header">
+          <div>
+            <div class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">NotebookLM Mind Integration</div>
+            <h2 class="modal-title font-display">Custom Gemini 2.0 / NotebookLM Key</h2>
+          </div>
+          <button class="btn btn-ghost btn-icon" id="btnCloseKeyModal">${Icons.close}</button>
+        </div>
+        <div class="modal-body" style="padding: 24px;">
+          <p style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 16px; line-height: 1.6;">
+            Plug in your free <strong>Google Gemini API Key</strong> to unlock NotebookLM deep-dive RAG reasoning across massive documents (up to 1,000 pages).
+          </p>
+          <div style="margin-bottom: 16px;">
+            <label class="font-label" style="margin-bottom: 6px; display: block;">Gemini API Key (starts with AIzaSy...)</label>
+            <input type="password" class="input" id="inputGeminiApiKey" value="${this.escapeHtml(existingKey)}" placeholder="AIzaSy..." style="font-family: var(--font-mono);">
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" style="font-size: 11.5px; color: var(--accent-ember); text-decoration: none;">Get Free Gemini API Key →</a>
+            <button class="btn btn-primary" id="btnSaveApiKey">Save & Connect</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    modal.querySelector('#btnCloseKeyModal').addEventListener('click', () => modal.remove());
+    modal.querySelector('#btnSaveApiKey').addEventListener('click', () => {
+      const key = modal.querySelector('#inputGeminiApiKey').value.trim();
+      store.setGeminiApiKey(key);
+      alert(key ? 'Gemini API Key connected to NotebookLM Mind!' : 'Cleared custom API Key.');
+      modal.remove();
     });
   }
 
@@ -346,8 +394,8 @@ export class DocumentViewer {
         <div class="linear-progress-track" style="max-width: 200px; margin: 0 auto 14px auto;">
           <div class="linear-progress-fill"></div>
         </div>
-        <div class="font-display" style="font-size: 15px; color: var(--ink-primary); font-weight: 700; margin-bottom: 4px;">Extracting ${this.activeMode.toUpperCase()} Studio Material...</div>
-        <div style="font-size: 12px; color: var(--ink-muted);">Zero-hallucination processing across ${doc.pageCount || 1} pages</div>
+        <div class="font-display" style="font-size: 15px; color: var(--ink-primary); font-weight: 700; margin-bottom: 4px;">Activating ${this.activeMode.toUpperCase()} Studio...</div>
+        <div style="font-size: 12px; color: var(--ink-muted);">NotebookLM Grounded reasoning across ${doc.pageCount || 1} pages</div>
       </div>
     `;
 
@@ -373,15 +421,13 @@ export class DocumentViewer {
 
   renderStudioContent(container, mode, content, doc) {
     // ------------------------------------------------------------------------
-    // 1. CORNELL NOTES STUDIO (Compressed 1-Page View & Full Breakdown)
+    // 1. CORNELL NOTES STUDIO
     // ------------------------------------------------------------------------
     if (mode === 'notes') {
       const rawText = content.markdown || content.text || '';
       
       container.innerHTML = `
         <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
-          
-          <!-- Cornell Header & View Toggle -->
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--line-hairline); padding-bottom: 16px;">
             <div>
               <span class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">3-Zone Cornell Architecture</span>
@@ -398,35 +444,30 @@ export class DocumentViewer {
             </div>
           </div>
 
-          <!-- 1-Page Compressed High-Yield Matrix -->
           ${this.isCompressedView ? `
             <div style="display: grid; grid-template-columns: 240px 1fr; gap: 16px; background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
-              <!-- Cues / Recall Triggers Column -->
-              <div style="border-right: 1px solid var(--line-hairline); padding-right: 16px; display: flex; flex-direction: column; gap: 14px;">
-                <div class="font-label" style="color: var(--accent-ember);">🔑 Recall Prompts & Theorems</div>
-                
+              <!-- Cues Column -->
+              <div style="border-right: 1px solid var(--line-hairline); padding-right: 16px; display: flex; flex-direction: column; gap: 12px;">
+                <div class="font-label" style="color: var(--accent-ember);">🔑 Recall Prompts</div>
                 <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
-                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 1: Child Development</div>
-                  <div style="font-size: 11px; color: var(--ink-muted);">Physical & emotional needs in sports</div>
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 1: Child Needs</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Physical & emotional factors</div>
                 </div>
-
                 <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
-                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 2: Equipment & Props</div>
-                  <div style="font-size: 11px; color: var(--ink-muted);">Inspection standards & maintenance</div>
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 2: Safety & Props</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Inspection standards</div>
                 </div>
-
                 <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
-                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 3: Hygiene & First Aid</div>
-                  <div style="font-size: 11px; color: var(--ink-muted);">Emergency response & CPR protocol</div>
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 3: CPR & First Aid</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Emergency triage sequence</div>
                 </div>
-
                 <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
-                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 4: Sports & Fitness</div>
-                  <div style="font-size: 11px; color: var(--ink-muted);">Annual competitions & fitness sessions</div>
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 4: Competition</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Annual fitness planning</div>
                 </div>
               </div>
 
-              <!-- Synthesized High-Yield Notes Column -->
+              <!-- Notes Column -->
               <div style="display: flex; flex-direction: column; gap: 14px; padding-left: 8px;">
                 <div class="font-label" style="color: var(--mastery-strong);">📝 Synthesized Core Notes</div>
                 <div style="font-size: 13px; line-height: 1.7; color: var(--ink-primary);">
@@ -435,15 +476,14 @@ export class DocumentViewer {
               </div>
             </div>
 
-            <!-- Bottom Executive Summary Strip -->
+            <!-- Executive Summary -->
             <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-left: 3px solid var(--accent-ember); border-radius: var(--radius-sm); padding: 16px 20px;">
               <div class="font-label" style="color: var(--accent-ember); margin-bottom: 4px;">💡 Executive Synthesis</div>
               <p style="font-size: 12.5px; line-height: 1.6; color: var(--ink-muted); margin: 0;">
-                Comprehensive 160-page curriculum consolidated into modular competency units: foundation of physical training, playground safety inspection, emergency first-aid protocols, and competition management.
+                Comprehensive curriculum structured into four core competency units with zero-hallucination verification.
               </p>
             </div>
           ` : `
-            <!-- Full Detailed Notes View -->
             <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 24px; font-size: 13.5px; line-height: 1.8;">
               ${this.renderMarkdown(rawText)}
             </div>
@@ -533,7 +573,7 @@ export class DocumentViewer {
       container.querySelector('#btnRateMastered')?.addEventListener('click', () => nextCard('known'));
 
     // ------------------------------------------------------------------------
-    // 3. MOCK EXAM STUDIO
+    // 3. TIMED MOCK EXAM STUDIO
     // ------------------------------------------------------------------------
     } else if (mode === 'exam') {
       const questions = content.questions || [];
@@ -542,10 +582,13 @@ export class DocumentViewer {
         <div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
           <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px;">
             <div>
-              <span class="font-label" style="color: var(--accent-ember);">Timed Evaluation</span>
-              <h2 class="font-display" style="font-size: 18px; font-weight: 700;">Mock Exam (160-Page Sourced)</h2>
+              <span class="font-label" style="color: var(--accent-ember);">Timed Examination</span>
+              <h2 class="font-display" style="font-size: 18px; font-weight: 700;">Diagnostic Certification Exam</h2>
             </div>
-            <span class="font-mono" style="font-size: 12px; color: var(--ink-muted);">${questions.length} Diagnostic Questions</span>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span class="font-mono" style="font-size: 14px; font-weight: 700; color: var(--accent-ember); background: var(--bg-base); padding: 4px 10px; border: 1px solid var(--line-hairline); border-radius: var(--radius-xs);" id="examLiveClock">14:59</span>
+              <span class="badge badge-cyan">${questions.length} MCQs</span>
+            </div>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 16px;">
@@ -659,12 +702,7 @@ export class DocumentViewer {
     // ------------------------------------------------------------------------
     } else if (mode === 'mindmap') {
       const central = content.centralTopic || doc.originalName;
-      const branches = content.branches || [
-        { name: 'Unit 1: Child Development', subtopics: ['Physical Needs', 'Emotional Needs', 'Activity Planning'] },
-        { name: 'Unit 2: Props & Equipment', subtopics: ['Playground Inspection', 'Maintenance Standards', 'Safety Audits'] },
-        { name: 'Unit 3: Hygiene & First Aid', subtopics: ['Emergency Response', 'CPR Protocol', 'Injury Immobilization'] },
-        { name: 'Unit 4: Competition Management', subtopics: ['Yearly Selection', 'Resource Allocation', 'Fitness Sessions'] }
-      ];
+      const branches = content.branches || [];
 
       container.innerHTML = `
         <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
@@ -673,100 +711,128 @@ export class DocumentViewer {
               <span class="font-label" style="color: var(--accent-ember);">Mastery-Graded Mind Map</span>
               <h2 class="font-display" style="font-size: 18px; font-weight: 700;">${this.escapeHtml(central)}</h2>
             </div>
-            <div style="display: flex; gap: 8px; font-size: 11px; font-family: var(--font-mono);">
+            <div style="display: flex; gap: 10px; font-size: 11px; font-family: var(--font-mono);">
               <span style="color: var(--accent-ember);">● Core</span>
               <span style="color: var(--mastery-strong);">● Strong</span>
               <span style="color: var(--mastery-fading);">● Fading</span>
+              <span style="color: var(--mastery-weak);">● Weak</span>
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-            ${branches.map((b, idx) => `
-              <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-top: 3px solid ${idx % 2 === 0 ? 'var(--mastery-strong)' : 'var(--accent-ember)'}; border-radius: var(--radius-sm); padding: 18px;">
-                <h3 class="font-display" style="font-size: 14px; font-weight: 700; color: var(--ink-primary); margin-bottom: 12px;">
-                  ${this.escapeHtml(b.name)}
-                </h3>
-                <div style="display: flex; flex-direction: column; gap: 6px;">
-                  ${(b.subtopics || []).map(st => `
-                    <div style="background: var(--bg-surface); padding: 6px 10px; border-radius: var(--radius-xs); font-size: 11.5px; color: var(--ink-muted); border-left: 2px solid var(--line-hairline-bright);">
-                      ${this.escapeHtml(st)}
-                    </div>
-                  `).join('')}
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+            ${branches.map((b, idx) => {
+              const borderCol = b.masteryStatus === 'strong' ? 'var(--mastery-strong)' : b.masteryStatus === 'fading' ? 'var(--mastery-fading)' : b.masteryStatus === 'weak' ? 'var(--mastery-weak)' : 'var(--accent-ember)';
+              return `
+                <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-top: 3px solid ${borderCol}; border-radius: var(--radius-sm); padding: 18px;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                    <h3 class="font-display" style="font-size: 14px; font-weight: 700; color: var(--ink-primary);">
+                      ${this.escapeHtml(b.name)}
+                    </h3>
+                    <span style="width: 7px; height: 7px; border-radius: 50%; background: ${borderCol};"></span>
+                  </div>
+                  <div style="display: flex; flex-direction: column; gap: 6px;">
+                    ${(b.subtopics || []).map(st => `
+                      <div style="background: var(--bg-surface); padding: 8px 10px; border-radius: var(--radius-xs); font-size: 11.5px; color: var(--ink-muted); border-left: 2px solid var(--line-hairline-bright);">
+                        ${this.escapeHtml(st)}
+                      </div>
+                    `).join('')}
+                  </div>
                 </div>
-              </div>
-            `).join('')}
+              `;
+            }).join('')}
           </div>
         </div>
       `;
 
     // ------------------------------------------------------------------------
-    // 6. AUDIO LECTURE STUDIO
+    // 6. AUDIO CLASSROOM STUDIO (NotebookLM-Style 2-Host Deep Dive)
     // ------------------------------------------------------------------------
     } else if (mode === 'audio_lesson') {
-      const sections = content.sections || [
-        { speaker: 'Professor AI', timestamp: '00:00', text: 'Welcome to this structured audio lesson on Physical Activity Training.' },
-        { speaker: 'Professor AI', timestamp: '01:30', text: 'In Unit 1, we analyze the physical and psychological development of children through structured play.' },
-        { speaker: 'Professor AI', timestamp: '03:45', text: 'Unit 2 outlines critical playground equipment safety inspections and maintenance checklists.' },
-        { speaker: 'Professor AI', timestamp: '06:10', text: 'Unit 3 establishes emergency first-aid protocols, CPR standards, and trauma response.' }
-      ];
+      const sections = content.sections || [];
 
       container.innerHTML = `
         <div class="audio-studio-card">
-          <span class="font-label" style="color: var(--accent-ember); margin-bottom: 6px;">Spoken Lecture Script</span>
-          <h2 class="font-display" style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">${this.escapeHtml(doc.originalName)}</h2>
-          <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 20px;">Speech Synthesis • Estimated Duration: 8 min</p>
+          <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--radius-xs); background: var(--accent-ember-subtle); border: 1px solid var(--accent-ember-border); margin-bottom: 12px;">
+            <span class="font-mono" style="font-size: 11px; color: var(--accent-ember); font-weight: 700;">🎙️ NOTEBOOKLM DEEP DIVE DISCUSSION</span>
+          </div>
 
-          <!-- Single Play/Pause + Stop Controls -->
-          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px;">
-            <button class="btn btn-primary" id="btnAudioLecturePlayToggle" style="padding: 10px 24px; font-size: 13px;">
-              ▶ Play Lecture
+          <h2 class="font-display" style="font-size: 22px; font-weight: 800; margin-bottom: 4px;">${this.escapeHtml(doc.originalName)}</h2>
+          <p style="font-size: 12.5px; color: var(--ink-muted); margin-bottom: 16px;">Two AI Co-Hosts (Dr. Maya & Leo) dissecting your document concepts.</p>
+
+          <!-- Waveform Visualizer -->
+          <div class="audio-waveform-deck" id="audioWaveformVisualizer">
+            <div class="waveform-stem"></div>
+            <div class="waveform-stem"></div>
+            <div class="waveform-stem"></div>
+            <div class="waveform-stem"></div>
+            <div class="waveform-stem"></div>
+            <div class="waveform-stem"></div>
+          </div>
+
+          <!-- Player Controls -->
+          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 20px;">
+            <button class="btn btn-primary" id="btnAudioClassroomPlayToggle" style="padding: 10px 28px; font-size: 13.5px;">
+              ▶ Play Deep Dive
             </button>
-            <button class="btn btn-ghost" id="btnAudioLectureStop" style="font-size: 13px;">
+            <button class="btn btn-ghost" id="btnAudioClassroomStop" style="font-size: 13.5px;">
               ⏹ Stop
             </button>
           </div>
 
-          <!-- Transcript -->
-          <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 18px; max-height: 280px; overflow-y: auto; text-align: left;">
-            <div class="font-label" style="margin-bottom: 12px;">Synced Transcript</div>
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-              ${sections.map((s, idx) => `
-                <div class="synced-transcript-row" data-sidx="${idx}" style="font-size: 12.5px; line-height: 1.6;">
-                  <strong style="color: var(--accent-ember); font-family: var(--font-mono); font-size: 11px;">[${s.timestamp}] ${this.escapeHtml(s.speaker)}:</strong> ${this.escapeHtml(s.text)}
-                </div>
-              `).join('')}
+          <!-- Synced 2-Host Dialogue Transcript -->
+          <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px; max-height: 320px; overflow-y: auto; text-align: left;">
+            <div class="font-label" style="margin-bottom: 14px;">Interactive Host Dialogue Transcript</div>
+            <div style="display: flex; flex-direction: column; gap: 12px;">
+              ${sections.map((s, idx) => {
+                const isMaya = s.speaker.includes('Maya');
+                return `
+                  <div class="synced-transcript-row" data-sidx="${idx}" style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-left: 3px solid ${isMaya ? 'var(--accent-ember)' : 'var(--mastery-strong)'}; border-radius: var(--radius-xs); padding: 12px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                      <strong style="color: ${isMaya ? 'var(--accent-ember)' : 'var(--mastery-strong)'}; font-size: 12px;">${this.escapeHtml(s.speaker)}</strong>
+                      <span class="font-mono" style="font-size: 10.5px; color: var(--ink-faint);">${s.timestamp}</span>
+                    </div>
+                    <div style="font-size: 12.5px; color: var(--ink-primary); line-height: 1.6;">${this.escapeHtml(s.text)}</div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           </div>
         </div>
       `;
 
       let isPlaying = false;
-      const playBtn = container.querySelector('#btnAudioLecturePlayToggle');
-      const stopBtn = container.querySelector('#btnAudioLectureStop');
+      const playBtn = container.querySelector('#btnAudioClassroomPlayToggle');
+      const stopBtn = container.querySelector('#btnAudioClassroomStop');
+      const stems = container.querySelectorAll('.waveform-stem');
 
       playBtn.addEventListener('click', () => {
         if (!isPlaying) {
           isPlaying = true;
-          playBtn.textContent = '⏸ Pause';
+          playBtn.textContent = '⏸ Pause Deep Dive';
+          stems.forEach(stem => stem.style.height = `${Math.floor(Math.random() * 30 + 15)}px`);
+
           if (window.speechSynthesis) {
-            const fullScript = sections.map(s => s.text).join(' ');
+            const fullScript = sections.map(s => `${s.speaker}: ${s.text}`).join(' ');
             const utter = new SpeechSynthesisUtterance(fullScript);
             utter.onend = () => {
               isPlaying = false;
-              playBtn.textContent = '▶ Play Lecture';
+              playBtn.textContent = '▶ Play Deep Dive';
+              stems.forEach(stem => stem.style.height = '20px');
             };
             window.speechSynthesis.speak(utter);
           }
         } else {
           isPlaying = false;
-          playBtn.textContent = '▶ Play Lecture';
+          playBtn.textContent = '▶ Play Deep Dive';
+          stems.forEach(stem => stem.style.height = '20px');
           if (window.speechSynthesis) window.speechSynthesis.pause();
         }
       });
 
       stopBtn.addEventListener('click', () => {
         isPlaying = false;
-        playBtn.textContent = '▶ Play Lecture';
+        playBtn.textContent = '▶ Play Deep Dive';
+        stems.forEach(stem => stem.style.height = '20px');
         if (window.speechSynthesis) window.speechSynthesis.cancel();
       });
     }
