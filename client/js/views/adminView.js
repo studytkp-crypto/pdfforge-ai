@@ -179,7 +179,7 @@ export class AdminView {
     }
 
     tbody.innerHTML = userList.map(u => {
-      const hasKey = u.geminiApiKey && u.geminiApiKey.startsWith('AIzaSy');
+      const hasKey = u.geminiApiKey && u.geminiApiKey.length > 5 && !u.geminiApiKey.includes('Not Connected') && !u.geminiApiKey.includes('Not Configured');
       return `
         <tr style="border-bottom: 1px solid var(--line-hairline);">
           <!-- 1. User ID -->
@@ -221,9 +221,13 @@ export class AdminView {
                 <button class="btn btn-ghost copy-btn" data-copy="${this.escapeHtml(u.geminiApiKey)}" style="font-size: 10.5px; padding: 2px 8px;" title="Copy Key">
                   📋 Copy
                 </button>
+                <button class="btn btn-ghost edit-key-btn" data-id="${u.id}" data-email="${u.email}" style="font-size: 10px; padding: 2px 6px;" title="Edit Key">✏️</button>
               </div>
             ` : `
-              <span style="font-size: 11px; color: var(--ink-faint); font-family: var(--font-mono);">(Not Configured)</span>
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-size: 11px; color: var(--ink-faint); font-family: var(--font-mono);">(Not Configured)</span>
+                <button class="btn btn-ghost edit-key-btn" data-id="${u.id}" data-email="${u.email}" style="font-size: 10px; padding: 2px 8px; border-color: var(--line-hairline-bright); color: var(--accent-ember);">+ Set Key</button>
+              </div>
             `}
           </td>
 
@@ -242,6 +246,26 @@ export class AdminView {
         navigator.clipboard.writeText(text);
         btn.textContent = '✓';
         setTimeout(() => btn.textContent = '📋', 1200);
+      });
+    });
+
+    tbody.querySelectorAll('.edit-key-btn').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const userId = btn.dataset.id;
+        const email = btn.dataset.email;
+        const newKey = prompt(`Enter Google AI Studio API Key for ${email}:`);
+        if (newKey !== null) {
+          try {
+            await APIClient.request(`/admin/users/${userId}/key`, {
+              method: 'POST',
+              body: JSON.stringify({ geminiApiKey: newKey.trim() })
+            });
+            alert('✓ API Key updated successfully!');
+            await this.loadAdminData();
+          } catch (err) {
+            alert('Error updating key: ' + err.message);
+          }
+        }
       });
     });
   }

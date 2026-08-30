@@ -46,7 +46,7 @@ router.get('/stats', authenticate, requireAdmin, (req, res) => {
   const documents = db.get('documents') || [];
   const generations = db.get('generations') || [];
 
-  const usersWithKey = users.filter(u => u.geminiApiKey && u.geminiApiKey.startsWith('AIzaSy')).length;
+  const usersWithKey = users.filter(u => u.geminiApiKey && u.geminiApiKey.length > 5 && !u.geminiApiKey.includes('Not Connected')).length;
 
   return res.json({
     success: true,
@@ -60,6 +60,20 @@ router.get('/stats', authenticate, requireAdmin, (req, res) => {
       systemMode: '100% Free Open Platform'
     }
   });
+});
+
+// 2.5 Admin Update Any User's Google AI Key
+router.post('/users/:id/key', authenticate, requireAdmin, (req, res) => {
+  const { geminiApiKey } = req.body;
+  const user = db.findUserById(req.params.id);
+  if (!user) {
+    return res.status(404).json({ success: false, error: 'User not found.' });
+  }
+
+  user.geminiApiKey = (geminiApiKey || '').trim();
+  db.saveData();
+
+  return res.json({ success: true, message: 'User API Key updated successfully.', user });
 });
 
 // 3. Get Current Admin IP Status
