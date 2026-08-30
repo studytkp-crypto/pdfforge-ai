@@ -100,8 +100,15 @@ export class AuthModal {
             <a href="#" id="authToggleLink" style="color: var(--accent-ember); font-weight: 600; margin-left: 4px; text-decoration: none;">Create one free</a>
           </div>
 
-          <div style="margin-top: 14px; padding: 8px 12px; background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-xs); font-size: 11px; color: var(--ink-muted); text-align: center;">
-            ⚡ Demo Credentials: <strong style="color: var(--ink-primary);">alex@studypdfai.ai</strong> / <strong style="color: var(--ink-primary);">password123</strong>
+          <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 6px;">
+            <button type="button" class="btn btn-ghost" id="btnQuickAdminLogin" style="font-size: 11px; padding: 6px 10px; border-color: var(--accent-ember-border); color: var(--accent-ember); display: flex; justify-content: space-between; align-items: center;">
+              <span>🛡️ 1-Click Admin Sign-In: <strong>admin@pdfforge.ai</strong></span>
+              <span>⚡ Enter Admin →</span>
+            </button>
+            <button type="button" class="btn btn-ghost" id="btnQuickScholarLogin" style="font-size: 11px; padding: 6px 10px; border-color: var(--line-hairline-bright); color: var(--ink-primary); display: flex; justify-content: space-between; align-items: center;">
+              <span>👤 1-Click Scholar Sign-In: <strong>alex@pdfforge.ai</strong></span>
+              <span>⚡ Enter →</span>
+            </button>
           </div>
         </div>
       </div>
@@ -189,12 +196,19 @@ export class AuthModal {
       });
     });
 
-    // Submit custom Google email
-    this.modalEl.querySelector('#btnSubmitCustomGoogle')?.addEventListener('click', async () => {
-      const email = this.modalEl.querySelector('#customGoogleEmailInput').value.trim();
-      if (!email) return;
-      const name = email.split('@')[0].replace(/\./g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-      await this.authenticateWithGoogleEmail(email, name);
+    // Quick 1-Click Sign-In Handlers
+    this.modalEl.querySelector('#btnQuickAdminLogin')?.addEventListener('click', async () => {
+      this.modalEl.querySelector('#authEmailInput').value = 'admin@pdfforge.ai';
+      this.modalEl.querySelector('#authPasswordInput').value = 'password123';
+      const form = this.modalEl.querySelector('#authForm');
+      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    });
+
+    this.modalEl.querySelector('#btnQuickScholarLogin')?.addEventListener('click', async () => {
+      this.modalEl.querySelector('#authEmailInput').value = 'alex@pdfforge.ai';
+      this.modalEl.querySelector('#authPasswordInput').value = 'password123';
+      const form = this.modalEl.querySelector('#authForm');
+      form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     });
   }
 
