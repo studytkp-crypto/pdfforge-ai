@@ -7,6 +7,5 @@
   "documents": [],
   "generations": [],
   "chats": [],
-  "notifications": [],
-  "admin_logs": []
+  "queue": []
 }
