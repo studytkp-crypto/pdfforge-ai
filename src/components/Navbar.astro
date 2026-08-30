@@ -14,17 +14,88 @@
       <span class="status-dot"></span>
       <span>Astro 600MB Engine</span>
     </div>
-    <button class="theme-toggle-btn" id="btnThemeToggle" title="Toggle Theme">
-      🌓 <span>Theme</span>
-    </button>
+
+    <!-- Multi-Theme Dropdown -->
+    <div class="relative inline-block text-left" id="themeDropdownWrapper">
+      <button class="theme-toggle-btn" id="btnThemeDropdown" type="button" title="Select Theme">
+        <span id="currentThemeIcon">🎨</span>
+        <span id="currentThemeLabel">Theme</span>
+        <span class="text-[10px] opacity-70">▼</span>
+      </button>
+
+      <div id="themeMenu" style="display: none; position: absolute; right: 0; top: calc(100% + 8px); background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-sm); box-shadow: var(--shadow-elevated); min-width: 170px; z-index: 1000; padding: 6px;">
+        <button type="button" class="theme-opt-btn" data-set-theme="midnight" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
+          <span>🌌</span> <span>Midnight (Dark)</span>
+        </button>
+        <button type="button" class="theme-opt-btn" data-set-theme="light" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
+          <span>☀️</span> <span>Daybreak (Light)</span>
+        </button>
+        <button type="button" class="theme-opt-btn" data-set-theme="emerald" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
+          <span>🌲</span> <span>Nordic Forest</span>
+        </button>
+        <button type="button" class="theme-opt-btn" data-set-theme="synthwave" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
+          <span>🔮</span> <span>Synthwave</span>
+        </button>
+        <button type="button" class="theme-opt-btn" data-set-theme="sepia" style="display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: transparent; border: none; color: var(--text-primary); font-size: 12.5px; font-weight: 600; cursor: pointer; border-radius: 6px; text-align: left;">
+          <span>☕</span> <span>Warm Sepia</span>
+        </button>
+      </div>
+    </div>
   </div>
 </header>
 
 <script is:inline>
-  document.getElementById('btnThemeToggle')?.addEventListener('click', () => {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
-    const next = current === 'dark' ? 'light' : 'dark';
-    document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem('studypdf_theme', next);
+  const btnDropdown = document.getElementById('btnThemeDropdown');
+  const themeMenu = document.getElementById('themeMenu');
+  const currentIcon = document.getElementById('currentThemeIcon');
+  const currentLabel = document.getElementById('currentThemeLabel');
+
+  const themeIcons = {
+    midnight: '🌌',
+    light: '☀️',
+    emerald: '🌲',
+    synthwave: '🔮',
+    sepia: '☕'
+  };
+
+  const themeNames = {
+    midnight: 'Midnight',
+    light: 'Daybreak',
+    emerald: 'Forest',
+    synthwave: 'Synthwave',
+    sepia: 'Sepia'
+  };
+
+  function applyTheme(themeName) {
+    document.documentElement.setAttribute('data-theme', themeName);
+    document.documentElement.classList.toggle('dark', themeName !== 'light' && themeName !== 'sepia');
+    localStorage.setItem('studypdf_theme', themeName);
+    if (currentIcon) currentIcon.textContent = themeIcons[themeName] || '🎨';
+    if (currentLabel) currentLabel.textContent = themeNames[themeName] || 'Theme';
+    if (themeMenu) themeMenu.style.display = 'none';
+  }
+
+  // Load saved theme
+  const initialTheme = localStorage.getItem('studypdf_theme') || 'midnight';
+  applyTheme(initialTheme);
+
+  btnDropdown?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (themeMenu) {
+      themeMenu.style.display = themeMenu.style.display === 'block' ? 'none' : 'block';
+    }
+  });
+
+  document.querySelectorAll('.theme-opt-btn').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const theme = btn.getAttribute('data-set-theme');
+      if (theme) applyTheme(theme);
+    });
+  });
+
+  document.addEventListener('click', () => {
+    if (themeMenu) themeMenu.style.display = 'none';
   });
 </script>
+

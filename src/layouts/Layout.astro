@@ -39,9 +39,11 @@ const {
 <body>
   <slot />
   <script is:inline>
-    // Theme initializer
-    const savedTheme = localStorage.getItem('studypdf_theme') || 'dark';
+    // Early theme initializer to prevent flash
+    const savedTheme = localStorage.getItem('studypdf_theme') || 'midnight';
     document.documentElement.setAttribute('data-theme', savedTheme);
+    document.documentElement.classList.toggle('dark', savedTheme !== 'light' && savedTheme !== 'sepia');
   </script>
 </body>
 </html>
+
