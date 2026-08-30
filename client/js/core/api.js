@@ -47,6 +47,12 @@ export class APIClient {
   }
 
   // Auth Endpoints
+  static checkIpAutoLogin() {
+    return this.request('/auth/ip-auto-login', {
+      method: 'POST'
+    });
+  }
+
   static login(email, password) {
     return this.request('/auth/login', {
       method: 'POST',

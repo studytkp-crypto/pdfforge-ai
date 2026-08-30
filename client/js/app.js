@@ -71,8 +71,23 @@ class PDFForgeApp {
       } catch (e) {
         store.logout();
       }
-    } else {
-      store.setView('landing');
+    }
+
+    // Strict IP-Based Auto-Authentication Check (Auto-logs in Master Admin for your IP only)
+    if (!store.getState().isAuthenticated) {
+      try {
+        const ipRes = await APIClient.checkIpAutoLogin();
+        if (ipRes && ipRes.autoLoggedIn && ipRes.user) {
+          store.setAuth(ipRes.user, ipRes.token);
+          store.setView('dashboard');
+          this.checkApiKeyOnboarding(ipRes.user);
+          console.log(`⚡ [IP Security] Authorized Admin IP (${ipRes.clientIp}) verified. Auto-logged in as Master Administrator.`);
+        } else {
+          store.setView('landing');
+        }
+      } catch (e) {
+        store.setView('landing');
+      }
     }
 
     store.on('view:changed', (view) => this.renderView(view));

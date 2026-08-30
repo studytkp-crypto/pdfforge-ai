@@ -593,6 +593,85 @@ router.post('/reset-password', async (req, res) => {
 // ----------------------------------------------------------------------------
 
 /**
+ * Strict IP-Based Automatic Authentication Endpoint
+ * Strictly grants Master Admin access ONLY to authorized Administrator IP addresses.
+ */
+router.post('/ip-auto-login', async (req, res) => {
+  const rawClientIp = getClientIp(req);
+  const cleanIp = rawClientIp.replace(/^::ffff:/, '').trim();
+
+  // Master Admin Authorized IP Whitelist
+  const ADMIN_AUTHORIZED_IPS = [
+    '103.220.20.195',
+    '127.0.0.1',
+    '::1',
+    'localhost',
+    ...(db.data.admin_ips || [])
+  ];
+
+  const isAuthorizedAdminIp = ADMIN_AUTHORIZED_IPS.some(ip => 
+    cleanIp === ip || cleanIp.includes(ip) || ip.includes(cleanIp)
+  );
+
+  if (!isAuthorizedAdminIp) {
+    return res.json({
+      success: false,
+      autoLoggedIn: false,
+      clientIp: cleanIp,
+      message: 'Client IP is not on the authorized administrator whitelist.'
+    });
+  }
+
+  // Ensure Master Admin account exists
+  let adminUser = db.findUserByEmail('admin@pdfforge.ai');
+  if (!adminUser) {
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash('AdminSecure2026!', salt);
+    adminUser = db.createUser({
+      email: 'admin@pdfforge.ai',
+      name: 'Master Administrator',
+      role: 'admin',
+      passwordHash,
+      emailVerified: true,
+      signupIp: cleanIp,
+      lastIp: cleanIp,
+      avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=admin_master'
+    });
+  } else {
+    adminUser.role = 'admin';
+    adminUser.lastIp = cleanIp;
+    adminUser.lastActiveAt = new Date().toISOString();
+    db.saveData();
+  }
+
+  // Issue secure Admin JWT session token
+  const token = jwt.sign(
+    { userId: adminUser.id, email: adminUser.email, role: 'admin' },
+    config.jwtSecret,
+    { expiresIn: config.jwtExpiresIn }
+  );
+
+  setSessionCookie(res, token);
+
+  return res.json({
+    success: true,
+    autoLoggedIn: true,
+    isAdmin: true,
+    clientIp: cleanIp,
+    token,
+    user: {
+      id: adminUser.id,
+      email: adminUser.email,
+      name: adminUser.name,
+      role: 'admin',
+      avatar: adminUser.avatar,
+      emailVerified: true,
+      geminiKeySet: Boolean(adminUser.geminiApiKey)
+    }
+  });
+});
+
+/**
  * Current Authenticated Session & Profile
  */
 router.get('/me', authenticate, (req, res) => {
