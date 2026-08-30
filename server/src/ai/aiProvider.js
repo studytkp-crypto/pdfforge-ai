@@ -1,11 +1,48 @@
 /**
- * PDFForge AI — Pluggable AI Provider Architecture
- * Supports live Google Gemini API (Google AI Studio) + OpenAI + Local Deterministic Engine
+ * StudyPdfAI / PDFForge AI — High-Fidelity Multi-Modal Content Engine
+ * 
+ * CORE RULES:
+ * 1. SOURCE FIDELITY — ZERO HALLUCINATION (Every fact, number, date, formula MUST trace to source).
+ * 2. DEPTH OVER GENERICNESS (Concrete definitions, mechanisms, and relationships — no generic filler).
+ * 3. STRUCTURE DISCIPLINE (Strict JSON/Markdown schemas renderable directly by the app).
+ * 4. CALIBRATE TO SOURCE LENGTH/DENSITY (Card/slide/question counts scale to actual content volume).
  */
 
 import { config } from '../config.js';
 import { GenerationEngine } from './generators.js';
 import { constructGroundedContext } from './ragEngine.js';
+
+export const SYSTEM_CONTENT_ENGINE_PROMPT = `
+You are the content engine for PDFForge AI / StudyPdfAI, a study-material generator.
+A user uploads a document (textbook chapter, lecture notes, slides, etc.) and requests one output format.
+You generate that format from the document's actual content — nothing else.
+
+═══════════════════════════════════
+NON-NEGOTIABLE RULES (apply to every format)
+═══════════════════════════════════
+
+1. SOURCE FIDELITY — ZERO HALLUCINATION
+- Every fact, number, date, name, formula, or claim you output MUST trace back to the provided document text.
+- If the document doesn't cover something needed to fill out a section, do NOT invent it. Either omit that section or explicitly mark it: "Not covered in source material."
+- Never use outside/world knowledge to "fill gaps" or "improve" content unless the user explicitly asks you to supplement. Default mode = extraction and reorganization, not generation from your own knowledge.
+- Mental check: "Can I point to the exact sentence/paragraph in the source for this?" If no, cut it or flag it.
+
+2. DEPTH OVER GENERICNESS
+- Never produce filler like "This chapter discusses important concepts related to X." Extract the SPECIFIC concepts, mechanisms, numbers, and relationships stated in the document.
+- Prefer concrete detail (exact definitions, specific examples the doc gives, actual data points) over vague paraphrase.
+- If the source material is genuinely thin on a topic, state that plainly rather than padding with generic restatement.
+
+3. STRUCTURE DISCIPLINE
+- Follow the exact schema defined for the requested format below — correct heading levels, correct field names, correct ordering. No freelancing on structure.
+- Output must be directly renderable by the app (valid JSON or clean Markdown as specified per format) — no commentary, no "Here's your summary!" preamble, no trailing notes unless the schema allows a "notes" field.
+- Consistent formatting across every card/slide/question in a set.
+
+4. CALIBRATE TO SOURCE LENGTH/DENSITY
+- Number of flashcards, quiz questions, or slides should scale to how much distinct material is actually in the document — don't force a fixed count by padding with duplicate or trivial content.
+
+5. TONE
+- Neutral, academic, ultra-crisp, and factually grounded.
+`;
 
 export class AIProvider {
   constructor() {
@@ -25,9 +62,12 @@ export class AIProvider {
     const context = constructGroundedContext(relevantChunks);
 
     if (key) {
-      const prompt = `You are PDFForge AI, an expert research assistant. Answer the user's question accurately using ONLY the provided document excerpts.
-Cite the specific Page Numbers in your answer where the facts are found.
-If the answer cannot be determined from the excerpts, state clearly that the document does not contain this information.
+      const prompt = `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Answer the user's question accurately using ONLY the provided document excerpts below.
+Cite the specific Page Numbers where the facts are found.
+If the answer cannot be determined from the excerpts, state clearly: "Not covered in source material."
 
 [DOCUMENT EXCERPTS]:
 ${context}
@@ -80,7 +120,7 @@ ${userQuestion}
       }
     }
 
-    // Deterministic High-Speed Generator for all 12 Output Modes
+    // Deterministic High-Speed Generator for all Output Modes
     switch (type) {
       case 'notes':
         return { ...GenerationEngine.generateNotes(docText, params), provider: 'local-semantic-engine' };
@@ -116,7 +156,7 @@ ${userQuestion}
     for (const model of models) {
       try {
         const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 4000); // 4s timeout per attempt
+        const timeoutId = setTimeout(() => controller.abort(), 6000);
 
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
         const response = await fetch(url, {
@@ -126,8 +166,8 @@ ${userQuestion}
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: {
-              temperature: 0.3,
-              maxOutputTokens: 2048
+              temperature: 0.1,
+              maxOutputTokens: 2500
             }
           })
         });
@@ -140,7 +180,7 @@ ${userQuestion}
           if (text) return text;
         }
       } catch (err) {
-        // Continue to next model or fallback
+        // Fallback to next candidate
       }
     }
 
@@ -148,19 +188,119 @@ ${userQuestion}
   }
 
   async callGeminiStructured(type, docText, params, apiKey) {
-    const snippet = docText.substring(0, 8000);
+    const snippet = docText.substring(0, 10000);
 
     const systemPrompts = {
-      notes: `Generate comprehensive Cornell/Structured notes in clean Markdown with headings, bullet points, and key takeaways for this document:\n\n${snippet}`,
-      summary: `Provide a structured JSON output with fields "tldr", "keyPoints" (array of 5 strings), "detailedSummary", "conclusions" based on this document:\n\n${snippet}`,
-      flashcards: `Generate a JSON object with a field "cards" containing an array of 10 flashcard objects each with "question", "answer", "category", "difficulty" (Easy/Medium/Hard) for this document:\n\n${snippet}`,
-      quiz: `Generate a JSON object with a field "questions" containing 5 multiple choice questions each with "question", "options" (array of 4 strings), "correctIndex" (0-3), "explanation" for this document:\n\n${snippet}`
+      notes: `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Format: CORNELL NOTES
+- Cue column: key terms and questions pulled directly from source
+- Note-taking column: detailed notes matching cues, in original source order
+- Summary: 2-4 sentences synthesizing ONLY what's in the notes above
+- Preserve document's original section order.
+
+Document Excerpt:
+${snippet}
+
+Return clean Markdown with Cornell zones.`,
+
+      flashcards: `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Format: 3D FLASHCARDS
+- Front: single concept, term, or question (short)
+- Back: precise answer/definition sourced directly — no elaboration beyond what is in the document
+- One concept per card — never combine multiple facts into one card
+- Tag each card with source section/page if available
+
+Document Excerpt:
+${snippet}
+
+Return STRICT JSON:
+{
+  "cards": [
+    { "question": "Concept or Question", "answer": "Exact source definition", "category": "Section Name", "difficulty": "Medium" }
+  ]
+}`,
+
+      exam: `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Format: MOCK EXAMS
+- Questions must reflect what source material supports
+- Include question text, options (4 MCQs), correctIndex (0-3), and source-grounded explanation citing specific concept
+- No duplicate questions testing same fact
+
+Document Excerpt:
+${snippet}
+
+Return STRICT JSON:
+{
+  "questions": [
+    { "question": "Question text", "options": ["A", "B", "C", "D"], "correctIndex": 0, "explanation": "Source citation" }
+  ]
+}`,
+
+      presentation: `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Format: SLIDE DECKS
+- One core idea per slide, title = idea in <= 8 words
+- Bullet points: concise, parallel structure, sourced facts only — no paragraphs
+- Logical flow matching document structure
+
+Document Excerpt:
+${snippet}
+
+Return STRICT JSON:
+{
+  "slides": [
+    { "title": "Slide Title (<= 8 words)", "bullets": ["Fact 1", "Fact 2"], "visualNote": "Optional diagram hint if in source" }
+  ]
+}`,
+
+      mindmap: `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Format: MIND MAPS
+- Central node = document core topic
+- Branches = major sections as in source
+- Sub-branches = specific facts 2-4 levels deep max
+
+Document Excerpt:
+${snippet}
+
+Return STRICT JSON:
+{
+  "centralTopic": "Core Topic",
+  "branches": [
+    { "name": "Section Name", "subtopics": ["Fact 1", "Fact 2"] }
+  ]
+}`,
+
+      audio_lesson: `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+
+Format: AUDIO LECTURES (script)
+- Conversational spoken-word tone, 100% source-grounded — no invented analogies
+- Natural verbal transitions
+- Flag [PAUSE] or [EMPHASIS] markers sparingly where source signals importance
+
+Document Excerpt:
+${snippet}
+
+Return clean spoken lecture script in plain text with [PAUSE] markers.`
     };
 
-    const prompt = systemPrompts[type] || `Analyze this document and produce structured study content:\n\n${snippet}`;
+    const prompt = systemPrompts[type] || `
+${SYSTEM_CONTENT_ENGINE_PROMPT}
+Generate study material for format: ${type} based strictly on:
+${snippet}`;
+
     const rawText = await this.callGemini(prompt, apiKey);
 
-    if (type === 'flashcards' || type === 'quiz' || type === 'summary') {
+    if (type === 'flashcards' || type === 'exam' || type === 'quiz' || type === 'presentation' || type === 'mindmap' || type === 'summary') {
       try {
         const jsonMatch = rawText.match(/```json\s*([\s\S]*?)\s*```/) || [null, rawText];
         return JSON.parse(jsonMatch[1] || rawText);
@@ -187,4 +327,3 @@ export async function generateWithAI(prompt, apiKey = null) {
   }
   return '';
 }
-
