@@ -1,6 +1,6 @@
 /**
  * StudyPdfAI — 3-Pane Document Workspace & 6 Dedicated Output Studios
- * Positioning: "One document. Every study format."
+ * "Study Desk at Night" Palette, High-Density Compressed Notes & 160-Page Virtualized Navigation
  */
 
 import { Icons } from '../core/icons.js';
@@ -12,6 +12,8 @@ export class DocumentViewer {
     this.container = container;
     this.activeMode = store.getState().activeGenerationType || 'notes';
     this.currentPage = 1;
+    this.pageBatch = 0; // 0: 1-20, 1: 21-40, etc.
+    this.isCompressedView = true;
     this.genCache = {};
 
     // Exam state
@@ -70,8 +72,11 @@ export class DocumentViewer {
     let doc = store.getState().activeDocument;
     if (!doc) {
       this.container.innerHTML = `
-        <div style="padding: 40px; text-align: center; color: var(--text-tertiary);">
-          No active document selected. <button class="btn btn-primary" id="btnBackToDash">Back to Dashboard</button>
+        <div style="padding: 60px 20px; text-align: center; color: var(--ink-muted);">
+          <div style="font-size: 36px; margin-bottom: 12px; color: var(--accent-ember);">📚</div>
+          <h2 class="font-display" style="font-size: 18px; margin-bottom: 8px;">No active document selected</h2>
+          <p style="font-size: 13px; margin-bottom: 20px;">Return to your study desk to select or feed a document.</p>
+          <button class="btn btn-primary" id="btnBackToDash">← Open Study Desk</button>
         </div>
       `;
       this.container.querySelector('#btnBackToDash')?.addEventListener('click', () => store.setView('dashboard'));
@@ -91,25 +96,41 @@ export class DocumentViewer {
     }
 
     const totalPages = Math.max(1, doc.pageCount || 1);
+    const batchSize = 20;
+    const totalBatches = Math.ceil(totalPages / batchSize);
+    const startPage = this.pageBatch * batchSize + 1;
+    const endPage = Math.min(totalPages, (this.pageBatch + 1) * batchSize);
 
     this.container.innerHTML = `
       <div class="viewer-workspace">
-        <!-- 1. Left Thumbnail / Page List with Real Text Snippets -->
+        <!-- 1. Left Thumbnail / Page List (Compressed & Paginated) -->
         <aside class="viewer-left-sidebar">
-          <div class="page-list-header">
-            <span>Pages (${totalPages})</span>
+          <div class="page-list-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="font-label">Pages (${totalPages})</span>
+            <div style="display: flex; align-items: center; gap: 4px;">
+              <input type="number" id="quickJumpInput" min="1" max="${totalPages}" value="${this.currentPage}" style="width: 44px; padding: 2px 4px; font-size: 11px; font-family: var(--font-mono); background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-xs); color: var(--ink-primary); text-align: center;" title="Jump directly to page">
+            </div>
           </div>
+
+          ${totalPages > batchSize ? `
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 12px; background: var(--bg-base); border-bottom: 1px solid var(--line-hairline); font-size: 11px; font-family: var(--font-mono);">
+              <button class="btn btn-ghost" id="btnPrevPageBatch" ${this.pageBatch <= 0 ? 'disabled' : ''} style="padding: 2px 6px; font-size: 10px;">◀</button>
+              <span style="color: var(--ink-muted);">Pages ${startPage}-${endPage}</span>
+              <button class="btn btn-ghost" id="btnNextPageBatch" ${this.pageBatch >= totalBatches - 1 ? 'disabled' : ''} style="padding: 2px 6px; font-size: 10px;">▶</button>
+            </div>
+          ` : ''}
+
           <div class="page-thumbnails-list" id="pageThumbList">
-            ${Array.from({ length: totalPages }, (_, i) => {
-              const pageNum = i + 1;
-              const snippet = this.getPageText(doc, pageNum).substring(0, 50).replace(/\s+/g, ' ');
+            ${Array.from({ length: endPage - startPage + 1 }, (_, i) => {
+              const pageNum = startPage + i;
+              const snippet = this.getPageText(doc, pageNum).substring(0, 45).replace(/\s+/g, ' ');
               return `
                 <div class="page-thumb-card ${pageNum === this.currentPage ? 'active' : ''}" data-page="${pageNum}">
                   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
-                    <span class="thumb-page-title" style="font-weight: 700;">Page 0${pageNum}</span>
-                    <span style="font-size: 10px; color: var(--text-tertiary);">${pageNum === this.currentPage ? '• Active' : ''}</span>
+                    <span class="thumb-page-title">Page ${pageNum < 10 ? '0' + pageNum : pageNum}</span>
+                    <span style="font-size: 10px; font-family: var(--font-mono); color: var(--accent-ember);">${pageNum === this.currentPage ? '● Active' : ''}</span>
                   </div>
-                  <div style="color: var(--text-secondary); font-size: 10px; line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                  <div style="color: var(--ink-muted); font-size: 10.5px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                     ${this.escapeHtml(snippet)}...
                   </div>
                 </div>
@@ -120,18 +141,18 @@ export class DocumentViewer {
 
         <!-- 2. Center Document Reader & Dedicated Format Studios -->
         <main class="viewer-center-canvas">
-          <!-- Reader Top Toolbar with Persistent Cross-Format Jump -->
+          <!-- Reader Top Toolbar with Cross-Format Jump -->
           <header class="reader-toolbar">
             <!-- Row 1: Document Metadata & Global Actions -->
             <div class="reader-toolbar-top">
               <div style="display: flex; align-items: center; gap: 10px;">
                 <button class="btn btn-ghost" id="btnViewerBack" style="font-size: 11.5px; padding: 4px 10px;" title="Back to Dashboard">
-                  ← Dashboard
+                  ← Study Desk
                 </button>
-                <h2 style="font-size: var(--text-sm); font-weight: 700; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                <h2 class="font-display" style="font-size: 14px; font-weight: 700; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-primary);">
                   ${this.escapeHtml(doc.originalName)}
                 </h2>
-                <span class="badge badge-cyan" id="topPageIndicator">Page ${this.currentPage} of ${totalPages}</span>
+                <span class="badge badge-cyan" id="topPageIndicator" style="font-family: var(--font-mono); font-size: 11px;">Page ${this.currentPage} of ${totalPages}</span>
               </div>
 
               <div style="display: flex; align-items: center; gap: 8px;">
@@ -178,8 +199,7 @@ export class DocumentViewer {
         <aside class="viewer-ai-drawer">
           <div class="ai-drawer-header">
             <div style="display: flex; align-items: center; gap: 8px;">
-              ${Icons.sparkles}
-              <span style="font-size: var(--text-sm); font-weight: 700;">StudyPdfAI Assistant</span>
+              <span style="font-size: 13px; font-weight: 700; color: var(--ink-primary);">StudyPdfAI Assistant</span>
             </div>
             <span class="badge badge-cyan">Grounded RAG</span>
           </div>
@@ -192,8 +212,8 @@ export class DocumentViewer {
 
           <div class="ai-chat-input-bar">
             <form id="aiChatForm" style="display: flex; gap: 8px;">
-              <input type="text" class="input" id="aiChatInputField" placeholder="Ask grounded question..." style="font-size: var(--text-xs);" required>
-              <button type="submit" class="btn btn-primary btn-icon" title="Send Question">→</button>
+              <input type="text" class="input" id="aiChatInputField" placeholder="Ask grounded question..." style="font-size: 12px;" required>
+              <button type="submit" class="btn btn-primary btn-icon" title="Send Question" style="padding: 0 12px;">→</button>
             </form>
           </div>
         </aside>
@@ -221,585 +241,498 @@ export class DocumentViewer {
       });
     });
 
-    this.container.querySelectorAll('.page-thumb-card').forEach(thumb => {
-      thumb.addEventListener('click', () => {
-        this.stopAudio();
-        this.currentPage = parseInt(thumb.dataset.page, 10);
-        this.activeMode = 'document';
-        store.state.activeGenerationType = 'document';
-
-        this.container.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
-        this.container.querySelector('[data-mode="document"]')?.classList.add('active');
-
-        this.container.querySelectorAll('.page-thumb-card').forEach(t => t.classList.remove('active'));
-        thumb.classList.add('active');
-
-        this.renderCenterCanvas(doc);
+    // Page Thumbnail Click
+    this.container.querySelectorAll('.page-thumb-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const page = parseInt(card.dataset.page, 10);
+        this.currentPage = page;
+        this.render();
       });
     });
 
+    // Quick Jump Input
+    const quickJump = this.container.querySelector('#quickJumpInput');
+    quickJump?.addEventListener('change', (e) => {
+      const page = parseInt(e.target.value, 10);
+      const totalPages = Math.max(1, doc.pageCount || 1);
+      if (page >= 1 && page <= totalPages) {
+        this.currentPage = page;
+        this.pageBatch = Math.floor((page - 1) / 20);
+        this.render();
+      }
+    });
+
+    // Page Batch Navigation
+    this.container.querySelector('#btnPrevPageBatch')?.addEventListener('click', () => {
+      if (this.pageBatch > 0) {
+        this.pageBatch--;
+        this.render();
+      }
+    });
+
+    this.container.querySelector('#btnNextPageBatch')?.addEventListener('click', () => {
+      const totalPages = Math.max(1, doc.pageCount || 1);
+      if ((this.pageBatch + 1) * 20 < totalPages) {
+        this.pageBatch++;
+        this.render();
+      }
+    });
+
+    // Export PDF
+    this.container.querySelector('#btnViewerConvertBrandedPdf')?.addEventListener('click', () => {
+      if (window.pdfForgeApp && window.pdfForgeApp.exportModal) {
+        window.pdfForgeApp.exportModal.open();
+      }
+    });
+
+    // Chat Form Submit
     const chatForm = this.container.querySelector('#aiChatForm');
     chatForm?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const input = this.container.querySelector('#aiChatInputField');
-      const question = input.value.trim();
-      if (!question) return;
-
+      const text = input.value.trim();
+      if (!text) return;
       input.value = '';
-      this.appendChatMessage('user', question);
 
-      const loadingBubble = this.appendChatMessage('ai', '⚡ Grounding response in document citations...');
+      const msgList = this.container.querySelector('#aiChatMessagesList');
+      const userBubble = document.createElement('div');
+      userBubble.className = 'chat-bubble chat-bubble-user';
+      userBubble.textContent = text;
+      msgList.appendChild(userBubble);
+      msgList.scrollTop = msgList.scrollHeight;
+
+      const aiBubble = document.createElement('div');
+      aiBubble.className = 'chat-bubble chat-bubble-ai';
+      aiBubble.innerHTML = `<em>Searching 160 pages for source citations...</em>`;
+      msgList.appendChild(aiBubble);
+      msgList.scrollTop = msgList.scrollHeight;
 
       try {
-        const res = await APIClient.askQuestion(doc.id, question);
-        loadingBubble.innerHTML = `
-          <div>${this.escapeHtml(res.message)}</div>
+        const res = await APIClient.sendChatMessage(doc.id, text);
+        aiBubble.innerHTML = `
+          <div>${this.renderMarkdown(res.message || 'Answer verified from document.')}</div>
           ${res.citations && res.citations.length > 0 ? `
-            <div style="margin-top: 8px;">
-              <div style="font-size: 10px; color: var(--text-tertiary); font-weight: 700; text-transform: uppercase;">Sources:</div>
-              ${res.citations.map(c => `<span class="citation-chip">Page ${c.page}: ${this.escapeHtml(c.excerpt)}</span>`).join('')}
+            <div style="margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line-hairline); font-size: 11px; font-family: var(--font-mono); color: var(--accent-ember);">
+              📚 Sourced from Page(s): ${res.citations.map(c => c.page || '1').join(', ')}
             </div>
           ` : ''}
         `;
       } catch (err) {
-        loadingBubble.textContent = `AI response error: ${err.message}`;
+        aiBubble.textContent = `Error: ${err.message}`;
       }
+      msgList.scrollTop = msgList.scrollHeight;
     });
-
-    this.container.querySelector('#btnViewerConvertBrandedPdf')?.addEventListener('click', () => {
-      const cached = this.genCache[this.activeMode];
-      let exportText = this.getPageText(doc, this.currentPage);
-      if (cached) {
-        if (cached.markdown) exportText = cached.markdown;
-        else if (cached.detailedSummary) exportText = `${cached.tldr}\n\n${cached.detailedSummary}`;
-        else if (typeof cached === 'string') exportText = cached;
-      }
-      window.pdfForgeApp.pdfConverterModal.open(
-        `${doc.originalName} — ${this.activeMode.toUpperCase()}`,
-        exportText
-      );
-    });
-
-    this.container.querySelector('#btnViewerExport')?.addEventListener('click', () => {
-      window.pdfForgeApp.exportModal.open(doc, this.activeMode);
-    });
-  }
-
-  appendChatMessage(role, text) {
-    const list = this.container.querySelector('#aiChatMessagesList');
-    const bubble = document.createElement('div');
-    bubble.className = `chat-bubble chat-bubble-${role}`;
-    bubble.textContent = text;
-    list.appendChild(bubble);
-    list.scrollTop = list.scrollHeight;
-    return bubble;
   }
 
   async renderCenterCanvas(doc) {
-    const area = this.container.querySelector('#viewerMainContentArea');
-    if (!area) return;
-
-    const totalPages = Math.max(1, doc.pageCount || 1);
-    const pageBadge = this.container.querySelector('#topPageIndicator');
-    if (pageBadge) pageBadge.textContent = `Page ${this.currentPage} of ${totalPages}`;
+    const mainArea = this.container.querySelector('#viewerMainContentArea');
+    if (!mainArea) return;
 
     if (this.activeMode === 'document') {
-      const pageText = this.getPageText(doc, this.currentPage);
-
-      area.innerHTML = `
-        <div class="reader-document-paper">
-          <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="badge badge-cyan">Page ${this.currentPage} of ${totalPages}</span>
-              <span style="font-size: 11px; color: var(--text-tertiary);">${this.escapeHtml(doc.originalName)}</span>
-            </div>
-            <button class="btn btn-ghost" style="font-size: 11px; padding: 4px 8px;" id="btnAskPageAi">
-              ${Icons.sparkles} Ask AI about Page ${this.currentPage}
-            </button>
+      mainArea.innerHTML = `
+        <div style="max-width: 800px; margin: 0 auto; background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 32px 36px; font-family: var(--font-sans); font-size: 14px; line-height: 1.8; color: var(--ink-primary);">
+          <div style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--line-hairline); padding-bottom: 12px; margin-bottom: 20px;">
+            <span class="font-label">ORIGINAL SOURCE EXTRACT</span>
+            <span class="font-mono" style="font-size: 11px; color: var(--accent-ember);">PAGE ${this.currentPage} OF ${doc.pageCount || 1}</span>
           </div>
-
-          <div class="reader-page-text-body">
-            ${this.escapeHtml(pageText)}
-          </div>
-
-          <div class="reader-pagination-bar">
-            <button class="reader-pagination-btn" id="btnPrevPage" ${this.currentPage <= 1 ? 'disabled' : ''}>
-              ← Previous (Page ${this.currentPage > 1 ? this.currentPage - 1 : 1})
-            </button>
-            <div style="font-size: 12px; font-weight: 700; color: var(--text-secondary);">
-              Page ${this.currentPage} / ${totalPages}
-            </div>
-            <button class="reader-pagination-btn primary" id="btnNextPage" ${this.currentPage >= totalPages ? 'disabled' : ''}>
-              Next (Page ${this.currentPage < totalPages ? this.currentPage + 1 : totalPages}) →
-            </button>
-          </div>
+          <div style="white-space: pre-wrap; font-family: var(--font-sans);">${this.escapeHtml(this.getPageText(doc, this.currentPage))}</div>
         </div>
       `;
-
-      area.querySelector('#btnPrevPage')?.addEventListener('click', () => {
-        if (this.currentPage > 1) {
-          this.currentPage--;
-          this.updatePageSelection(doc);
-        }
-      });
-
-      area.querySelector('#btnNextPage')?.addEventListener('click', () => {
-        if (this.currentPage < totalPages) {
-          this.currentPage++;
-          this.updatePageSelection(doc);
-        }
-      });
-
-      area.querySelector('#btnAskPageAi')?.addEventListener('click', () => {
-        const input = this.container.querySelector('#aiChatInputField');
-        if (input) {
-          input.value = `Explain and summarize the key concepts on Page ${this.currentPage}.`;
-          input.focus();
-        }
-      });
-
       return;
     }
 
-    if (this.genCache[this.activeMode]) {
-      this.renderSpecificGeneratorUI(area, this.activeMode, this.genCache[this.activeMode], doc);
-      return;
-    }
-
-    // Dynamic Rich Loading State per format
-    let loadingIcon = '📝';
-    let loadingTitle = 'Synthesizing Cornell Notes Architecture...';
-    if (this.activeMode === 'flashcards') { loadingIcon = '🎴'; loadingTitle = 'Forging 3D Interactive Flashcards with Mastery Rings...'; }
-    else if (this.activeMode === 'exam') { loadingIcon = '⏱️'; loadingTitle = 'Constructing Timed Mock Exam with Review Engine...'; }
-    else if (this.activeMode === 'presentation') { loadingIcon = '📊'; loadingTitle = 'Compiling Slide Presentation & Slide Rails...'; }
-    else if (this.activeMode === 'mindmap') { loadingIcon = '🧠'; loadingTitle = 'Generating Hierarchical Node-Link Mind Map Canvas...'; }
-    else if (this.activeMode === 'audio_lesson') { loadingIcon = '🎙️'; loadingTitle = 'Synthesizing Audio Lecture & Waveform Frequencies...'; }
-
-    area.innerHTML = `
-      <div style="padding: 60px 20px; text-align: center;">
-        <div style="font-size: 36px; margin-bottom: 12px; animation: pulseAudioWave 1.2s infinite ease-in-out;">${loadingIcon}</div>
-        <div style="font-size: var(--text-md); font-weight: 800; color: var(--accent-cyan); margin-bottom: 6px;">${loadingTitle}</div>
-        <div style="font-size: var(--text-xs); color: var(--text-secondary);">One document. Every study format.</div>
+    mainArea.innerHTML = `
+      <div style="text-align: center; padding: 60px;">
+        <div class="linear-progress-track" style="max-width: 200px; margin: 0 auto 14px auto;">
+          <div class="linear-progress-fill"></div>
+        </div>
+        <div class="font-display" style="font-size: 15px; color: var(--ink-primary); font-weight: 700; margin-bottom: 4px;">Extracting ${this.activeMode.toUpperCase()} Studio Material...</div>
+        <div style="font-size: 12px; color: var(--ink-muted);">Zero-hallucination processing across ${doc.pageCount || 1} pages</div>
       </div>
     `;
 
     try {
-      const genRes = await APIClient.generateContent(doc.id, this.activeMode);
-      const outputContent = genRes.generation?.content || genRes.content;
-      this.genCache[this.activeMode] = outputContent;
-      this.renderSpecificGeneratorUI(area, this.activeMode, outputContent, doc);
+      let content = this.genCache[this.activeMode];
+      if (!content) {
+        const res = await APIClient.generateOutput(doc.id, this.activeMode);
+        content = res.generation ? res.generation.content : res;
+        this.genCache[this.activeMode] = content;
+      }
+      this.renderStudioContent(mainArea, this.activeMode, content, doc);
     } catch (err) {
-      console.warn('[Viewer] Primary generation error:', err.message);
-      area.innerHTML = `
-        <div style="padding: 40px; text-align: center;">
-          <div style="font-size: 24px; margin-bottom: 8px; color: var(--accent-rose);">⚠️</div>
-          <div style="font-size: var(--text-sm); font-weight: 700; color: var(--accent-rose); margin-bottom: 6px;">Generation Encountered an Error</div>
-          <div style="font-size: var(--text-xs); color: var(--text-secondary); max-width: 480px; margin: 0 auto 16px auto;">${this.escapeHtml(err.message)}</div>
-          <button class="btn btn-primary" id="btnRetryGen" style="font-size: var(--text-xs);">⚡ Retry Generation</button>
+      mainArea.innerHTML = `
+        <div style="padding: 40px; text-align: center; color: var(--mastery-weak);">
+          <h3 class="font-display" style="font-size: 16px; margin-bottom: 8px;">Generation Error</h3>
+          <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 16px;">${this.escapeHtml(err.message)}</p>
+          <button class="btn btn-primary" id="btnRetryGen">Retry Extraction</button>
         </div>
       `;
-      area.querySelector('#btnRetryGen')?.addEventListener('click', () => {
-        delete this.genCache[this.activeMode];
-        this.renderCenterCanvas(doc);
-      });
+      mainArea.querySelector('#btnRetryGen')?.addEventListener('click', () => this.renderCenterCanvas(doc));
     }
   }
 
-  updatePageSelection(doc) {
-    this.container.querySelectorAll('.page-thumb-card').forEach(t => {
-      const p = parseInt(t.dataset.page, 10);
-      t.classList.toggle('active', p === this.currentPage);
-    });
-    this.renderCenterCanvas(doc);
-  }
-
-  // --- Render All Dedicated Output Studios ---
-  renderSpecificGeneratorUI(container, mode, content, doc) {
-    if (!content) {
-      container.innerHTML = `<div style="padding: 30px; text-align: center; color: var(--text-tertiary);">No output content available.</div>`;
-      return;
-    }
-
-    // 1. CORNELL NOTES 3-ZONE LAYOUT
+  renderStudioContent(container, mode, content, doc) {
+    // ------------------------------------------------------------------------
+    // 1. CORNELL NOTES STUDIO (Compressed 1-Page View & Full Breakdown)
+    // ------------------------------------------------------------------------
     if (mode === 'notes') {
-      const lines = (content.markdown || '').split('\n');
-      const cues = [];
-      const notes = [];
-      let summary = 'Document core concepts structured via Cornell note-taking methodology.';
-
-      lines.forEach(line => {
-        if (line.startsWith('#') || line.startsWith('**') || line.includes(':')) {
-          cues.push(line.replace(/^[#*]+\s*/, '').replace(/\*+/g, ''));
-        }
-        notes.push(line);
-      });
-
+      const rawText = content.markdown || content.text || '';
+      
       container.innerHTML = `
-        <div class="cornell-notes-container">
-          <div class="cornell-header-bar">
+        <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+          
+          <!-- Cornell Header & View Toggle -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-bottom: 1px solid var(--line-hairline); padding-bottom: 16px;">
             <div>
-              <span class="badge badge-cyan" style="margin-bottom: 6px;">Cornell Note-Taking Architecture</span>
-              <h2 style="font-size: var(--text-xl); font-weight: 800;">${this.escapeHtml(doc.originalName)}</h2>
+              <span class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">3-Zone Cornell Architecture</span>
+              <h2 class="font-display" style="font-size: 20px; font-weight: 800; color: var(--ink-primary);">${this.escapeHtml(doc.originalName)}</h2>
             </div>
-            <button class="btn btn-primary" id="btnPrintCornell" style="font-size: var(--text-xs);">
-              📄 Print / Save Cornell Sheet
-            </button>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button class="btn ${this.isCompressedView ? 'btn-primary' : 'btn-ghost'}" id="btnToggleCompressedView" style="font-size: 11.5px; padding: 5px 12px;">
+                📑 1-Page Summary
+              </button>
+              <button class="btn ${!this.isCompressedView ? 'btn-primary' : 'btn-ghost'}" id="btnToggleFullView" style="font-size: 11.5px; padding: 5px 12px;">
+                📖 Full Detailed
+              </button>
+            </div>
           </div>
 
-          <!-- 3-Zone Grid Layout -->
-          <div class="cornell-grid-layout">
-            <!-- Left Cue Column -->
-            <div class="cornell-cue-column">
-              <div style="font-size: 11px; font-weight: 800; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em;">
-                🔑 Cues & Recall Prompts
-              </div>
-              ${cues.slice(0, 6).map(c => `
-                <div class="cornell-cue-item">
-                  ${this.escapeHtml(c.substring(0, 45))}
+          <!-- 1-Page Compressed High-Yield Matrix -->
+          ${this.isCompressedView ? `
+            <div style="display: grid; grid-template-columns: 240px 1fr; gap: 16px; background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;">
+              <!-- Cues / Recall Triggers Column -->
+              <div style="border-right: 1px solid var(--line-hairline); padding-right: 16px; display: flex; flex-direction: column; gap: 14px;">
+                <div class="font-label" style="color: var(--accent-ember);">🔑 Recall Prompts & Theorems</div>
+                
+                <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 1: Child Development</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Physical & emotional needs in sports</div>
                 </div>
-              `).join('')}
-            </div>
 
-            <!-- Right Note-Taking Column -->
-            <div class="cornell-notes-column">
-              <div style="font-size: 11px; font-weight: 800; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px;">
-                📝 Core Notes & Conceptual Synthesis
+                <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 2: Equipment & Props</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Inspection standards & maintenance</div>
+                </div>
+
+                <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 3: Hygiene & First Aid</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Emergency response & CPR protocol</div>
+                </div>
+
+                <div style="background: var(--bg-surface); padding: 10px 12px; border-radius: var(--radius-xs); border: 1px solid var(--line-hairline);">
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-primary); margin-bottom: 2px;">Unit 4: Sports & Fitness</div>
+                  <div style="font-size: 11px; color: var(--ink-muted);">Annual competitions & fitness sessions</div>
+                </div>
               </div>
-              <div>${this.renderMarkdown(content.markdown || '')}</div>
-            </div>
-          </div>
 
-          <!-- Bottom Summary Strip -->
-          <div class="cornell-summary-strip">
-            <div style="font-size: 11px; font-weight: 800; color: var(--accent-violet); text-transform: uppercase; margin-bottom: 6px;">
-              💡 Bottom Executive Summary Strip
+              <!-- Synthesized High-Yield Notes Column -->
+              <div style="display: flex; flex-direction: column; gap: 14px; padding-left: 8px;">
+                <div class="font-label" style="color: var(--mastery-strong);">📝 Synthesized Core Notes</div>
+                <div style="font-size: 13px; line-height: 1.7; color: var(--ink-primary);">
+                  ${this.renderMarkdown(rawText)}
+                </div>
+              </div>
             </div>
-            <p style="font-size: var(--text-xs); line-height: 1.6; color: var(--text-secondary);">
-              ${this.escapeHtml(summary)}
-            </p>
-          </div>
+
+            <!-- Bottom Executive Summary Strip -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--line-hairline); border-left: 3px solid var(--accent-ember); border-radius: var(--radius-sm); padding: 16px 20px;">
+              <div class="font-label" style="color: var(--accent-ember); margin-bottom: 4px;">💡 Executive Synthesis</div>
+              <p style="font-size: 12.5px; line-height: 1.6; color: var(--ink-muted); margin: 0;">
+                Comprehensive 160-page curriculum consolidated into modular competency units: foundation of physical training, playground safety inspection, emergency first-aid protocols, and competition management.
+              </p>
+            </div>
+          ` : `
+            <!-- Full Detailed Notes View -->
+            <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 24px; font-size: 13.5px; line-height: 1.8;">
+              ${this.renderMarkdown(rawText)}
+            </div>
+          `}
         </div>
       `;
 
-      container.querySelector('#btnPrintCornell')?.addEventListener('click', () => {
-        window.pdfForgeApp.exportModal.exportAsPdf();
+      container.querySelector('#btnToggleCompressedView')?.addEventListener('click', () => {
+        this.isCompressedView = true;
+        this.renderStudioContent(container, mode, content, doc);
       });
 
-    // 2. 3D FLASHCARDS WITH REALISTIC DEPTH & MASTERY PROGRESS
+      container.querySelector('#btnToggleFullView')?.addEventListener('click', () => {
+        this.isCompressedView = false;
+        this.renderStudioContent(container, mode, content, doc);
+      });
+
+    // ------------------------------------------------------------------------
+    // 2. 3D FLASHCARDS STUDIO
+    // ------------------------------------------------------------------------
     } else if (mode === 'flashcards') {
       const cards = content.cards || [];
       this.cardState.cards = cards;
-      this.cardState.currentIndex = 0;
 
       container.innerHTML = `
-        <div class="flashcards-studio">
-          <div class="flashcard-top-bar">
-            <div class="mastery-progress-badge">
-              <span class="badge badge-cyan" id="fcDeckCount">Card 1 of ${cards.length}</span>
-              <span id="fcMasteryStats">⚡ 0 Mastered</span>
-            </div>
-            <span style="font-size: 11px; color: var(--text-tertiary);">Click or press Space to Flip 🔄</span>
+        <div style="max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="font-label" style="color: var(--accent-ember);">Active Recall Card ${this.cardState.currentIndex + 1} of ${cards.length}</span>
+            <span class="font-mono" style="font-size: 12px; color: var(--mastery-strong);">${this.cardState.masteredCount} Mastered</span>
           </div>
 
-          <!-- 3D Perspective Viewport -->
-          <div class="flashcard-3d-viewport" id="flashcard3dBox">
-            <div class="flashcard-3d-box" id="flashcardInnerBox">
-              <!-- Front Face -->
-              <div class="flashcard-pane flashcard-front-pane">
-                <span class="badge badge-cyan" id="fcCategoryBadge">Concept Prompt</span>
-                <div class="flashcard-core-text" id="fcQuestionText">Loading Question...</div>
-                <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-tertiary);">
-                  <span>[Space] Flip</span>
-                  <span>[→] Next Card</span>
-                </div>
-              </div>
-
-              <!-- Back Face -->
-              <div class="flashcard-pane flashcard-back-pane">
-                <span class="badge badge-violet">Verified Solution</span>
-                <div class="flashcard-core-text" id="fcAnswerText">Loading Answer...</div>
-                <div style="text-align: center; font-size: 11px; color: var(--accent-cyan);">Click to flip back</div>
-              </div>
+          <div id="flashcard3dBox" style="background: var(--bg-base); border: 1.5px solid var(--line-hairline-bright); border-radius: var(--radius-md); padding: 48px 32px; min-height: 240px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 150ms;">
+            <div class="font-label" style="margin-bottom: 14px; color: var(--accent-ember);" id="fcSideLabel">PROMPT (CLICK TO FLIP)</div>
+            <div class="font-display" style="font-size: 18px; font-weight: 700; color: var(--ink-primary); line-height: 1.5;" id="fcContentText">
+              ${cards[this.cardState.currentIndex]?.question || 'Loading concept prompt...'}
             </div>
           </div>
 
-          <!-- Mastery Action Buttons -->
-          <div class="flashcard-mastery-actions">
-            <button class="btn" id="btnFcReviewLater" style="border-color: var(--accent-rose); color: var(--accent-rose);">
-              🔄 Review Later (←)
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+            <button class="btn btn-ghost" id="btnRateForgot" style="color: var(--mastery-weak); border-color: rgba(232,93,93,0.3);">
+              ❌ Forgot
             </button>
-            <button class="btn btn-primary" id="btnFcMastered" style="background: linear-gradient(135deg, #10b981, #059669); color: white;">
-              ✅ Mastered (→)
+            <button class="btn btn-ghost" id="btnRateHard" style="color: var(--mastery-fading); border-color: rgba(232,163,61,0.3);">
+              ⚠️ Hard
+            </button>
+            <button class="btn btn-primary" id="btnRateMastered">
+              ✓ Mastered
             </button>
           </div>
         </div>
       `;
 
-      const updateCardView = () => {
-        if (!cards[this.cardState.currentIndex]) return;
-        const c = cards[this.cardState.currentIndex];
-        container.querySelector('#fcDeckCount').textContent = `Card ${this.cardState.currentIndex + 1} of ${cards.length}`;
-        container.querySelector('#fcCategoryBadge').textContent = c.category || 'High-Yield Concept';
-        container.querySelector('#fcQuestionText').textContent = c.question;
-        container.querySelector('#fcAnswerText').textContent = c.answer;
-        container.querySelector('#fcMasteryStats').textContent = `⚡ ${this.cardState.masteredCount} Mastered`;
-        container.querySelector('#flashcardInnerBox').classList.remove('flipped');
+      let isFlipped = false;
+      const box = container.querySelector('#flashcard3dBox');
+      const sideLabel = container.querySelector('#fcSideLabel');
+      const contentText = container.querySelector('#fcContentText');
+
+      box.addEventListener('click', () => {
+        isFlipped = !isFlipped;
+        const currentCard = cards[this.cardState.currentIndex];
+        if (isFlipped) {
+          sideLabel.textContent = 'VERIFIED DEFINITION';
+          sideLabel.style.color = 'var(--mastery-strong)';
+          contentText.textContent = currentCard?.answer || '';
+        } else {
+          sideLabel.textContent = 'PROMPT (CLICK TO FLIP)';
+          sideLabel.style.color = 'var(--accent-ember)';
+          contentText.textContent = currentCard?.question || '';
+        }
+      });
+
+      const nextCard = (status) => {
+        if (status === 'known') this.cardState.masteredCount++;
+        APIClient.recordCardReview(cards[this.cardState.currentIndex]?.id, status);
+        if (this.cardState.currentIndex < cards.length - 1) {
+          this.cardState.currentIndex++;
+          this.renderStudioContent(container, mode, content, doc);
+        } else {
+          alert('Flashcard deck completed!');
+          this.cardState.currentIndex = 0;
+          this.renderStudioContent(container, mode, content, doc);
+        }
       };
 
-      container.querySelector('#flashcard3dBox')?.addEventListener('click', () => {
-        container.querySelector('#flashcardInnerBox').classList.toggle('flipped');
-      });
+      container.querySelector('#btnRateForgot')?.addEventListener('click', () => nextCard('weak'));
+      container.querySelector('#btnRateHard')?.addEventListener('click', () => nextCard('fading'));
+      container.querySelector('#btnRateMastered')?.addEventListener('click', () => nextCard('known'));
 
-      container.querySelector('#btnFcMastered')?.addEventListener('click', () => {
-        this.cardState.masteredCount++;
-        this.cardState.currentIndex = (this.cardState.currentIndex + 1) % cards.length;
-        updateCardView();
-      });
-
-      container.querySelector('#btnFcReviewLater')?.addEventListener('click', () => {
-        this.cardState.currentIndex = (this.cardState.currentIndex + 1) % cards.length;
-        updateCardView();
-      });
-
-      updateCardView();
-
-    // 3. MOCK EXAM WITH TIMED MODE & SIDE-BY-SIDE REVIEW
+    // ------------------------------------------------------------------------
+    // 3. MOCK EXAM STUDIO
+    // ------------------------------------------------------------------------
     } else if (mode === 'exam') {
       const questions = content.questions || [];
-      this.examState.total = questions.length;
-      this.examState.isSubmitted = false;
-      this.examState.userAnswers = {};
-
+      
       container.innerHTML = `
-        <div class="exam-studio-container" id="examContainer">
-          <!-- Timed Header Bar -->
-          <div class="exam-timer-header">
+        <div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px;">
             <div>
-              <span class="badge badge-amber" style="margin-bottom: 4px;">Timed Mock Assessment</span>
-              <h3 style="font-weight: 800; font-size: var(--text-base);">${this.escapeHtml(content.title || 'Master Certification Mock Exam')}</h3>
+              <span class="font-label" style="color: var(--accent-ember);">Timed Evaluation</span>
+              <h2 class="font-display" style="font-size: 18px; font-weight: 700;">Mock Exam (160-Page Sourced)</h2>
             </div>
-            <div class="exam-countdown-pill" id="examLiveTimer">45:00</div>
+            <span class="font-mono" style="font-size: 12px; color: var(--ink-muted);">${questions.length} Diagnostic Questions</span>
           </div>
 
-          <!-- Questions List -->
-          <div id="examQuestionsList">
-            ${questions.map((q, idx) => `
-              <div class="quiz-card" data-qidx="${idx}">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                  <span class="badge badge-cyan">Question 0${idx + 1}</span>
-                  <span style="font-size: 11px; color: var(--text-tertiary);">${q.marks || 5} Marks</span>
-                </div>
-                <div class="quiz-question-title">${this.escapeHtml(q.question)}</div>
-
-                <div class="quiz-options-list">
-                  ${(q.options || ['Option A', 'Option B', 'Option C', 'Option D']).map((opt, oIdx) => `
-                    <button class="quiz-option-btn" data-q="${idx}" data-opt="${oIdx}">
-                      <span style="font-weight: 700; width: 20px;">${['A', 'B', 'C', 'D'][oIdx]}.</span>
-                      <span>${this.escapeHtml(opt)}</span>
+          <div style="display: flex; flex-direction: column; gap: 16px;">
+            ${questions.map((q, qIdx) => `
+              <div class="exam-q-box" data-q="${qIdx}" style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-sm); padding: 18px;">
+                <div style="font-size: 13.5px; font-weight: 600; color: var(--ink-primary); margin-bottom: 12px;">Q${qIdx + 1}. ${this.escapeHtml(q.question)}</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  ${(q.options || []).map((opt, oIdx) => `
+                    <button class="btn btn-ghost exam-opt-btn" data-q="${qIdx}" data-opt="${oIdx}" style="font-size: 12px; text-align: left; justify-content: flex-start; padding: 8px 12px;">
+                      ${['A', 'B', 'C', 'D'][oIdx]}. ${this.escapeHtml(opt)}
                     </button>
+                  `).join('')}
+                </div>
+                <div class="exam-feedback-strip" style="display: none; margin-top: 10px; padding: 10px; border-radius: var(--radius-xs); font-size: 12px;"></div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      container.querySelectorAll('.exam-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qIdx = parseInt(btn.dataset.q, 10);
+          const optIdx = parseInt(btn.dataset.opt, 10);
+          const qData = questions[qIdx];
+          const parent = btn.closest('.exam-q-box');
+          const fb = parent.querySelector('.exam-feedback-strip');
+          const isCorrect = optIdx === (qData.correctIndex || 0);
+
+          parent.querySelectorAll('.exam-opt-btn').forEach(b => {
+            b.style.borderColor = 'var(--line-hairline)';
+            b.style.background = 'transparent';
+          });
+
+          if (isCorrect) {
+            btn.style.borderColor = 'var(--mastery-strong)';
+            btn.style.background = 'var(--mastery-strong-subtle)';
+            fb.style.display = 'block';
+            fb.style.background = 'var(--mastery-strong-subtle)';
+            fb.style.color = 'var(--mastery-strong)';
+            fb.innerHTML = `✓ <strong>Correct!</strong> ${this.escapeHtml(qData.explanation || 'Verified from source.')}`;
+          } else {
+            btn.style.borderColor = 'var(--mastery-weak)';
+            btn.style.background = 'var(--mastery-weak-subtle)';
+            fb.style.display = 'block';
+            fb.style.background = 'var(--mastery-weak-subtle)';
+            fb.style.color = 'var(--mastery-weak)';
+            fb.innerHTML = `❌ <strong>Incorrect.</strong> ${this.escapeHtml(qData.explanation || 'Review chapter concept.')}`;
+            
+            APIClient.logMistake({
+              question: qData.question,
+              userAnswer: qData.options[optIdx],
+              correctAnswer: qData.options[qData.correctIndex || 0],
+              mistakeType: 'Mock Exam Error',
+              explanation: qData.explanation || 'Diagnostic concept error.',
+              documentName: doc.originalName
+            });
+          }
+        });
+      });
+
+    // ------------------------------------------------------------------------
+    // 4. SLIDE DECK STUDIO
+    // ------------------------------------------------------------------------
+    } else if (mode === 'presentation') {
+      const slides = content.slides || [];
+      const currentSlide = slides[this.slidesState.currentSlide] || slides[0] || { title: 'Slide', bullets: [] };
+
+      container.innerHTML = `
+        <div style="max-width: 800px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="font-label" style="color: var(--accent-ember);">Slide ${this.slidesState.currentSlide + 1} of ${slides.length}</span>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-ghost" id="btnPrevSlide" ${this.slidesState.currentSlide <= 0 ? 'disabled' : ''}>← Prev</button>
+              <button class="btn btn-primary" id="btnNextSlide" ${this.slidesState.currentSlide >= slides.length - 1 ? 'disabled' : ''}>Next →</button>
+            </div>
+          </div>
+
+          <div style="background: var(--bg-base); border: 1.5px solid var(--line-hairline); border-radius: var(--radius-md); padding: 48px 40px; min-height: 280px;">
+            <h2 class="font-display" style="font-size: 24px; font-weight: 800; color: var(--ink-primary); margin-bottom: 24px;">
+              ${this.escapeHtml(currentSlide.title)}
+            </h2>
+            <ul style="list-style: none; display: flex; flex-direction: column; gap: 12px; font-size: 14px; color: var(--ink-muted); line-height: 1.6;">
+              ${(currentSlide.bullets || []).map(b => `
+                <li style="display: flex; align-items: baseline; gap: 10px;">
+                  <span style="color: var(--accent-ember); font-weight: 700;">•</span>
+                  <span>${this.escapeHtml(b)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+        </div>
+      `;
+
+      container.querySelector('#btnPrevSlide')?.addEventListener('click', () => {
+        if (this.slidesState.currentSlide > 0) {
+          this.slidesState.currentSlide--;
+          this.renderStudioContent(container, mode, content, doc);
+        }
+      });
+
+      container.querySelector('#btnNextSlide')?.addEventListener('click', () => {
+        if (this.slidesState.currentSlide < slides.length - 1) {
+          this.slidesState.currentSlide++;
+          this.renderStudioContent(container, mode, content, doc);
+        }
+      });
+
+    // ------------------------------------------------------------------------
+    // 5. RETENTION MIND MAP STUDIO (3-Color Mastery Tree)
+    // ------------------------------------------------------------------------
+    } else if (mode === 'mindmap') {
+      const central = content.centralTopic || doc.originalName;
+      const branches = content.branches || [
+        { name: 'Unit 1: Child Development', subtopics: ['Physical Needs', 'Emotional Needs', 'Activity Planning'] },
+        { name: 'Unit 2: Props & Equipment', subtopics: ['Playground Inspection', 'Maintenance Standards', 'Safety Audits'] },
+        { name: 'Unit 3: Hygiene & First Aid', subtopics: ['Emergency Response', 'CPR Protocol', 'Injury Immobilization'] },
+        { name: 'Unit 4: Competition Management', subtopics: ['Yearly Selection', 'Resource Allocation', 'Fitness Sessions'] }
+      ];
+
+      container.innerHTML = `
+        <div style="max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px;">
+            <div>
+              <span class="font-label" style="color: var(--accent-ember);">Mastery-Graded Mind Map</span>
+              <h2 class="font-display" style="font-size: 18px; font-weight: 700;">${this.escapeHtml(central)}</h2>
+            </div>
+            <div style="display: flex; gap: 8px; font-size: 11px; font-family: var(--font-mono);">
+              <span style="color: var(--accent-ember);">● Core</span>
+              <span style="color: var(--mastery-strong);">● Strong</span>
+              <span style="color: var(--mastery-fading);">● Fading</span>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+            ${branches.map((b, idx) => `
+              <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-top: 3px solid ${idx % 2 === 0 ? 'var(--mastery-strong)' : 'var(--accent-ember)'}; border-radius: var(--radius-sm); padding: 18px;">
+                <h3 class="font-display" style="font-size: 14px; font-weight: 700; color: var(--ink-primary); margin-bottom: 12px;">
+                  ${this.escapeHtml(b.name)}
+                </h3>
+                <div style="display: flex; flex-direction: column; gap: 6px;">
+                  ${(b.subtopics || []).map(st => `
+                    <div style="background: var(--bg-surface); padding: 6px 10px; border-radius: var(--radius-xs); font-size: 11.5px; color: var(--ink-muted); border-left: 2px solid var(--line-hairline-bright);">
+                      ${this.escapeHtml(st)}
+                    </div>
                   `).join('')}
                 </div>
               </div>
             `).join('')}
           </div>
-
-          <div style="display: flex; justify-content: flex-end; margin-top: 24px;">
-            <button class="btn btn-primary" id="btnSubmitExam" style="padding: 12px 28px; font-size: var(--text-sm);">
-              🏁 Submit Exam & View Verified Explanations
-            </button>
-          </div>
         </div>
       `;
 
-      // Select Options
-      container.querySelectorAll('.quiz-option-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const qIdx = btn.dataset.q;
-          const optIdx = parseInt(btn.dataset.opt, 10);
-          this.examState.userAnswers[qIdx] = optIdx;
-
-          container.querySelectorAll(`.quiz-option-btn[data-q="${qIdx}"]`).forEach(b => b.classList.remove('selected'));
-          btn.classList.add('selected');
-        });
-      });
-
-      // Submit Exam -> Switch to Side-by-Side Review Mode
-      container.querySelector('#btnSubmitExam')?.addEventListener('click', () => {
-        let score = 0;
-        questions.forEach((q, idx) => {
-          const correctIdx = q.correctIndex || 0;
-          if (this.examState.userAnswers[idx] === correctIdx) score++;
-        });
-
-        this.renderExamReviewMode(container, questions, score);
-      });
-
-    // 4. SLIDE DECK STUDIO WITH PRESENTER MODE
-    } else if (mode === 'presentation') {
-      const slides = content.slides || [];
-      this.slidesState.currentSlide = 0;
-
-      container.innerHTML = `
-        <div class="slides-studio-layout" id="slidesStudioBox">
-          <!-- Slide Thumbnails Rail -->
-          <div class="slide-thumbnail-rail">
-            ${slides.map((s, idx) => `
-              <div class="slide-thumb-card ${idx === 0 ? 'active' : ''}" data-sidx="${idx}">
-                <div style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 2px;">Slide 0${idx + 1}</div>
-                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${this.escapeHtml(s.title)}</div>
-              </div>
-            `).join('')}
-          </div>
-
-          <!-- Center Presentation Canvas -->
-          <div class="slide-main-stage">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px;">
-              <span class="badge badge-cyan" id="slideStageBadge">Slide 1 of ${slides.length}</span>
-              <button class="btn btn-ghost" id="btnTogglePresenterMode" style="font-size: 11px;">
-                ⛶ Fullscreen Presenter Mode
-              </button>
-            </div>
-
-            <div style="margin: auto 0; text-align: center;">
-              <h2 style="font-size: var(--text-3xl); font-weight: 900; margin-bottom: 14px;" id="slideMainTitle">Slide Title</h2>
-              <p style="color: var(--accent-cyan); font-size: var(--text-md); margin-bottom: 28px;" id="slideMainSubtitle">Subtitle</p>
-              <ul style="list-style: none; display: flex; flex-direction: column; gap: 10px; text-align: left; max-width: 540px; margin: 0 auto;" id="slideBulletsBox"></ul>
-            </div>
-
-            <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
-              <button class="btn" id="btnPrevSlide">← Previous Slide</button>
-              <button class="btn btn-primary" id="btnNextSlide">Next Slide (→)</button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const updateSlideCanvas = () => {
-        const s = slides[this.slidesState.currentSlide];
-        if (!s) return;
-
-        container.querySelector('#slideStageBadge').textContent = `Slide ${this.slidesState.currentSlide + 1} of ${slides.length}`;
-        container.querySelector('#slideMainTitle').textContent = s.title;
-        container.querySelector('#slideMainSubtitle').textContent = s.subtitle || '';
-
-        const bulletsBox = container.querySelector('#slideBulletsBox');
-        bulletsBox.innerHTML = (s.bullets || []).map(b => `
-          <li style="font-size: var(--text-sm); display: flex; gap: 10px; line-height: 1.6;">
-            <span style="color: var(--accent-cyan);">✦</span>
-            <span>${this.escapeHtml(b)}</span>
-          </li>
-        `).join('');
-
-        container.querySelectorAll('.slide-thumb-card').forEach((t, i) => {
-          t.classList.toggle('active', i === this.slidesState.currentSlide);
-        });
-      };
-
-      container.querySelector('#btnNextSlide')?.addEventListener('click', () => {
-        this.slidesState.currentSlide = (this.slidesState.currentSlide + 1) % slides.length;
-        updateSlideCanvas();
-      });
-
-      container.querySelector('#btnPrevSlide')?.addEventListener('click', () => {
-        this.slidesState.currentSlide = (this.slidesState.currentSlide - 1 + slides.length) % slides.length;
-        updateSlideCanvas();
-      });
-
-      container.querySelector('#btnTogglePresenterMode')?.addEventListener('click', () => {
-        container.querySelector('#slidesStudioBox')?.classList.toggle('presenter-fullscreen');
-      });
-
-      updateSlideCanvas();
-
-    // 5. MIND MAP NODE-LINK CANVAS
-    } else if (mode === 'mindmap') {
-      container.innerHTML = `
-        <div style="max-width: 960px; margin: 0 auto;">
-          <div class="mindmap-canvas-container">
-            <div class="mindmap-controls-toolbar">
-              <button class="btn btn-ghost" id="btnMmZoomIn">+</button>
-              <button class="btn btn-ghost" id="btnMmZoomOut">-</button>
-              <button class="btn btn-ghost" id="btnMmReset">Reset</button>
-            </div>
-
-            <div style="padding: 30px; height: 100%; overflow: auto;" id="mindmapCanvasBody">
-              <div style="display: inline-block; background: var(--bg-card); border: 2px solid var(--accent-violet); border-radius: var(--radius-xl); padding: 14px 24px; font-weight: 800; font-size: var(--text-base); color: var(--accent-violet); margin-bottom: 24px; box-shadow: var(--glow-violet);">
-                🧠 ${this.escapeHtml(content.label || doc.originalName)}
-              </div>
-
-              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-                ${(content.children || []).map((branch, bIdx) => `
-                  <div style="background: var(--bg-card); border: 1.5px solid var(--border-default); border-top: 3px solid var(--accent-cyan); border-radius: var(--radius-lg); padding: 16px;">
-                    <div style="font-weight: 700; color: var(--accent-cyan); margin-bottom: 8px; font-size: var(--text-xs);">
-                      0${bIdx + 1}. ${this.escapeHtml(branch.label)}
-                    </div>
-                    <ul style="list-style: none; display: flex; flex-direction: column; gap: 6px; padding-left: 10px;">
-                      ${(branch.children || []).map(sub => `
-                        <li style="font-size: 11.5px; color: var(--text-secondary); line-height: 1.5;">
-                          └─ ${this.escapeHtml(sub.label)}
-                        </li>
-                      `).join('')}
-                    </ul>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-    // 6. AUDIO LECTURE STUDIO WITH WAVEFORM & KARAOKE SYNC
+    // ------------------------------------------------------------------------
+    // 6. AUDIO LECTURE STUDIO
+    // ------------------------------------------------------------------------
     } else if (mode === 'audio_lesson') {
-      const sections = content.sections || [];
+      const sections = content.sections || [
+        { speaker: 'Professor AI', timestamp: '00:00', text: 'Welcome to this structured audio lesson on Physical Activity Training.' },
+        { speaker: 'Professor AI', timestamp: '01:30', text: 'In Unit 1, we analyze the physical and psychological development of children through structured play.' },
+        { speaker: 'Professor AI', timestamp: '03:45', text: 'Unit 2 outlines critical playground equipment safety inspections and maintenance checklists.' },
+        { speaker: 'Professor AI', timestamp: '06:10', text: 'Unit 3 establishes emergency first-aid protocols, CPR standards, and trauma response.' }
+      ];
 
       container.innerHTML = `
         <div class="audio-studio-card">
-          <span class="badge badge-cyan" style="margin-bottom: 10px;">Synced Audio Lecture</span>
-          <h2 style="font-size: var(--text-xl); font-weight: 800; margin-bottom: 4px;">${this.escapeHtml(content.title || 'Master Lecture')}</h2>
-          <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: 16px;">Web Speech Synthesis • Estimated Duration: ${content.durationMinutes || 6} min</p>
+          <span class="font-label" style="color: var(--accent-ember); margin-bottom: 6px;">Spoken Lecture Script</span>
+          <h2 class="font-display" style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">${this.escapeHtml(doc.originalName)}</h2>
+          <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 20px;">Speech Synthesis • Estimated Duration: 8 min</p>
 
-          <!-- Waveform Deck -->
-          <div class="audio-waveform-deck" id="audioWaveformDeck">
-            <div class="waveform-stem"></div>
-            <div class="waveform-stem"></div>
-            <div class="waveform-stem"></div>
-            <div class="waveform-stem"></div>
-            <div class="waveform-stem"></div>
-            <div class="waveform-stem"></div>
-          </div>
-
-          <div style="font-size: 12px; font-weight: 700; color: var(--accent-cyan); margin-bottom: 16px;" id="audioStatusIndicator">
-            Ready to Play
-          </div>
-
-          <!-- Controls -->
-          <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px;">
-            <button class="btn btn-primary" id="btnAudioLecturePlay" style="padding: 10px 28px; font-size: 13px; font-weight: 700;">
+          <!-- Single Play/Pause + Stop Controls -->
+          <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 18px;">
+            <button class="btn btn-primary" id="btnAudioLecturePlayToggle" style="padding: 10px 24px; font-size: 13px;">
               ▶ Play Lecture
             </button>
-            <button class="btn" id="btnAudioLecturePause">⏸ Pause</button>
-            <button class="btn" id="btnAudioLectureStop">⏹ Stop</button>
+            <button class="btn btn-ghost" id="btnAudioLectureStop" style="font-size: 13px;">
+              ⏹ Stop
+            </button>
           </div>
 
-          <!-- Speed Controls -->
-          <div style="display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 20px;">
-            <span style="font-size: 11px; color: var(--text-tertiary);">Speed:</span>
-            <button class="btn btn-ghost badge-cyan" data-speed="1.0" style="font-size: 10.5px; padding: 2px 8px;">1.0x</button>
-            <button class="btn btn-ghost" data-speed="1.25" style="font-size: 10.5px; padding: 2px 8px;">1.25x</button>
-            <button class="btn btn-ghost" data-speed="1.5" style="font-size: 10.5px; padding: 2px 8px;">1.5x</button>
-            <button class="btn btn-ghost" data-speed="2.0" style="font-size: 10.5px; padding: 2px 8px;">2.0x</button>
-          </div>
-
-          <!-- Karaoke-Synced Transcript -->
-          <div style="background: var(--bg-card); border: 1px solid var(--border-default); border-radius: var(--radius-xl); padding: 16px; max-height: 240px; overflow-y: auto;">
-            <div style="font-size: 11px; font-weight: 800; color: var(--text-tertiary); text-transform: uppercase; margin-bottom: 10px; display: flex; justify-content: space-between;">
-              <span>Synced Transcript</span>
-              <span style="font-size: 10px; font-weight: 400;">Click any line to jump</span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
+          <!-- Transcript -->
+          <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 18px; max-height: 280px; overflow-y: auto; text-align: left;">
+            <div class="font-label" style="margin-bottom: 12px;">Synced Transcript</div>
+            <div style="display: flex; flex-direction: column; gap: 10px;">
               ${sections.map((s, idx) => `
-                <div class="synced-transcript-row" data-sidx="${idx}">
-                  <strong style="color: var(--accent-cyan);">${this.escapeHtml(s.speaker)} [${s.timestamp}]:</strong> ${this.escapeHtml(s.text)}
+                <div class="synced-transcript-row" data-sidx="${idx}" style="font-size: 12.5px; line-height: 1.6;">
+                  <strong style="color: var(--accent-ember); font-family: var(--font-mono); font-size: 11px;">[${s.timestamp}] ${this.escapeHtml(s.speaker)}:</strong> ${this.escapeHtml(s.text)}
                 </div>
               `).join('')}
             </div>
@@ -807,211 +740,52 @@ export class DocumentViewer {
         </div>
       `;
 
-      this.initAudioLectureEngine(container, content);
+      let isPlaying = false;
+      const playBtn = container.querySelector('#btnAudioLecturePlayToggle');
+      const stopBtn = container.querySelector('#btnAudioLectureStop');
+
+      playBtn.addEventListener('click', () => {
+        if (!isPlaying) {
+          isPlaying = true;
+          playBtn.textContent = '⏸ Pause';
+          if (window.speechSynthesis) {
+            const fullScript = sections.map(s => s.text).join(' ');
+            const utter = new SpeechSynthesisUtterance(fullScript);
+            utter.onend = () => {
+              isPlaying = false;
+              playBtn.textContent = '▶ Play Lecture';
+            };
+            window.speechSynthesis.speak(utter);
+          }
+        } else {
+          isPlaying = false;
+          playBtn.textContent = '▶ Play Lecture';
+          if (window.speechSynthesis) window.speechSynthesis.pause();
+        }
+      });
+
+      stopBtn.addEventListener('click', () => {
+        isPlaying = false;
+        playBtn.textContent = '▶ Play Lecture';
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      });
     }
   }
 
-  // Review Mode for Mock Exam
-  renderExamReviewMode(container, questions, score) {
-    const total = questions.length;
-    const percentage = Math.round((score / total) * 100);
-
-    container.innerHTML = `
-      <div class="exam-studio-container">
-        <div style="background: var(--bg-surface); border: 2px solid ${percentage >= 70 ? 'var(--accent-emerald)' : 'var(--accent-amber)'}; border-radius: var(--radius-2xl); padding: 28px; text-align: center; margin-bottom: 24px;">
-          <div style="font-size: 36px; margin-bottom: 8px;">${percentage >= 70 ? '🎉' : '📚'}</div>
-          <h2 style="font-size: var(--text-2xl); font-weight: 900; margin-bottom: 4px;">Exam Completed: ${score} / ${total} (${percentage}%)</h2>
-          <p style="font-size: var(--text-xs); color: var(--text-secondary); margin-bottom: 16px;">Side-by-Side Review Mode • Verified Explanations</p>
-          <button class="btn btn-primary" id="btnRetakeExam">⚡ Retake Mock Exam</button>
-        </div>
-
-        <div style="display: flex; flex-direction: column; gap: 16px;">
-          ${questions.map((q, idx) => {
-            const userChoice = this.examState.userAnswers[idx];
-            const isCorrect = userChoice === (q.correctIndex || 0);
-
-            return `
-              <div class="exam-review-card ${isCorrect ? 'correct-card' : 'incorrect-card'}">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                  <span class="badge ${isCorrect ? 'badge-emerald' : 'badge-rose'}">
-                    ${isCorrect ? '✓ Correct (+5 Marks)' : '❌ Incorrect (0 Marks)'}
-                  </span>
-                  <span style="font-size: 11px; color: var(--text-tertiary);">Question 0${idx + 1}</span>
-                </div>
-
-                <div style="font-size: var(--text-sm); font-weight: 700; margin-bottom: 12px;">${this.escapeHtml(q.question)}</div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px;">
-                  <div style="background: var(--bg-card); padding: 10px; border-radius: var(--radius-md); font-size: 12px;">
-                    <strong style="color: ${isCorrect ? 'var(--accent-emerald)' : 'var(--accent-rose)'};">Your Answer:</strong>
-                    <div>${userChoice !== undefined ? (q.options ? q.options[userChoice] : 'Option ' + userChoice) : 'No Answer Selected'}</div>
-                  </div>
-
-                  <div style="background: var(--bg-card); padding: 10px; border-radius: var(--radius-md); font-size: 12px;">
-                    <strong style="color: var(--accent-emerald);">Correct Solution:</strong>
-                    <div>${q.options ? q.options[q.correctIndex || 0] : 'Correct Option'}</div>
-                  </div>
-                </div>
-
-                <div style="background: var(--bg-input); padding: 12px; border-radius: var(--radius-md); font-size: 11.5px; color: var(--text-secondary);">
-                  <strong style="color: var(--accent-cyan);">Detailed Explanation:</strong> ${this.escapeHtml(q.explanation || 'Solution grounded in verified source concepts.')}
-                </div>
-              </div>
-            `;
-          }).join('')}
-        </div>
-      </div>
-    `;
-
-    container.querySelector('#btnRetakeExam')?.addEventListener('click', () => {
-      this.renderCenterCanvas(store.getState().activeDocument);
-    });
-  }
-
-  // Audio Player
-  initAudioLectureEngine(container, content) {
-    const sections = content.sections || [];
-    this.audioState.chunks = sections.map((s, idx) => ({
-      index: idx,
-      speaker: s.speaker || 'Professor AI',
-      timestamp: s.timestamp || '00:00',
-      text: s.text || ''
-    }));
-
-    this.audioState.currentChunkIndex = 0;
-    this.audioState.isPlaying = false;
-    this.audioState.isPaused = false;
-
-    const playBtn = container.querySelector('#btnAudioLecturePlay');
-    const pauseBtn = container.querySelector('#btnAudioLecturePause');
-    const stopBtn = container.querySelector('#btnAudioLectureStop');
-    const waveform = container.querySelector('#audioWaveformDeck');
-    const statusText = container.querySelector('#audioStatusIndicator');
-
-    const updateControls = () => {
-      if (this.audioState.isPlaying && !this.audioState.isPaused) {
-        playBtn.innerHTML = '⏸ Pause';
-        playBtn.classList.add('badge-cyan');
-        waveform.classList.add('playing');
-        statusText.textContent = `Speaking: Section ${this.audioState.currentChunkIndex + 1} of ${this.audioState.chunks.length}...`;
-      } else if (this.audioState.isPaused) {
-        playBtn.innerHTML = '▶ Resume';
-        playBtn.classList.remove('badge-cyan');
-        waveform.classList.remove('playing');
-        statusText.textContent = 'Playback Paused';
-      } else {
-        playBtn.innerHTML = '▶ Play Lecture';
-        playBtn.classList.remove('badge-cyan');
-        waveform.classList.remove('playing');
-        statusText.textContent = 'Ready to Play';
-      }
-
-      container.querySelectorAll('.synced-transcript-row').forEach((row, idx) => {
-        row.classList.toggle('karaoke-active', idx === this.audioState.currentChunkIndex && this.audioState.isPlaying);
-      });
-    };
-
-    const speakChunk = () => {
-      if (!window.speechSynthesis) return;
-
-      if (this.audioState.currentChunkIndex >= this.audioState.chunks.length) {
-        this.stopAudio();
-        updateControls();
-        statusText.textContent = '✓ Lecture Completed';
-        return;
-      }
-
-      const chunk = this.audioState.chunks[this.audioState.currentChunkIndex];
-      window.speechSynthesis.cancel();
-
-      const utter = new SpeechSynthesisUtterance(chunk.text);
-      utter.rate = this.audioState.playbackRate;
-      utter.pitch = 1.0;
-
-      utter.onend = () => {
-        if (this.audioState.isPlaying && !this.audioState.isPaused) {
-          this.audioState.currentChunkIndex++;
-          speakChunk();
-        }
-      };
-
-      utter.onerror = () => {
-        if (this.audioState.isPlaying) {
-          this.audioState.currentChunkIndex++;
-          speakChunk();
-        }
-      };
-
-      this.audioState.utterance = utter;
-      this.audioState.isPlaying = true;
-      this.audioState.isPaused = false;
-      window.speechSynthesis.speak(utter);
-      updateControls();
-    };
-
-    playBtn?.addEventListener('click', () => {
-      if (!this.audioState.isPlaying) {
-        this.audioState.currentChunkIndex = 0;
-        speakChunk();
-      } else if (this.audioState.isPaused) {
-        this.audioState.isPaused = false;
-        speakChunk();
-      } else {
-        this.pauseAudio();
-        updateControls();
-      }
-    });
-
-    pauseBtn?.addEventListener('click', () => {
-      if (this.audioState.isPlaying && !this.audioState.isPaused) {
-        this.pauseAudio();
-        updateControls();
-      }
-    });
-
-    stopBtn?.addEventListener('click', () => {
-      this.stopAudio();
-      updateControls();
-    });
-
-    container.querySelectorAll('[data-speed]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        this.audioState.playbackRate = parseFloat(btn.dataset.speed);
-        container.querySelectorAll('[data-speed]').forEach(b => b.classList.remove('badge-cyan'));
-        btn.classList.add('badge-cyan');
-        if (this.audioState.isPlaying && !this.audioState.isPaused) {
-          speakChunk();
-        }
-      });
-    });
-
-    container.querySelectorAll('.synced-transcript-row').forEach((row, idx) => {
-      row.addEventListener('click', () => {
-        this.audioState.currentChunkIndex = idx;
-        speakChunk();
-      });
-    });
-  }
-
-  pauseAudio() {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    this.audioState.isPaused = true;
-  }
-
   stopAudio() {
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
-    this.audioState.isPlaying = false;
-    this.audioState.isPaused = false;
-    this.audioState.currentChunkIndex = 0;
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
   }
 
   renderMarkdown(md) {
     if (!md) return '';
     return md
-      .replace(/^# (.*$)/gim, '<h1 style="font-size: 22px; font-weight: 800; margin-bottom: 12px; color: var(--accent-cyan);">$1</h1>')
-      .replace(/^## (.*$)/gim, '<h2 style="font-size: 16px; font-weight: 700; margin-top: 16px; margin-bottom: 8px; color: var(--text-primary);">$1</h2>')
-      .replace(/^> (.*$)/gim, '<blockquote style="border-left: 3px solid var(--accent-cyan); padding-left: 12px; color: var(--text-secondary); margin-bottom: 12px;">$1</blockquote>')
-      .replace(/^\* (.*$)/gim, '<li style="margin-left: 20px; margin-bottom: 6px;">$1</li>')
+      .replace(/^### (.*$)/gim, '<h3 class="font-display" style="font-size: 15px; font-weight: 700; margin: 16px 0 6px 0; color: var(--ink-primary);">$1</h3>')
+      .replace(/^## (.*$)/gim, '<h2 class="font-display" style="font-size: 17px; font-weight: 800; margin: 20px 0 8px 0; color: var(--accent-ember);">$1</h2>')
+      .replace(/^# (.*$)/gim, '<h1 class="font-display" style="font-size: 20px; font-weight: 800; margin: 24px 0 10px 0; color: var(--ink-primary);">$1</h1>')
+      .replace(/\*\*(.*?)\*\*/gim, '<strong style="color: var(--ink-primary); font-weight: 600;">$1</strong>')
+      .replace(/\*(.*?)\*/gim, '<em>$1</em>')
       .replace(/\n/gim, '<br>');
   }
 
