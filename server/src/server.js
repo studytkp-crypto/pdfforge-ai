@@ -87,8 +87,8 @@ app.get('/googleKZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c.html', (req, res) =>
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
-    system: 'StudyPdfAI Production Server',
-    version: '1.3.0-600mb-high-capacity',
+    system: 'StudyPdfAI // GLITCH 303 by 7xdark',
+    version: '2.5.0-glitch303-7xdark',
     timestamp: new Date().toISOString(),
     demoMode: config.demoMode
   });
@@ -104,7 +104,7 @@ app.use('/api', (req, res) => {
 
 // Single Page Application Fallback
 app.get('*', (req, res) => {
-  res.sendFile(path.join(config.clientDir, 'index.html'));
+  res.sendFile(path.join(staticDir, 'index.html'));
 });
 
 // Global Error Handler
