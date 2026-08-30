@@ -32,7 +32,7 @@ export async function POST({ request }) {
       if (file && typeof file === 'object' && file.name) {
         const buffer = Buffer.from(await file.arrayBuffer());
         const extracted = await extractTextFromDocument(buffer, file.type, file.name);
-        extractedText = extracted.text || '';
+        extractedText = extracted.textContent || extracted.text || '';
         extractedImages = extracted.images || [];
         if (!title || title === 'Knowledge Document') {
           title = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;

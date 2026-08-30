@@ -427,11 +427,38 @@ function renderDocumentHtml(options) {
   `;
 }
 
-/**
- * Intelligent Document Sectionizer & Markdown/HTML Formatter
- */
 function formatContentToHtml(rawText, extractedImages = [], template = 'academic') {
-  if (!rawText) return '<p>No content available.</p>';
+  let html = '';
+  let sectionIndex = 1;
+  let imageIndex = 0;
+
+  // Standalone image document or gallery
+  if (extractedImages && extractedImages.length > 0 && (!rawText || rawText.trim().length === 0 || rawText.includes('[Image Document:'))) {
+    extractedImages.forEach((img, idx) => {
+      html += `
+        <div class="figure-card standalone-figure-card">
+          <img src="${img.dataUri}" class="figure-image" alt="Figure ${idx + 1}" />
+          ${img.name ? `<div class="figure-caption">Visual Reference: ${escapeHtml(img.name)}</div>` : ''}
+        </div>
+      `;
+    });
+    return html;
+  }
+
+  if (!rawText || rawText.trim().length === 0) {
+    if (extractedImages && extractedImages.length > 0) {
+      extractedImages.forEach((img, idx) => {
+        html += `
+          <div class="figure-card standalone-figure-card">
+            <img src="${img.dataUri}" class="figure-image" alt="Figure ${idx + 1}" />
+            ${img.name ? `<div class="figure-caption">Visual Reference: ${escapeHtml(img.name)}</div>` : ''}
+          </div>
+        `;
+      });
+      return html;
+    }
+    return '<p>No content available.</p>';
+  }
 
   // Check if rawText contains markdown code blocks
   if (rawText.includes('```')) {
@@ -443,10 +470,8 @@ function formatContentToHtml(rawText, extractedImages = [], template = 'academic
     rawText = formatMarkdownTables(rawText);
   }
 
+
   const paragraphs = rawText.split(/\n\s*\n/).filter(p => p.trim().length > 0);
-  let html = '';
-  let sectionIndex = 1;
-  let imageIndex = 0;
 
   for (let i = 0; i < paragraphs.length; i++) {
     const p = paragraphs[i].trim();
