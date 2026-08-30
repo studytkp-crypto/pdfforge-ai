@@ -1,49 +1,61 @@
 ---
+import '../styles/global.css';
+
 interface Props {
   title?: string;
   description?: string;
+  canonical?: string;
 }
 
 const { 
-  title = "StudyPdfAI — Universal Any File to PDF Converter", 
-  description = "Convert any file format (DOCX, PDF, Images PNG/JPG, Markdown, CSV, Code, Text) into publication-grade, beautiful certified PDFs with instant live preview." 
+  title = "Any File to PDF – Free Online File to PDF Converter", 
+  description = "Convert any supported file to PDF online for free. Convert Word, JPG, PNG, Excel, PowerPoint, images and documents quickly and easily.",
+  canonical = "https://studypdfai.onrender.com/"
 } = Astro.props;
 ---
 
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="midnight" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   
   <title>{title}</title>
   <meta name="title" content={title} />
-  <meta name="description" content="Convert any file to PDF online for free. Convert Word, JPG, PNG, Excel, PowerPoint, images and documents to PDF quickly without registration." />
+  <meta name="description" content={description} />
   <meta name="keywords" content="PDF Converter, Online PDF Converter, Free PDF Converter, File to PDF Converter, Convert File to PDF, Convert Any File to PDF, PDF Converter Online Free, Word to PDF, DOC to PDF, DOCX to PDF, JPG to PDF, JPEG to PDF, PNG to PDF, WEBP to PDF, Excel to PDF, XLS to PDF, XLSX to PDF, PowerPoint to PDF, PPT to PDF, PPTX to PDF, TXT to PDF, HTML to PDF, Image to PDF, Photo to PDF, Document to PDF" />
-  <meta name="author" content="StudyPdfAI" />
+  <meta name="author" content="Any File to PDF" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="google-site-verification" content="KZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c" />
-  <link rel="canonical" href="https://studypdfai.onrender.com/" />
+  <link rel="canonical" href={canonical} />
   <meta name="theme-color" content="#0284c7" />
 
-  <!-- Open Graph -->
+  <!-- Open Graph Meta Tags -->
   <meta property="og:type" content="website" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content="Any File to PDF" />
+  <meta property="og:image" content="https://studypdfai.onrender.com/og-image.png" />
+  <meta property="og:image:alt" content="Any File to PDF online converter" />
 
-  <!-- Fonts -->
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content="https://studypdfai.onrender.com/og-image.png" />
+
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
   <slot />
   <script is:inline>
-    // Early theme initializer to prevent flash
     const savedTheme = localStorage.getItem('studypdf_theme') || 'midnight';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.documentElement.classList.toggle('dark', savedTheme !== 'light' && savedTheme !== 'sepia');
   </script>
 </body>
 </html>
-

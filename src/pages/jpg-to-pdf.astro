@@ -1,0 +1,46 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navbar from '../components/Navbar.astro';
+import Converter from '../components/Converter.astro';
+import SeoContentGuide from '../components/SeoContentGuide.astro';
+import FaqSection from '../components/FaqSection.astro';
+import Footer from '../components/Footer.astro';
+
+const pageTitle = "JPG to PDF – Convert JPG and JPEG Images to PDF Online Free";
+const pageDesc = "Convert JPG and JPEG photos, screenshots, and scans into clean A4 printable PDF documents. Combine high-resolution graphics into certified PDFs instantly.";
+const canonicalUrl = "https://studypdfai.onrender.com/jpg-to-pdf";
+---
+
+<Layout 
+  title={pageTitle} 
+  description={pageDesc}
+  canonical={canonicalUrl}
+>
+  <Navbar />
+
+  <!-- Targeted Landing Hero -->
+  <section class="relative overflow-hidden pt-12 pb-6 text-center">
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center -z-10">
+      <div class="h-[300px] w-[600px] rounded-full bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-purple-500/10 blur-[80px]"></div>
+    </div>
+    <div class="mx-auto max-w-5xl px-6">
+      <div class="inline-flex items-center gap-2 rounded-full border border-sky-500/30 bg-sky-500/10 px-4 py-1.5 text-xs font-bold text-sky-400 backdrop-blur-md mb-4">
+        <span>🖼️ Free Online JPG to PDF Converter</span>
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white leading-tight">
+        Convert JPG to PDF Online Free
+      </h1>
+      <p class="mt-3 text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        Convert JPG and JPEG photos, screenshots, and scans into clean A4 printable PDF documents. Combine high-resolution graphics into certified PDFs instantly.
+      </p>
+    </div>
+  </section>
+
+  <!-- Converter Workspace -->
+  <Converter defaultAccept=".jpg,.jpeg" defaultCategory="JPG" />
+
+  <!-- Editorial Guide & Schema FAQ -->
+  <SeoContentGuide />
+  <FaqSection />
+  <Footer />
+</Layout>

@@ -1,4 +1,13 @@
 ---
+interface Props {
+  defaultAccept?: string;
+  defaultCategory?: string;
+}
+
+const { 
+  defaultAccept = ".pdf,.docx,.doc,.txt,.md,.markdown,.csv,.tsv,.json,.js,.ts,.py,.java,.cpp,.c,.html,.css,.sql,.sh,.yml,.yaml,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp",
+  defaultCategory = "ANY file"
+} = Astro.props;
 ---
 <main class="converter-workspace">
   <!-- Left Column: Input & Customization Panel -->
@@ -8,7 +17,7 @@
 
     <!-- Tabs -->
     <div class="converter-tabs">
-      <button class="tab-btn active" id="tabFileMode" type="button">📁 Upload Any File</button>
+      <button class="tab-btn active" id="tabFileMode" type="button">📁 Upload {defaultCategory !== 'ANY file' ? defaultCategory : 'Any File'}</button>
       <button class="tab-btn" id="tabTextMode" type="button">✍️ Type / Paste Notes & Code</button>
     </div>
 
@@ -16,10 +25,10 @@
       <!-- Section 1: File Dropzone -->
       <div id="paneFileDrop">
         <div class="dropzone" id="fileDropzone">
-          <input type="file" id="fileInput" style="display: none;" accept=".pdf,.docx,.doc,.txt,.md,.markdown,.csv,.tsv,.json,.js,.ts,.py,.java,.cpp,.c,.html,.css,.sql,.sh,.yml,.yaml,.png,.jpg,.jpeg,.webp,.svg,.gif,.bmp" />
+          <input type="file" id="fileInput" style="display: none;" accept={defaultAccept} />
           <div class="dropzone-icon">📥</div>
-          <div class="dropzone-title">Drag & Drop <strong>ANY file</strong> here, or <span style="color: var(--accent-primary);">browse</span></div>
-          <div class="dropzone-subtitle">Supports DOCX, PDF, Images (PNG/JPG), TXT, Markdown, CSV, Code (up to 600MB)</div>
+          <div class="dropzone-title">Drag & Drop <strong>{defaultCategory === 'ANY file' ? 'ANY file' : defaultCategory + ' files'}</strong> here, or <span style="color: var(--accent-primary);">browse</span></div>
+          <div class="dropzone-subtitle">Convert {defaultCategory} into certified publication A4 PDF (up to 600MB)</div>
         </div>
 
         <div id="fileSelectedBadge" class="file-badge" style="display: none;">
