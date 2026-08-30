@@ -1,5 +1,5 @@
 /**
- * PDFForge AI — Reactive Central State Store
+ * StudyPdfAI — Reactive Central State Store
  */
 
 class StateStore {
@@ -71,6 +71,17 @@ class StateStore {
   setView(viewName) {
     this.state.activeView = viewName;
     this.emit('view:changed', viewName);
+  }
+
+  setDocuments(docs) {
+    this.state.documents = docs || [];
+    this.emit('documents:updated', this.state.documents);
+  }
+
+  addDocument(doc) {
+    if (!this.state.documents) this.state.documents = [];
+    this.state.documents.unshift(doc);
+    this.emit('documents:updated', this.state.documents);
   }
 
   setActiveDocument(doc) {
