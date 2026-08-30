@@ -185,3 +185,15 @@ export function requireAdmin(req, res, next) {
   req.clientIp = clientIp;
   next();
 }
+
+/**
+ * Upload Limits Check Middleware (100% Free Platform - Unlimited)
+ */
+export function checkUploadLimit(req, res, next) {
+  // Free platform - unlimited uploads allowed
+  next();
+}
+
+export function getCreditCostForType(type) {
+  return 0; // Free platform
+}
