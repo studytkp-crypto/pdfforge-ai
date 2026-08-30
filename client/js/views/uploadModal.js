@@ -1,5 +1,6 @@
 /**
- * StudyPdfAI — Multi-Format Upload & Generative Pipeline Modal
+ * StudyPdfAI — Scholarly Multi-Format Upload & Extraction Modal
+ * Clean hairline aesthetics, document-stack glyph, and linear progress fill.
  */
 
 import { Icons } from '../core/icons.js';
@@ -19,106 +20,120 @@ export class UploadModal {
     this.modalEl.style.display = 'none';
 
     this.modalEl.innerHTML = `
-      <div class="modal-dialog" style="width: 740px;">
+      <div class="modal-dialog" style="width: 720px;">
         <div class="modal-header">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            ${Icons.upload}
-            <span class="modal-title">Upload & Select Target Study Formats</span>
+          <div>
+            <div class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">Source Ingestion</div>
+            <h2 class="modal-title font-display">Feed Source Document</h2>
           </div>
           <button class="btn btn-ghost btn-icon" id="btnUploadModalClose">${Icons.close}</button>
         </div>
 
         <div class="modal-body" style="max-height: 75vh; overflow-y: auto;">
-          <!-- Step 1: Dropzone -->
-          <div class="upload-dropzone" id="modalDropzone" style="border: 2px dashed rgba(0, 240, 255, 0.35); border-radius: var(--radius-xl); padding: 22px 16px; text-align: center; background: #080c16; cursor: pointer; transition: all 0.2s;">
-            <div style="font-size: 32px; margin-bottom: 6px;">📄</div>
-            <h4 style="font-weight: 800; font-size: 15px; margin-bottom: 4px; color: var(--text-primary);">Drag & Drop PDF or Textbook Here</h4>
-            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 12px;">Supports PDF, DOCX, TXT, and Markdown (Up to 600 MB)</p>
+          <!-- Dropzone -->
+          <div class="upload-dropzone" id="modalDropzone">
+            <div style="font-size: 28px; margin-bottom: 8px;">📚</div>
+            <h4 class="font-display" style="font-weight: 700; font-size: 15px; margin-bottom: 4px; color: var(--ink-primary);">
+              Drag & Drop Textbook, Slides, or Notes
+            </h4>
+            <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 14px;">
+              Supports PDF, DOCX, TXT, and Markdown (Up to 600 MB)
+            </p>
             <input type="file" id="modalFileInput" style="display: none;" accept=".pdf,.docx,.doc,.txt,.md">
-            <button type="button" class="btn btn-primary" id="btnBrowseModal" style="padding: 8px 20px;">Browse Local File</button>
-            <div id="modalSelectedFileInfo" style="margin-top: 10px; font-size: 12px; color: var(--accent-cyan); font-weight: 700;"></div>
+            <button type="button" class="btn btn-primary" id="btnBrowseModal">
+              Browse Local File
+            </button>
+            <div id="modalSelectedFileInfo" class="font-mono" style="margin-top: 12px; font-size: 12px; color: var(--accent-ember); font-weight: 600;"></div>
           </div>
 
-          <!-- Step 2: Multi-Format Selection Tiles Grid (3 Columns) -->
-          <div style="margin-top: 20px;">
-            <label style="font-size: 11.5px; font-weight: 800; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.06em; display: block; margin-bottom: 10px;">
-              ⚡ Select Target Study Outputs to Generate
-            </label>
-            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;" id="uploadFormatsGrid">
-              <!-- Tile 1: Notes -->
-              <label class="upload-tile-card selected" style="background: #080c16; border: 1.5px solid var(--accent-cyan); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;">
+          <!-- Format Selection Grid (3 Columns) -->
+          <div style="margin-top: 22px;">
+            <div class="font-label" style="margin-bottom: 10px; color: var(--accent-ember);">
+              Target Study Outputs to Synthesize
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;" id="uploadFormatsGrid">
+              <!-- Cornell Notes -->
+              <label class="upload-tile-card selected">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 20px;">📝</span>
-                  <input type="checkbox" name="targetFormats" value="notes" checked style="accent-color: var(--accent-cyan); width: 16px; height: 16px; cursor: pointer;">
+                  <span style="font-size: 18px;">📝</span>
+                  <input type="checkbox" name="targetFormats" value="notes" checked style="accent-color: var(--accent-ember); width: 15px; height: 15px; cursor: pointer;">
                 </div>
-                <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">Cornell Notes</div>
-                <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Structured 3-zone notes</div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--ink-primary);">Cornell Notes</div>
+                <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.3;">3-Zone structured cues</div>
               </label>
 
-              <!-- Tile 2: Flashcards -->
-              <label class="upload-tile-card selected" style="background: #080c16; border: 1.5px solid var(--accent-cyan); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;">
+              <!-- 3D Flashcards -->
+              <label class="upload-tile-card selected">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 20px;">🎴</span>
-                  <input type="checkbox" name="targetFormats" value="flashcards" checked style="accent-color: var(--accent-cyan); width: 16px; height: 16px; cursor: pointer;">
+                  <span style="font-size: 18px;">🎴</span>
+                  <input type="checkbox" name="targetFormats" value="flashcards" checked style="accent-color: var(--accent-ember); width: 15px; height: 15px; cursor: pointer;">
                 </div>
-                <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">3D Flashcards</div>
-                <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Depth flip & mastery</div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--ink-primary);">Active Recall</div>
+                <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.3;">Single-concept cards</div>
               </label>
 
-              <!-- Tile 3: Mock Exam -->
-              <label class="upload-tile-card selected" style="background: #080c16; border: 1.5px solid var(--accent-cyan); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;">
+              <!-- Mock Exam -->
+              <label class="upload-tile-card selected">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 20px;">⏱️</span>
-                  <input type="checkbox" name="targetFormats" value="exam" checked style="accent-color: var(--accent-cyan); width: 16px; height: 16px; cursor: pointer;">
+                  <span style="font-size: 18px;">⏱️</span>
+                  <input type="checkbox" name="targetFormats" value="exam" checked style="accent-color: var(--accent-ember); width: 15px; height: 15px; cursor: pointer;">
                 </div>
-                <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">Mock Exam</div>
-                <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Timed quiz & review</div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--ink-primary);">Timed Exam</div>
+                <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.3;">Calibrated MCQs</div>
               </label>
 
-              <!-- Tile 4: Slides -->
-              <label class="upload-tile-card" style="background: #080c16; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;">
+              <!-- Slide Deck -->
+              <label class="upload-tile-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 20px;">📊</span>
-                  <input type="checkbox" name="targetFormats" value="presentation" style="accent-color: var(--accent-cyan); width: 16px; height: 16px; cursor: pointer;">
+                  <span style="font-size: 18px;">📊</span>
+                  <input type="checkbox" name="targetFormats" value="presentation" style="accent-color: var(--accent-ember); width: 15px; height: 15px; cursor: pointer;">
                 </div>
-                <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">Slide Deck</div>
-                <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Presentation studio</div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--ink-primary);">Slide Deck</div>
+                <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.3;">Parallel bullet facts</div>
               </label>
 
-              <!-- Tile 5: Mind Map -->
-              <label class="upload-tile-card" style="background: #080c16; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;">
+              <!-- Mind Map -->
+              <label class="upload-tile-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 20px;">🧠</span>
-                  <input type="checkbox" name="targetFormats" value="mindmap" style="accent-color: var(--accent-cyan); width: 16px; height: 16px; cursor: pointer;">
+                  <span style="font-size: 18px;">🧠</span>
+                  <input type="checkbox" name="targetFormats" value="mindmap" style="accent-color: var(--accent-ember); width: 15px; height: 15px; cursor: pointer;">
                 </div>
-                <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">Mind Map</div>
-                <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Node-link tree</div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--ink-primary);">Mind Map</div>
+                <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.3;">Memory hierarchy</div>
               </label>
 
-              <!-- Tile 6: Audio -->
-              <label class="upload-tile-card" style="background: #080c16; border: 1px solid rgba(255,255,255,0.1); border-radius: var(--radius-lg); padding: 14px; display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;">
+              <!-- Audio Lecture -->
+              <label class="upload-tile-card">
                 <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
-                  <span style="font-size: 20px;">🎙️</span>
-                  <input type="checkbox" name="targetFormats" value="audio_lesson" style="accent-color: var(--accent-cyan); width: 16px; height: 16px; cursor: pointer;">
+                  <span style="font-size: 18px;">🎙️</span>
+                  <input type="checkbox" name="targetFormats" value="audio_lesson" style="accent-color: var(--accent-ember); width: 15px; height: 15px; cursor: pointer;">
                 </div>
-                <div style="font-weight: 700; font-size: 13px; color: var(--text-primary);">Audio Lecture</div>
-                <div style="font-size: 11px; color: var(--text-secondary); line-height: 1.3;">Waveform & synced audio</div>
+                <div style="font-weight: 700; font-size: 12.5px; color: var(--ink-primary);">Audio Lecture</div>
+                <div style="font-size: 11px; color: var(--ink-muted); line-height: 1.3;">Spoken lecture script</div>
               </label>
             </div>
           </div>
 
-          <!-- Dynamic Pipeline Animation Box -->
-          <div id="modalPipelineBox" style="display: none; margin-top: 20px; background: #0c1220; border: 1px solid rgba(0, 240, 255, 0.3); border-radius: var(--radius-xl); padding: 20px; text-align: center;">
-            <div style="font-size: 28px; margin-bottom: 8px;" id="pipelineAnimationIcon">⚡</div>
-            <div style="font-size: 14px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 4px;" id="pipelineStageText">Parsing Document & Extracting High-Yield Concepts...</div>
-            <div style="font-size: 12px; color: var(--text-secondary);" id="pipelineSubtext">Synthesizing Cornell Notes, 3D Flashcards, and Timed Mock Exam</div>
+          <!-- Extraction Progress Bar -->
+          <div id="modalPipelineBox" style="display: none; margin-top: 20px; background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-sm); padding: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+              <span class="font-label" id="pipelineStageText">Parsing Document & Extracting Concepts...</span>
+              <span class="font-mono" style="font-size: 11px; color: var(--accent-ember);">Processing</span>
+            </div>
+            <div class="linear-progress-track">
+              <div class="linear-progress-fill"></div>
+            </div>
+            <div style="font-size: 11.5px; color: var(--ink-muted); margin-top: 8px;" id="pipelineSubtext">
+              Zero-hallucination extraction in progress...
+            </div>
           </div>
         </div>
 
-        <div class="modal-footer" style="display: flex; justify-content: flex-end; gap: 12px; padding: 16px 24px; border-top: 1px solid var(--border-subtle); background: #080c16;">
-          <button type="button" class="btn" id="btnUploadCancel">Cancel</button>
-          <button type="button" class="btn btn-primary" id="btnUploadSubmit" disabled style="padding: 10px 24px; font-weight: 800;">
-            ⚡ Transform into Study Formats
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="btnUploadCancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="btnUploadSubmit" disabled>
+            ⚡ Ingest & Synthesize
           </button>
         </div>
       </div>
@@ -143,44 +158,33 @@ export class UploadModal {
     fileInput.addEventListener('change', (e) => {
       if (e.target.files && e.target.files.length > 0) {
         this.selectedFile = e.target.files[0];
-        fileInfo.textContent = `✓ Selected: ${this.selectedFile.name} (${Math.round(this.selectedFile.size / 1024)} KB)`;
+        fileInfo.textContent = `✓ ${this.selectedFile.name} [${Math.round(this.selectedFile.size / 1024)} KB]`;
         submitBtn.disabled = false;
       }
     });
 
     dropzone.addEventListener('dragover', (e) => {
       e.preventDefault();
-      dropzone.style.borderColor = 'var(--accent-cyan)';
-      dropzone.style.background = 'rgba(0, 240, 255, 0.08)';
+      dropzone.classList.add('dragover');
     });
 
     dropzone.addEventListener('dragleave', () => {
-      dropzone.style.borderColor = 'rgba(0, 240, 255, 0.35)';
-      dropzone.style.background = '#080c16';
+      dropzone.classList.remove('dragover');
     });
 
     dropzone.addEventListener('drop', (e) => {
       e.preventDefault();
-      dropzone.style.borderColor = 'rgba(0, 240, 255, 0.35)';
-      dropzone.style.background = '#080c16';
+      dropzone.classList.remove('dragover');
       if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
         this.selectedFile = e.dataTransfer.files[0];
-        fileInfo.textContent = `✓ Selected: ${this.selectedFile.name} (${Math.round(this.selectedFile.size / 1024)} KB)`;
+        fileInfo.textContent = `✓ ${this.selectedFile.name} [${Math.round(this.selectedFile.size / 1024)} KB]`;
         submitBtn.disabled = false;
       }
     });
 
-    // Toggle tile selection visually when checkbox changes
     this.modalEl.querySelectorAll('input[name="targetFormats"]').forEach(chk => {
       chk.addEventListener('change', () => {
-        const card = chk.closest('.upload-tile-card');
-        if (chk.checked) {
-          card.style.borderColor = 'var(--accent-cyan)';
-          card.style.background = 'rgba(0, 240, 255, 0.08)';
-        } else {
-          card.style.borderColor = 'rgba(255, 255, 255, 0.1)';
-          card.style.background = '#080c16';
-        }
+        chk.closest('.upload-tile-card').classList.toggle('selected', chk.checked);
       });
     });
 
@@ -218,21 +222,21 @@ export class UploadModal {
     formData.append('file', this.selectedFile);
 
     try {
-      stageText.textContent = '1/3 Parsing PDF & Binary Stream Extraction...';
-      subtext.textContent = 'Scanning high-resolution vector text, formulas, and figures...';
+      stageText.textContent = '1/3 Parsing Source Text & Equations...';
+      subtext.textContent = 'Extracting verbatim conceptual structures...';
 
       const uploadRes = await APIClient.uploadDocument(formData);
       const doc = uploadRes.document;
       store.addDocument(doc);
       store.setActiveDocument(doc);
 
-      stageText.textContent = `2/3 Synthesizing ${checkedFormats.length} Study Outputs...`;
-      subtext.textContent = `Generating ${checkedFormats.join(', ')}...`;
+      stageText.textContent = `2/3 Synthesizing ${checkedFormats.length} Target Format(s)...`;
+      subtext.textContent = `Calibrating active recall to source density...`;
 
       await new Promise(r => setTimeout(r, 600));
 
-      stageText.textContent = '3/3 Finalizing Study OS Workspace...';
-      subtext.textContent = 'All formats indexed and ready!';
+      stageText.textContent = '3/3 Memory Workspace Ready';
+      subtext.textContent = 'Material indexed for spaced revision.';
 
       await new Promise(r => setTimeout(r, 400));
 
@@ -240,8 +244,8 @@ export class UploadModal {
       store.state.activeGenerationType = primaryFormat;
       store.setView('viewer');
     } catch (err) {
-      stageText.textContent = `⚠️ Upload Error: ${err.message}`;
-      stageText.style.color = 'var(--accent-rose)';
+      stageText.textContent = `⚠️ Error: ${err.message}`;
+      stageText.style.color = 'var(--mastery-weak)';
       submitBtn.disabled = false;
     }
   }
