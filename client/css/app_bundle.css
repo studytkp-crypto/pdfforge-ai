@@ -10,39 +10,55 @@
   --bg-surface-raised: #161F36;     /* Modals, popovers, elevated surfaces */
   --bg-surface-hover: #1E293B;
   --section-bg-alt: #0D1326;        /* Section separation background */
+  /* 1. Core Surfaces & Backgrounds (Notion / Arc-Inspired Soft Premium) */
+  --bg-app: #0E0E10;               /* Near-black, slightly warm background */
+  --bg-base: #0E0E10;
+  --bg-sidebar: #121214;            /* Quiet sidebar surface */
+  --bg-surface: #18181B;            /* Cards, panels, toolbars */
+  --bg-surface-raised: #1F1F23;     /* Modals, popovers, hover states */
+  --bg-surface-hover: #232328;
+  --bg-card: #18181B;
+  --bg-input: #121214;
+  --bg-overlay: rgba(14, 14, 16, 0.85);
+  --section-bg-alt: #121214;
   
-  --ink-primary: #FFFFFF;           /* White headings */
-  --ink-muted: #94A3B8;             /* Soft gray body text */
-  --ink-faint: #64748B;             /* Subtle captions, inactive borders */
+  --ink-primary: #EDEDEF;           /* Off-white primary text */
+  --ink-muted: #8B8B93;             /* Soft body text */
+  --ink-faint: #5C5C64;             /* Subtle captions */
   
-  --accent-purple: #7C3AED;         /* Electric Purple */
-  --accent-cyan: #0284C7;           /* Sky Cyan (Brand Primary) */
-  --accent-gradient: linear-gradient(135deg, #7C3AED 0%, #0284C7 100%);
-  --accent-gradient-hover: linear-gradient(135deg, #8B5CF6 0%, #0EA5E9 100%);
-  --accent-gradient-text: linear-gradient(135deg, #A78BFA 0%, #38BDF8 100%);
+  --accent-purple: #6E6ADE;         /* Calm Muted Periwinkle-Violet */
+  --accent-cyan: #6E6ADE;           /* Calm Muted Periwinkle-Violet */
+  --accent-violet: #6E6ADE;
+  --accent-emerald: #5FAE7A;        /* Calm Retained Green */
+  --accent-amber: #E8A845;          /* Muted Amber */
+  --accent-rose: #E8747A;           /* Muted Rose */
+
+  --accent-gradient: linear-gradient(135deg, #6E6ADE 0%, #5E5AB8 100%);
+  --accent-gradient-hover: linear-gradient(135deg, #7E7AF0 0%, #6E6ADE 100%);
+  --accent-gradient-text: #EDEDEF;
   
-  --accent-ember: #7C3AED;
-  --accent-ember-subtle: rgba(124, 58, 237, 0.14);
-  --accent-ember-border: rgba(124, 58, 237, 0.35);
+  --accent-ember: #6E6ADE;
+  --accent-ember-subtle: rgba(110, 106, 222, 0.12);
+  --accent-ember-border: rgba(110, 106, 222, 0.25);
 
-  --mastery-strong: #4ADE80;        /* Retained & mastered material */
-  --mastery-strong-dark: #1E7A4C;
-  --mastery-strong-subtle: rgba(74, 222, 128, 0.12);
+  --mastery-strong: #5FAE7A;        /* Retained & mastered material */
+  --mastery-strong-dark: #3F7E54;
+  --mastery-strong-subtle: rgba(95, 174, 122, 0.12);
   
-  --mastery-fading: #E8A33D;        /* Needs revision / fading memory */
-  --mastery-fading-subtle: rgba(232, 163, 61, 0.12);
+  --mastery-fading: #E8A845;        /* Needs revision / fading memory */
+  --mastery-fading-subtle: rgba(232, 168, 69, 0.12);
 
-  --mastery-weak: #E85D5D;          /* Weak / forgotten concepts */
-  --mastery-weak-subtle: rgba(232, 93, 93, 0.12);
+  --mastery-weak: #E8747A;          /* Weak / forgotten concepts */
+  --mastery-weak-subtle: rgba(232, 116, 122, 0.12);
 
-  --line-hairline: rgba(148, 163, 184, 0.12); /* Subtle glass dividers */
-  --line-hairline-bright: rgba(148, 163, 184, 0.22);
-  --border-glass: rgba(124, 58, 237, 0.18);
+  --line-hairline: rgba(255, 255, 255, 0.06); /* Subtle dividers */
+  --line-hairline-bright: rgba(255, 255, 255, 0.12);
+  --border-glass: rgba(255, 255, 255, 0.07);
 
-  --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-  --card-hover-shadow: 0 16px 36px rgba(124, 58, 237, 0.22), 0 0 20px rgba(2, 132, 199, 0.15);
-  --nav-bg: rgba(10, 15, 30, 0.85);
-  --nav-border: rgba(124, 58, 237, 0.2);
+  --card-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  --card-hover-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+  --nav-bg: rgba(18, 18, 20, 0.85);
+  --nav-border: rgba(255, 255, 255, 0.06);
 
   /* 2. Typography */
   --font-serif: 'Fraunces', Georgia, serif;

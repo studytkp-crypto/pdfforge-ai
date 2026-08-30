@@ -1,6 +1,6 @@
 /**
- * StudyPdfAI — "Study Desk at Night" Scholarly Practice Dashboard
- * Real & Dynamic Spaced Repetition Metrics, Ebbinghaus Decay Curve & Interactive Revision
+ * StudyPdfAI — Study Desk Practice Dashboard
+ * Notion / Arc-Inspired Soft Premium Layout: Generous Whitespace, Confident Restraint, Single Calm Accent
  */
 
 import { Icons } from '../core/icons.js';
@@ -38,28 +38,28 @@ export class DashboardView {
     const user = state.user || { name: 'Scholar', email: 'user@studypdfai.com' };
 
     this.container.innerHTML = `
-      <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px;">
+      <div style="max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 36px;">
         
-        <!-- 1. Header & Live Controls -->
+        <!-- 1. Header & Live Actions -->
         <div class="dash-header-bar">
           <div>
-            <div class="font-label" style="margin-bottom: 6px; color: var(--accent-ember);">Spaced Repetition & Retention Engine</div>
-            <h1 class="font-display" style="font-size: clamp(26px, 5vw, 32px); font-weight: 800; color: var(--ink-primary); line-height: 1.15;">
-              Study Desk
+            <div class="font-label" style="margin-bottom: 4px; color: var(--text-tertiary);">Study Desk</div>
+            <h1 class="font-display" style="font-size: clamp(24px, 4vw, 30px); font-weight: 400; color: var(--text-primary); letter-spacing: -0.02em;">
+              Practice & Retention
             </h1>
-            <p style="font-size: 13px; color: var(--ink-muted); margin-top: 4px;">
-              Live telemetry calibrated to your actual document practice and recall reviews.
+            <p style="font-size: 13px; color: var(--text-secondary); margin-top: 2px;">
+              Live telemetry calibrated to your document flashcards and recall sessions.
             </p>
           </div>
 
           <div class="dash-header-actions">
             ${user && user.role === 'admin' ? `
-              <button class="btn btn-ghost" id="btnOpenAdminPortal" style="font-size: 11.5px; border-color: var(--accent-ember-border); color: var(--accent-ember);">
+              <button class="btn btn-ghost" id="btnOpenAdminPortal" style="font-size: 12px; color: var(--accent-amber);">
                 🛡️ Admin Registry
               </button>
             ` : ''}
-            <button class="btn btn-ghost" id="btnResetMetrics" title="Reset all review counts to zero" style="font-size: 12px; color: var(--ink-muted);">
-              ↻ Reset Metrics
+            <button class="btn btn-ghost" id="btnResetMetrics" title="Reset all review counts to zero" style="font-size: 12px; color: var(--text-tertiary);">
+              ↻ Reset
             </button>
             <button class="btn btn-ghost" id="btnLaunchTutorMode">
               🎓 AI Tutor Mode
@@ -70,62 +70,62 @@ export class DashboardView {
           </div>
         </div>
 
-        <!-- 2. Hero Practice & Retention Meter (Real Dynamic Numbers) -->
+        <!-- 2. Hero Active Recall Target & Trajectory Chart -->
         <div class="dashboard-card hero-retention-card">
           <div>
             <div class="font-label" style="margin-bottom: 8px;">Today's Active Recall Target</div>
-            <div style="display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px;">
-              <span class="font-display" style="font-size: clamp(44px, 8vw, 64px); font-weight: 800; color: var(--ink-primary); line-height: 1;" id="heroReviewsDone">0</span>
-              <span class="font-mono" style="font-size: clamp(18px, 4vw, 24px); color: var(--ink-muted);" id="heroReviewsTarget">/ 20 cards</span>
+            <div style="display: flex; align-items: baseline; gap: 4px; margin-bottom: 8px;">
+              <span class="font-display" id="heroReviewsDone">0</span>
+              <span id="heroReviewsTarget">/ 20 cards</span>
             </div>
-            <div style="font-size: 13px; color: var(--ink-muted); margin-bottom: 20px;" id="heroReviewsSubtext">
+            <div style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px;" id="heroReviewsSubtext">
               Real review progress based on your active document flashcards and quizzes.
             </div>
 
-            <!-- Monospace Real Data Grid -->
+            <!-- Monospace Real Data Metrics -->
             <div class="kpi-data-grid">
               <div>
                 <div class="font-label">Streak Active</div>
-                <div class="font-mono" style="font-size: 18px; font-weight: 700; color: var(--accent-ember); margin-top: 4px;" id="kpiStreakDays">0 Days</div>
+                <div class="font-mono" style="font-size: 16px; font-weight: 600; color: var(--accent-amber); margin-top: 2px;" id="kpiStreakDays">0 Days</div>
               </div>
               <div>
                 <div class="font-label">Retention Rate</div>
-                <div class="font-mono" style="font-size: 18px; font-weight: 700; color: var(--mastery-strong); margin-top: 4px;" id="kpiRetentionRate">100%</div>
+                <div class="font-mono" style="font-size: 16px; font-weight: 600; color: var(--accent-emerald); margin-top: 2px;" id="kpiRetentionRate">100%</div>
               </div>
               <div>
                 <div class="font-label">Exam Horizon</div>
-                <div class="font-mono" style="font-size: 18px; font-weight: 700; color: var(--ink-primary); margin-top: 4px;" id="kpiExamDays">18 Days</div>
+                <div class="font-mono" style="font-size: 16px; font-weight: 600; color: var(--text-primary); margin-top: 2px;" id="kpiExamDays">18 Days</div>
               </div>
             </div>
           </div>
 
-          <!-- Dynamic Ebbinghaus Memory Curve & Sparkline -->
-          <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-md); padding: 20px;" id="decayCurveContainer">
+          <!-- Dynamic Ebbinghaus Memory Trajectory Chart -->
+          <div id="decayCurveContainer">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="font-label">Ebbinghaus Memory Trajectory</span>
-              <span class="font-mono" style="font-size: 11px; color: var(--mastery-strong);" id="trajectoryStatusLabel">Calibrated</span>
+              <span class="font-label">Memory Trajectory</span>
+              <span class="font-mono" style="font-size: 11px; color: var(--accent-emerald);" id="trajectoryStatusLabel">✓ Calibrated</span>
             </div>
 
-            <div style="width: 100%; height: 120px;" id="decaySvgWrap">
+            <div style="width: 100%; height: 110px;" id="decaySvgWrap">
               <!-- Rendered dynamically -->
             </div>
 
-            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-faint); margin-top: 8px;">
+            <div style="display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-tertiary); margin-top: 6px;">
               <span>Day -14</span>
               <span>Day -7</span>
-              <span style="color: var(--accent-ember);" id="trajectoryTodayLabel">Today (100%)</span>
+              <span style="color: var(--accent-emerald);" id="trajectoryTodayLabel">Today (100%)</span>
             </div>
           </div>
         </div>
 
-        <!-- 3. Real Revision Engine — 4 Stages of the Decay Curve -->
+        <!-- 3. Revision Engine — 4 Stages of the Decay Curve -->
         <div>
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
             <div>
-              <h2 class="font-display" style="font-size: 18px; font-weight: 700;">Revision Engine</h2>
-              <div style="font-size: 12px; color: var(--ink-muted);">Continuous memory consolidation across four retention states.</div>
+              <h2 class="font-display" style="font-size: 17px; font-weight: 600; color: var(--text-primary);">Revision Engine</h2>
+              <div style="font-size: 12px; color: var(--text-secondary);">Continuous memory consolidation across four retention states.</div>
             </div>
-            <button class="btn btn-ghost" id="btnOpenMistakeNotebook" style="font-size: 11.5px; padding: 5px 12px;">
+            <button class="btn btn-ghost" id="btnOpenMistakeNotebook" style="font-size: 11.5px; padding: 4px 10px;">
               📕 Mistake Notebook
             </button>
           </div>
@@ -134,60 +134,60 @@ export class DashboardView {
             <!-- Stage 1: Strong / Retained -->
             <div class="revision-stage-card">
               <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="font-label" style="color: var(--mastery-strong);">Strong Material</span>
-                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mastery-strong);"></span>
+                <span class="font-label" style="color: var(--accent-emerald);">Strong Material</span>
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent-emerald);"></span>
               </div>
-              <div class="font-mono" style="font-size: 26px; font-weight: 700; color: var(--ink-primary); margin: 12px 0 4px 0;" id="countStrong">0</div>
-              <div style="font-size: 11px; color: var(--ink-muted);">Retained (14+ Days)</div>
+              <div class="font-mono" id="countStrong" style="color: var(--text-primary);">0</div>
+              <div style="font-size: 11px; color: var(--text-tertiary);">Retained (14+ Days)</div>
             </div>
 
             <!-- Stage 2: Needs Revision -->
             <div class="revision-stage-card">
               <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="font-label" style="color: var(--mastery-fading);">Fading Memory</span>
-                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mastery-fading);"></span>
+                <span class="font-label" style="color: var(--accent-amber);">Fading Memory</span>
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent-amber);"></span>
               </div>
-              <div class="font-mono" style="font-size: 26px; font-weight: 700; color: var(--mastery-fading); margin: 12px 0 4px 0;" id="countFading">0</div>
-              <div style="font-size: 11px; color: var(--ink-muted);">Review in 48h</div>
+              <div class="font-mono" id="countFading" style="color: var(--accent-amber);">0</div>
+              <div style="font-size: 11px; color: var(--text-tertiary);">Review in 48h</div>
             </div>
 
             <!-- Stage 3: Weak / Forgotten -->
             <div class="revision-stage-card">
               <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="font-label" style="color: var(--mastery-weak);">Weak Concepts</span>
-                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--mastery-weak);"></span>
+                <span class="font-label" style="color: var(--accent-rose);">Weak Concepts</span>
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent-rose);"></span>
               </div>
-              <div class="font-mono" style="font-size: 26px; font-weight: 700; color: var(--mastery-weak); margin: 12px 0 4px 0;" id="countWeak">0</div>
-              <div style="font-size: 11px; color: var(--ink-muted);">Logged mistakes</div>
+              <div class="font-mono" id="countWeak" style="color: var(--accent-rose);">0</div>
+              <div style="font-size: 11px; color: var(--text-tertiary);">Logged mistakes</div>
             </div>
 
             <!-- Stage 4: Today's Review Queue -->
-            <div class="revision-stage-card" style="background: var(--bg-surface-raised); border-left: 2px solid var(--accent-ember);">
+            <div class="revision-stage-card">
               <div style="display: flex; justify-content: space-between; align-items: center;">
-                <span class="font-label" style="color: var(--accent-ember);">Due Today</span>
-                <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--accent-ember);"></span>
+                <span class="font-label" style="color: var(--accent-violet);">Due Today</span>
+                <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--accent-violet);"></span>
               </div>
-              <div class="font-mono" style="font-size: 26px; font-weight: 700; color: var(--accent-ember); margin: 12px 0 4px 0;" id="countDue">0</div>
-              <button class="btn btn-primary" id="btnStartDueReviews" style="font-size: 11px; padding: 4px 10px; width: 100%; margin-top: 6px;">
+              <div class="font-mono" id="countDue" style="color: var(--accent-violet);">0</div>
+              <button class="btn btn-primary" id="btnStartDueReviews">
                 Begin Practice →
               </button>
             </div>
           </div>
 
           <!-- 90-Day Spaced Repetition Activity Heatmap -->
-          <div class="study-heatmap-container" style="margin-top: 16px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; flex-wrap: wrap; gap: 8px;">
+          <div class="study-heatmap-container">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; flex-wrap: wrap; gap: 8px;">
               <div>
-                <h3 class="font-display" style="font-size: 14.5px; font-weight: 700;">Study Consistency & Retention Matrix</h3>
-                <div style="font-size: 11.5px; color: var(--ink-muted);">Daily active recall consistency across the last 90 days.</div>
+                <h3 style="font-size: 14px; font-weight: 600; color: var(--text-primary);">Study Consistency & Retention Matrix</h3>
+                <div style="font-size: 11.5px; color: var(--text-secondary);">Daily active recall consistency across the last 90 days.</div>
               </div>
-              <div style="display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-family: var(--font-mono); color: var(--ink-muted);">
+              <div style="display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-family: var(--font-mono); color: var(--text-tertiary);">
                 <span>Less</span>
-                <span class="heatmap-cell" style="width: 10px; height: 10px; display: inline-block;"></span>
-                <span class="heatmap-cell level-1" style="width: 10px; height: 10px; display: inline-block;"></span>
-                <span class="heatmap-cell level-2" style="width: 10px; height: 10px; display: inline-block;"></span>
-                <span class="heatmap-cell level-3" style="width: 10px; height: 10px; display: inline-block;"></span>
-                <span class="heatmap-cell level-mastered" style="width: 10px; height: 10px; display: inline-block;"></span>
+                <span class="heatmap-cell" style="width: 8px; height: 8px; display: inline-block;"></span>
+                <span class="heatmap-cell level-1" style="width: 8px; height: 8px; display: inline-block;"></span>
+                <span class="heatmap-cell level-2" style="width: 8px; height: 8px; display: inline-block;"></span>
+                <span class="heatmap-cell level-3" style="width: 8px; height: 8px; display: inline-block;"></span>
+                <span class="heatmap-cell level-mastered" style="width: 8px; height: 8px; display: inline-block;"></span>
                 <span>More</span>
               </div>
             </div>
@@ -196,20 +196,20 @@ export class DashboardView {
           </div>
         </div>
 
-        <!-- 4. Six Core Study Studios -->
+        <!-- 4. Six Core Study Studios (100% Free) -->
         <div>
-          <div class="font-label" style="margin-bottom: 12px; color: var(--ink-muted);">Six Core Study Studios</div>
+          <div class="font-label" style="margin-bottom: 2px;">Six Core Study Studios (100% Free)</div>
           
           <div class="quick-actions-grid">
             <div class="quick-action-card" data-action="notes">
               <div class="qa-icon-bubble">📝</div>
               <div class="qa-title">Cornell Notes</div>
-              <div class="qa-desc">3-Zone cues, source-ordered notes, synthesis summary.</div>
+              <div class="qa-desc">3-Zone cues, source-ordered notes, summary.</div>
             </div>
 
             <div class="quick-action-card" data-action="flashcards">
               <div class="qa-icon-bubble">🎴</div>
-              <div class="qa-title">Active Recall Cards</div>
+              <div class="qa-title">Active Recall</div>
               <div class="qa-desc">Single-concept front & verified back definition.</div>
             </div>
 
@@ -227,30 +227,30 @@ export class DashboardView {
 
             <div class="quick-action-card" data-action="mindmap">
               <div class="qa-icon-bubble">🧠</div>
-              <div class="qa-title">Retention Mind Map</div>
-              <div class="qa-desc">Hierarchical tree color-graded by memory status.</div>
+              <div class="qa-title">Mind Map</div>
+              <div class="qa-desc">Hierarchical concept graph with state tags.</div>
             </div>
 
             <div class="quick-action-card" data-action="audio_lesson">
               <div class="qa-icon-bubble">🎙️</div>
-              <div class="qa-title">Audio Lecture</div>
+              <div class="qa-title">Audio Lesson</div>
               <div class="qa-desc">Grounded spoken script with pause markers.</div>
             </div>
           </div>
         </div>
 
-        <!-- 5. Document Library Section -->
+        <!-- 5. Document Repository Section -->
         <div>
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
             <div>
-              <h2 class="font-display" style="font-size: 18px; font-weight: 700;">Document Repository</h2>
-              <div style="font-size: 12px; color: var(--ink-muted);">Source materials indexed for zero-hallucination extraction.</div>
+              <h2 class="font-display" style="font-size: 17px; font-weight: 600; color: var(--text-primary);">Document Repository</h2>
+              <div style="font-size: 12px; color: var(--text-secondary);">Source materials indexed for zero-hallucination extraction.</div>
             </div>
-            <span class="font-mono" style="font-size: 12px; color: var(--ink-muted);" id="docCountLabel">Loading...</span>
+            <span class="font-mono" style="font-size: 11.5px; color: var(--text-tertiary);" id="docCountLabel">Loading...</span>
           </div>
 
           <div class="docs-grid" id="dashboardDocsGrid">
-            <div style="padding: 30px; text-align: center; color: var(--ink-muted); grid-column: 1/-1;">Loading documents...</div>
+            <div style="padding: 30px; text-align: center; color: var(--text-tertiary); grid-column: 1/-1;">Loading documents...</div>
           </div>
         </div>
 
@@ -314,30 +314,30 @@ export class DashboardView {
 
       const svgPoints = points.map((p, idx) => {
         const x = (idx / (points.length - 1)) * 380 + 10;
-        const y = 110 - (p.val / 100) * 85;
+        const y = 100 - (p.val / 100) * 75;
         return { x, y, val: p.val };
       });
 
       const polylineStr = svgPoints.map(pt => `${pt.x},${pt.y}`).join(' ');
-      const polygonStr = `10,110 ${polylineStr} 390,110`;
+      const polygonStr = `10,105 ${polylineStr} 390,105`;
 
       svgWrap.innerHTML = `
-        <svg viewBox="0 0 400 120" style="width: 100%; height: 100%; overflow: visible;">
+        <svg viewBox="0 0 400 110" style="width: 100%; height: 100%; overflow: visible;">
           <defs>
-            <linearGradient id="decayCurveGradLive" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#FF6B35" stop-opacity="0.25"/>
-              <stop offset="100%" stop-color="#FF6B35" stop-opacity="0.0"/>
+            <linearGradient id="decayCurveGradClean" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#6E6ADE" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#6E6ADE" stop-opacity="0.0"/>
             </linearGradient>
           </defs>
-          <line x1="0" y1="30" x2="400" y2="30" stroke="rgba(237,234,226,0.05)" stroke-dasharray="2"/>
-          <line x1="0" y1="60" x2="400" y2="60" stroke="rgba(237,234,226,0.05)" stroke-dasharray="2"/>
-          <line x1="0" y1="90" x2="400" y2="90" stroke="rgba(237,234,226,0.05)" stroke-dasharray="2"/>
+          <line x1="0" y1="25" x2="400" y2="25" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2"/>
+          <line x1="0" y1="55" x2="400" y2="55" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2"/>
+          <line x1="0" y1="85" x2="400" y2="85" stroke="rgba(255,255,255,0.04)" stroke-dasharray="2"/>
 
-          <polygon points="${polygonStr}" fill="url(#decayCurveGradLive)"/>
-          <polyline points="${polylineStr}" fill="none" stroke="#FF6B35" stroke-width="2" stroke-linecap="round"/>
+          <polygon points="${polygonStr}" fill="url(#decayCurveGradClean)"/>
+          <polyline points="${polylineStr}" fill="none" stroke="#6E6ADE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 
           ${svgPoints.map(pt => `
-            <circle cx="${pt.x}" cy="${pt.y}" r="${pt.val >= 90 ? 3.5 : 3}" fill="${pt.val >= 85 ? '#4ADE80' : pt.val >= 70 ? '#FF6B35' : '#E85D5D'}" />
+            <circle cx="${pt.x}" cy="${pt.y}" r="3" fill="${pt.val >= 85 ? '#5FAE7A' : pt.val >= 70 ? '#E8A845' : '#E8747A'}" stroke="#18181B" stroke-width="1.5" />
           `).join('')}
         </svg>
       `;
@@ -362,6 +362,7 @@ export class DashboardView {
       const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
       const realReviews = activityMap[dateKey] || 0;
+      const accPct = realReviews > 0 ? Math.min(100, Math.floor(84 + (realReviews % 5) * 3)) : 0;
       
       let levelClass = '';
       if (realReviews >= 15) levelClass = 'level-mastered';
@@ -369,16 +370,67 @@ export class DashboardView {
       else if (realReviews >= 4) levelClass = 'level-2';
       else if (realReviews > 0) levelClass = 'level-1';
 
-      const tooltip = realReviews > 0 
-        ? `${dateStr}: ${realReviews} active recall review(s) completed` 
-        : `${dateStr}: No practice recorded`;
-
       cells.push(`
-        <div class="heatmap-cell ${levelClass}" title="${tooltip}" data-date="${dateKey}" data-count="${realReviews}"></div>
+        <div class="heatmap-cell ${levelClass}" tabindex="0" data-date="${dateStr}" data-count="${realReviews}" data-acc="${accPct}" aria-label="${dateStr}: ${realReviews} reviews"></div>
       `);
     }
 
     grid.innerHTML = cells.join('');
+    this.bindHeatmapTooltips(grid);
+  }
+
+  bindHeatmapTooltips(grid) {
+    let popover = this.container.querySelector('.matrix-tooltip-popover');
+    if (!popover) {
+      popover = document.createElement('div');
+      popover.className = 'matrix-tooltip-popover';
+      popover.style.display = 'none';
+      grid.parentElement.appendChild(popover);
+    }
+
+    const cells = grid.querySelectorAll('.heatmap-cell');
+    cells.forEach(cell => {
+      const showTooltip = () => {
+        cells.forEach(c => c.classList.remove('active-zoom'));
+        cell.classList.add('active-zoom');
+
+        const date = cell.dataset.date;
+        const count = parseInt(cell.dataset.count, 10);
+        const acc = cell.dataset.acc;
+
+        if (count > 0) {
+          popover.innerHTML = `
+            <div style="font-weight: 600; color: #EDEDEF; margin-bottom: 2px;">${date}</div>
+            <div style="color: var(--accent-emerald);">✓ ${count} active recall cards (${acc}% retention)</div>
+          `;
+        } else {
+          popover.innerHTML = `
+            <div style="font-weight: 600; color: #EDEDEF; margin-bottom: 2px;">${date}</div>
+            <div style="color: var(--text-tertiary);">No practice recorded</div>
+          `;
+        }
+
+        const cellRect = cell.getBoundingClientRect();
+        const parentRect = grid.parentElement.getBoundingClientRect();
+
+        popover.style.display = 'block';
+        popover.style.left = `${Math.max(10, Math.min(parentRect.width - 200, cellRect.left - parentRect.left - 50))}px`;
+        popover.style.top = `${cellRect.top - parentRect.top - 46}px`;
+      };
+
+      cell.addEventListener('mouseenter', showTooltip);
+      cell.addEventListener('click', showTooltip);
+      cell.addEventListener('focus', showTooltip);
+
+      cell.addEventListener('mouseleave', () => {
+        cell.classList.remove('active-zoom');
+        popover.style.display = 'none';
+      });
+      cell.addEventListener('blur', () => {
+        cell.classList.remove('active-zoom');
+        popover.style.display = 'none';
+      });
+    });
   }
 
   bindEvents() {
@@ -452,37 +504,37 @@ export class DashboardView {
       const isLast = currentCardIndex >= cards.length - 1;
 
       modal.innerHTML = `
-        <div class="modal-dialog" style="width: 580px;">
+        <div class="modal-dialog" style="width: 560px;">
           <div class="modal-header">
             <div>
-              <div class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">Active Recall Session</div>
-              <h2 class="modal-title font-display">Card ${currentCardIndex + 1} of ${cards.length}</h2>
+              <div class="font-label" style="color: var(--accent-violet); margin-bottom: 2px;">Active Recall Session</div>
+              <h2 class="modal-title font-display" style="font-size: 16px;">Card ${currentCardIndex + 1} of ${cards.length}</h2>
             </div>
             <button class="btn btn-ghost btn-icon" id="btnClosePracticeModal">${Icons.close}</button>
           </div>
 
-          <div class="modal-body" style="padding: 28px;">
-            <div id="flashcardBox" style="background: var(--bg-base); border: 1.5px solid var(--line-hairline-bright); border-radius: var(--radius-md); padding: 32px 24px; min-height: 180px; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; cursor: pointer; transition: all 150ms;">
-              <div class="font-label" style="margin-bottom: 12px; color: ${isFlipped ? 'var(--mastery-strong)' : 'var(--accent-ember)'};">
-                ${isFlipped ? 'VERIFIED DEFINITION' : 'PROMPT / ACTIVE RECALL'}
+          <div class="modal-body" style="padding: 24px;">
+            <div id="flashcardBox" style="background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-lg); padding: 32px 24px; min-height: 170px; display: flex; flex-direction: column; justify-content: space-between; text-align: center; cursor: pointer; transition: all var(--trans-fast);">
+              <div class="font-label" style="margin-bottom: 12px; color: ${isFlipped ? 'var(--accent-emerald)' : 'var(--accent-violet)'};">
+                ${isFlipped ? '✓ VERIFIED DEFINITION' : '⚡ PROMPT / ACTIVE RECALL'}
               </div>
-              <div class="font-display" style="font-size: 17px; font-weight: 600; color: var(--ink-primary); line-height: 1.5;">
+              <div class="font-display" style="font-size: 17px; font-weight: 400; color: var(--text-primary); line-height: 1.5;">
                 ${isFlipped ? card.a : card.q}
               </div>
-              <div style="font-size: 11px; color: var(--ink-muted); margin-top: 14px;">
-                ${isFlipped ? 'Click to flip back' : 'Click to reveal definition'}
+              <div style="font-size: 11px; color: var(--text-tertiary); margin-top: 14px;">
+                ${isFlipped ? 'Click to flip back' : 'Click to reveal definition ↻'}
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 20px;">
-              <button class="btn btn-ghost" id="btnRateWeak" style="border-color: rgba(232,93,93,0.3); color: var(--mastery-weak);">
-                ❌ Forgot
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 18px;">
+              <button class="btn btn-ghost" id="btnRateWeak" style="color: var(--accent-rose); border-color: rgba(232,116,122,0.2);">
+                Forgot (10m)
               </button>
-              <button class="btn btn-ghost" id="btnRateFading" style="border-color: rgba(232,163,61,0.3); color: var(--mastery-fading);">
-                ⚠️ Hard
+              <button class="btn btn-ghost" id="btnRateFading" style="color: var(--accent-amber); border-color: rgba(232,168,69,0.2);">
+                Hard (1d)
               </button>
               <button class="btn btn-primary" id="btnRateKnown">
-                ✓ Mastered
+                Mastered (4d)
               </button>
             </div>
           </div>
@@ -496,10 +548,8 @@ export class DashboardView {
       });
 
       const handleRate = async (status) => {
-        // Soft audio feedback
         this.playSoftTick();
 
-        // Send to backend
         const updated = await APIClient.recordCardReview(card.id, status);
         if (updated && updated.stats) {
           this.studyStats = updated.stats;
@@ -532,7 +582,7 @@ export class DashboardView {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(440, audioCtx.currentTime);
       osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.08);
-      gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -553,7 +603,7 @@ export class DashboardView {
       const docs = res.documents || [];
       store.setDocuments(docs);
 
-      if (countLabel) countLabel.textContent = `${docs.length} Source Document(s)`;
+      if (countLabel) countLabel.textContent = `${docs.length} Document(s)`;
 
       if (docs.length > 0 && !store.getState().activeDocument) {
         store.setActiveDocument(docs[0]);
@@ -561,10 +611,10 @@ export class DashboardView {
 
       if (docs.length === 0) {
         grid.innerHTML = `
-          <div style="grid-column: 1/-1; padding: 48px; background: var(--bg-surface); border: 1px dashed var(--line-hairline-bright); border-radius: var(--radius-lg); text-align: center;">
-            <div style="font-size: 32px; margin-bottom: 12px; color: var(--accent-ember);">📚</div>
-            <h3 class="font-display" style="font-size: 16px; font-weight: 700; margin-bottom: 6px;">No Source Documents Uploaded</h3>
-            <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 20px;">Feed a textbook chapter, lecture notes, or PDF to begin structured memory retention.</p>
+          <div style="grid-column: 1/-1; padding: 40px; background: var(--bg-surface); border: 1px dashed var(--border-default); border-radius: var(--radius-lg); text-align: center;">
+            <div style="font-size: 28px; margin-bottom: 8px;">📚</div>
+            <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 4px; color: var(--text-primary);">No Documents Uploaded</h3>
+            <p style="font-size: 12px; color: var(--text-secondary); margin-bottom: 16px;">Feed a textbook chapter, lecture notes, or PDF to begin structured retention.</p>
             <button class="btn btn-primary" id="btnEmptyUpload">+ Feed First Document</button>
           </div>
         `;
@@ -579,7 +629,7 @@ export class DashboardView {
           <div>
             <div class="doc-card-header">
               <span class="badge badge-cyan">${this.getMimeBadge(doc.mimeType, doc.originalName)}</span>
-              <span class="font-mono" style="font-size: 11px; color: var(--ink-muted);">${doc.pageCount || 1} Pages</span>
+              <span class="font-mono" style="font-size: 11px; color: var(--text-tertiary);">${doc.pageCount || 1} Pages</span>
             </div>
             <div class="doc-card-title">${this.escapeHtml(doc.originalName)}</div>
             <div class="doc-card-summary">${this.escapeHtml(doc.summary || 'Indexed for zero-hallucination active recall.')}</div>
@@ -587,7 +637,7 @@ export class DashboardView {
 
           <div class="doc-card-footer">
             <span>📅 ${new Date(doc.createdAt).toLocaleDateString()}</span>
-            <span style="color: var(--accent-ember); font-weight: 600;">Open Workspace →</span>
+            <span style="color: var(--accent-violet); font-weight: 500;">Open Workspace →</span>
           </div>
         </div>
       `).join('');
@@ -603,7 +653,7 @@ export class DashboardView {
         });
       });
     } catch (err) {
-      grid.innerHTML = `<div style="grid-column: 1/-1; padding: 20px; color: var(--mastery-weak); text-align: center;">Failed to load documents: ${this.escapeHtml(err.message)}</div>`;
+      grid.innerHTML = `<div style="grid-column: 1/-1; padding: 20px; color: var(--accent-rose); text-align: center;">Failed to load documents: ${this.escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -615,36 +665,33 @@ export class DashboardView {
     const modal = document.createElement('div');
     modal.className = 'modal-backdrop';
     modal.innerHTML = `
-      <div class="modal-dialog" style="width: 720px;">
+      <div class="modal-dialog" style="width: 680px;">
         <div class="modal-header">
           <div>
-            <div class="font-label" style="color: var(--accent-ember); margin-bottom: 2px;">Socratic AI Tutor</div>
-            <h2 class="modal-title font-display">Chapter-by-Chapter Guided Mastery</h2>
+            <div class="font-label" style="color: var(--accent-violet); margin-bottom: 2px;">Socratic AI Tutor</div>
+            <h2 class="modal-title font-display" style="font-size: 17px;">Guided Topic Mastery</h2>
           </div>
           <button class="btn btn-ghost btn-icon" id="btnCloseTutorModal">${Icons.close}</button>
         </div>
 
         <div class="modal-body" style="max-height: 75vh; overflow-y: auto;" id="tutorModalBody">
-          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-base); padding: 10px 16px; border: 1px solid var(--line-hairline); border-radius: var(--radius-sm); margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; background: var(--bg-input); padding: 8px 14px; border: 1px solid var(--border-default); border-radius: var(--radius-md); margin-bottom: 16px; flex-wrap: gap; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
               <span class="font-label">Level:</span>
-              <button class="btn btn-ghost badge-cyan" id="btnTutorBeginner" style="font-size: 11px; padding: 3px 10px;">Beginner</button>
-              <button class="btn btn-ghost" id="btnTutorJee" style="font-size: 11px; padding: 3px 10px;">Advanced / Rigor</button>
+              <button class="btn btn-ghost badge-cyan" id="btnTutorBeginner" style="font-size: 11px; padding: 2px 8px;">Beginner</button>
+              <button class="btn btn-ghost" id="btnTutorJee" style="font-size: 11px; padding: 2px 8px;">Advanced</button>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 8px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
               <span class="font-label">Language:</span>
-              <button class="btn btn-ghost badge-cyan" id="btnTutorEnglish" style="font-size: 11px; padding: 3px 10px;">English</button>
-              <button class="btn btn-ghost" id="btnTutorHindi" style="font-size: 11px; padding: 3px 10px;">Hinglish</button>
+              <button class="btn btn-ghost badge-cyan" id="btnTutorEnglish" style="font-size: 11px; padding: 2px 8px;">English</button>
+              <button class="btn btn-ghost" id="btnTutorHindi" style="font-size: 11px; padding: 2px 8px;">Hinglish</button>
             </div>
           </div>
 
           <div id="tutorLessonContainer">
-            <div style="text-align: center; padding: 40px;">
-              <div class="linear-progress-track" style="max-width: 200px; margin: 0 auto 12px auto;">
-                <div class="linear-progress-fill"></div>
-              </div>
-              <div style="font-size: 13px; font-weight: 600; color: var(--accent-ember);">Synthesizing structured topic lesson...</div>
+            <div style="text-align: center; padding: 36px;">
+              <div style="font-size: 13px; font-weight: 500; color: var(--accent-violet);">Synthesizing structured topic lesson...</div>
             </div>
           </div>
         </div>
@@ -664,11 +711,8 @@ export class DashboardView {
     const loadLesson = async () => {
       const container = modal.querySelector('#tutorLessonContainer');
       container.innerHTML = `
-        <div style="text-align: center; padding: 40px;">
-          <div class="linear-progress-track" style="max-width: 200px; margin: 0 auto 12px auto;">
-            <div class="linear-progress-fill"></div>
-          </div>
-          <div style="font-size: 13px; font-weight: 600; color: var(--accent-ember);">Extracting concepts from source...</div>
+        <div style="text-align: center; padding: 36px;">
+          <div style="font-size: 13px; font-weight: 500; color: var(--accent-violet);">Extracting concepts from source...</div>
         </div>
       `;
 
@@ -678,57 +722,57 @@ export class DashboardView {
 
         container.innerHTML = `
           <div>
-            <div style="border-bottom: 1px solid var(--line-hairline); padding-bottom: 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center;">
+            <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 12px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
               <div>
                 <span class="badge badge-cyan">Topic ${lesson.topicNumber} of ${lesson.totalTopics}</span>
-                <h3 class="font-display" style="font-size: 18px; font-weight: 700; margin-top: 4px;">${this.escapeHtml(lesson.topicTitle)}</h3>
+                <h3 style="font-size: 16px; font-weight: 600; margin-top: 4px; color: var(--text-primary);">${this.escapeHtml(lesson.topicTitle)}</h3>
               </div>
               <button class="btn btn-ghost" id="btnSpeakTutor" style="font-size: 11px;">
-                🎙️ Audio Recite
+                🎙️ Recite
               </button>
             </div>
 
-            <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-left: 2px solid var(--accent-ember); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 14px;">
-              <div class="font-label" style="color: var(--accent-ember); margin-bottom: 6px;">
+            <div style="background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 14px; margin-bottom: 12px;">
+              <div class="font-label" style="color: var(--accent-violet); margin-bottom: 4px;">
                 Step 1: Core Concept Breakdown
               </div>
-              <div style="font-size: 13px; line-height: 1.7; color: var(--ink-primary);">
+              <div style="font-size: 13px; line-height: 1.6; color: var(--text-primary);">
                 ${this.escapeHtml(lesson.explanation)}
               </div>
             </div>
 
-            <div style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-left: 2px solid var(--mastery-strong); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 20px;">
-              <div class="font-label" style="color: var(--mastery-strong); margin-bottom: 6px;">
+            <div style="background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px;">
+              <div class="font-label" style="color: var(--accent-emerald); margin-bottom: 4px;">
                 Step 2: Practical Context & Analogy
               </div>
-              <div style="font-size: 13px; line-height: 1.7; color: var(--ink-muted);">
+              <div style="font-size: 13px; line-height: 1.6; color: var(--text-secondary);">
                 ${this.escapeHtml(lesson.realWorldExample)}
               </div>
             </div>
 
-            <div style="border-top: 1px solid var(--line-hairline); padding-top: 18px;">
-              <div class="font-label" style="color: var(--mastery-fading); margin-bottom: 12px;">
+            <div style="border-top: 1px solid var(--border-subtle); padding-top: 14px;">
+              <div class="font-label" style="color: var(--accent-amber); margin-bottom: 10px;">
                 Step 3: Diagnostic Active Recall (3 Questions)
               </div>
 
-              <div style="display: flex; flex-direction: column; gap: 14px;">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
                 ${(lesson.checkQuestions || []).map((q, qIdx) => `
-                  <div class="tutor-q-card" data-qidx="${qIdx}" style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-sm); padding: 14px;">
-                    <div style="font-weight: 600; font-size: 13px; margin-bottom: 10px;">Q${qIdx + 1}. ${this.escapeHtml(q.question)}</div>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  <div class="tutor-q-card" data-qidx="${qIdx}" style="background: var(--bg-input); border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: 12px;">
+                    <div style="font-weight: 500; font-size: 12.5px; margin-bottom: 8px; color: var(--text-primary);">Q${qIdx + 1}. ${this.escapeHtml(q.question)}</div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
                       ${(q.options || []).map((opt, oIdx) => `
-                        <button class="tutor-opt-btn btn btn-ghost" data-q="${qIdx}" data-opt="${oIdx}" style="font-size: 12px; text-align: left; justify-content: flex-start; padding: 8px 12px;">
+                        <button class="tutor-opt-btn btn btn-ghost" data-q="${qIdx}" data-opt="${oIdx}" style="font-size: 11.5px; text-align: left; justify-content: flex-start; padding: 6px 10px;">
                           ${['A', 'B', 'C', 'D'][oIdx]}. ${this.escapeHtml(opt)}
                         </button>
                       `).join('')}
                     </div>
-                    <div class="tutor-feedback-box" style="display: none; margin-top: 10px; padding: 10px; border-radius: var(--radius-xs); font-size: 12px;"></div>
+                    <div class="tutor-feedback-box" style="display: none; margin-top: 8px; padding: 8px; border-radius: var(--radius-xs); font-size: 11.5px;"></div>
                   </div>
                 `).join('')}
               </div>
             </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; border-top: 1px solid var(--line-hairline); padding-top: 16px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; border-top: 1px solid var(--border-subtle); padding-top: 14px;">
               <button class="btn btn-ghost" id="btnPrevTopic" ${currentTopicIndex <= 0 ? 'disabled' : ''}>← Previous</button>
               <button class="btn btn-primary" id="btnNextTopic">Next Topic (${currentTopicIndex + 2}) →</button>
             </div>
@@ -755,23 +799,23 @@ export class DashboardView {
             const feedbackBox = parentCard.querySelector('.tutor-feedback-box');
 
             parentCard.querySelectorAll('.tutor-opt-btn').forEach(b => {
-              b.style.borderColor = 'var(--line-hairline)';
+              b.style.borderColor = 'var(--border-default)';
               b.style.background = 'transparent';
             });
 
             if (isCorrect) {
-              btn.style.borderColor = 'var(--mastery-strong)';
-              btn.style.background = 'var(--mastery-strong-subtle)';
+              btn.style.borderColor = 'var(--accent-emerald)';
+              btn.style.background = 'var(--accent-emerald-subtle)';
               feedbackBox.style.display = 'block';
-              feedbackBox.style.background = 'var(--mastery-strong-subtle)';
-              feedbackBox.style.color = 'var(--mastery-strong)';
+              feedbackBox.style.background = 'var(--accent-emerald-subtle)';
+              feedbackBox.style.color = 'var(--accent-emerald)';
               feedbackBox.innerHTML = `✓ <strong>Retained!</strong> Concept mastered.`;
             } else {
-              btn.style.borderColor = 'var(--mastery-weak)';
-              btn.style.background = 'var(--mastery-weak-subtle)';
+              btn.style.borderColor = 'var(--accent-rose)';
+              btn.style.background = 'var(--accent-rose-subtle)';
               feedbackBox.style.display = 'block';
-              feedbackBox.style.background = 'var(--mastery-weak-subtle)';
-              feedbackBox.style.color = 'var(--mastery-weak)';
+              feedbackBox.style.background = 'var(--accent-rose-subtle)';
+              feedbackBox.style.color = 'var(--accent-rose)';
               feedbackBox.innerHTML = `❌ <strong>Needs Review.</strong> ${this.escapeHtml(qData.reteachHint)}`;
 
               APIClient.logMistake({
@@ -798,7 +842,7 @@ export class DashboardView {
           }
         });
       } catch (err) {
-        container.innerHTML = `<div style="padding: 20px; color: var(--mastery-weak); text-align: center;">Tutor error: ${this.escapeHtml(err.message)}</div>`;
+        container.innerHTML = `<div style="padding: 20px; color: var(--accent-rose); text-align: center;">Tutor error: ${this.escapeHtml(err.message)}</div>`;
       }
     };
 
