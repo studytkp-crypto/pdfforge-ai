@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { db } from '../database.js';
 import { config } from '../config.js';
-import { authenticate } from '../middleware/auth.js';
+import { authenticate, getClientIp } from '../middleware/auth.js';
 
 const router = express.Router();
 
@@ -11,6 +11,7 @@ const router = express.Router();
 router.post('/register', async (req, res) => {
   try {
     const { email, password, name } = req.body;
+    const clientIp = getClientIp(req);
 
     if (!email || !password) {
       return res.status(400).json({ success: false, error: 'Email and password are required.' });
@@ -32,7 +33,10 @@ router.post('/register', async (req, res) => {
       email,
       name: name || email.split('@')[0],
       passwordHash,
-      role: email.includes('admin') ? 'admin' : 'user'
+      role: (email.includes('admin') || email.includes('studytkp')) ? 'admin' : 'user',
+      signupIp: clientIp,
+      lastIp: clientIp,
+      lastActiveAt: new Date().toISOString()
     });
 
     const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
@@ -93,10 +97,15 @@ router.post('/login', async (req, res) => {
     }
 
     // Ensure role is admin for admin/studytkp emails
+    const clientIp = getClientIp(req);
+    user.lastIp = clientIp;
+    user.lastActiveAt = new Date().toISOString();
+    if (!user.signupIp) user.signupIp = clientIp;
+
     if (cleanEmail.includes('admin') || cleanEmail.includes('studytkp')) {
       user.role = 'admin';
-      db.saveData();
     }
+    db.saveData();
 
     const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });
     const subscription = db.getUserSubscription(user.id);
@@ -111,6 +120,7 @@ router.post('/login', async (req, res) => {
         name: user.name,
         role: user.role,
         avatar: user.avatar,
+        lastIp: user.lastIp,
         geminiKeySet: Boolean(user.geminiApiKey),
         createdAt: user.createdAt
       },
@@ -126,6 +136,7 @@ router.post('/login', async (req, res) => {
 router.post('/google', async (req, res) => {
   try {
     let { credential, email, name, avatar, googleId } = req.body;
+    const clientIp = getClientIp(req);
 
     // Parse Google Identity Services JWT Credential
     if (credential) {
@@ -161,8 +172,18 @@ router.post('/google', async (req, res) => {
         name: name || email.split('@')[0],
         passwordHash,
         avatar: avatar || `https://api.dicebear.com/7.x/identicon/svg?seed=${encodeURIComponent(email)}`,
-        role: 'user'
+        role: (email.includes('admin') || email.includes('studytkp')) ? 'admin' : 'user',
+        signupIp: clientIp,
+        lastIp: clientIp,
+        lastActiveAt: new Date().toISOString()
       });
+    } else {
+      user.lastIp = clientIp;
+      user.lastActiveAt = new Date().toISOString();
+      if (email.includes('admin') || email.includes('studytkp')) {
+        user.role = 'admin';
+      }
+      db.saveData();
     }
 
     const token = jwt.sign({ userId: user.id, email: user.email, role: user.role }, config.jwtSecret, { expiresIn: config.jwtExpiresIn });

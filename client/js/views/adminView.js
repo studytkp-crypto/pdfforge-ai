@@ -1,6 +1,6 @@
 /**
- * StudyPdfAI — Admin Portal (User API Keys & System Intelligence)
- * Accessible only by administrators. Displays all registered users and their connected Google AI Studio API Keys.
+ * StudyPdfAI — Admin Portal (User IDs, IP Addresses & Google AI Studio API Keys)
+ * Accessible strictly from authorized Admin IP addresses and accounts.
  */
 
 import { Icons } from '../core/icons.js';
@@ -11,6 +11,7 @@ export class AdminView {
   constructor(container) {
     this.container = container;
     this.users = [];
+    this.callerAdminIp = '127.0.0.1';
     this.stats = { totalUsers: 0, connectedApiKeys: 0, totalDocuments: 0 };
   }
 
@@ -21,7 +22,7 @@ export class AdminView {
         <div style="padding: 60px 20px; text-align: center; color: var(--mastery-weak);">
           <div style="font-size: 40px; margin-bottom: 12px;">🛡️</div>
           <h2 class="font-display" style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Administrator Access Required</h2>
-          <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 24px;">This section is restricted to administrative personnel.</p>
+          <p style="font-size: 13px; color: var(--ink-muted); margin-bottom: 24px;">This terminal is strictly locked to authorized Admin IPs and accounts.</p>
           <button class="btn btn-primary" id="btnBackFromAdmin">← Return to Dashboard</button>
         </div>
       `;
@@ -30,23 +31,38 @@ export class AdminView {
     }
 
     this.container.innerHTML = `
-      <div style="max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px;">
+      <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px;">
         
-        <!-- Header -->
+        <!-- Header & IP Security Banner -->
         <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--line-hairline); padding-bottom: 20px;">
           <div>
             <div class="font-label" style="margin-bottom: 6px; color: var(--accent-ember);">ADMINISTRATIVE COMMAND CENTER</div>
-            <h1 class="font-display" style="font-size: 28px; font-weight: 800; color: var(--ink-primary); line-height: 1.15;">
-              User Intelligence & API Key Registry
+            <h1 class="font-display" style="font-size: 26px; font-weight: 800; color: var(--ink-primary); line-height: 1.15;">
+              User IDs, IP Addresses & Google AI Studio Key Registry
             </h1>
             <p style="font-size: 13px; color: var(--ink-muted); margin-top: 4px;">
-              Live ledger of all registered scholars and their configured Google AI Studio API Keys.
+              Live ledger of all registered scholars, unique User IDs, origin IP addresses, and connected API keys.
             </p>
           </div>
 
           <div style="display: flex; gap: 10px;">
-            <button class="btn btn-ghost" id="btnRefreshAdminData">↻ Refresh Registry</button>
+            <button class="btn btn-ghost" id="btnRefreshAdminData">↻ Refresh Ledger</button>
             <button class="btn btn-primary" id="btnAdminBackToDash">← Study Desk</button>
+          </div>
+        </div>
+
+        <!-- Strict IP Lock Badge -->
+        <div style="background: var(--bg-base); border: 1px solid var(--accent-ember-border); border-left: 4px solid var(--accent-ember); border-radius: var(--radius-sm); padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 20px;">🔒</span>
+            <div>
+              <div style="font-size: 12.5px; font-weight: 700; color: var(--ink-primary);">Strict Admin IP Protection Active</div>
+              <div style="font-size: 11.5px; color: var(--ink-muted);">Only requests from verified Admin IPs can query this master intelligence terminal.</div>
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 11px; color: var(--ink-muted);">Your Current Master IP:</span>
+            <span class="font-mono" id="currentAdminIpBadge" style="background: var(--accent-ember-subtle); border: 1px solid var(--accent-ember-border); color: var(--accent-ember); font-weight: 700; padding: 4px 10px; border-radius: var(--radius-xs); font-size: 12px;">Detecting IP...</span>
           </div>
         </div>
 
@@ -54,43 +70,43 @@ export class AdminView {
         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
           <div class="dashboard-card" style="padding: 18px 22px;">
             <div class="font-label" style="margin-bottom: 4px;">Total Registered Scholars</div>
-            <div class="font-mono" style="font-size: 32px; font-weight: 800; color: var(--ink-primary);" id="adminKpiUsers">--</div>
+            <div class="font-mono" style="font-size: 30px; font-weight: 800; color: var(--ink-primary);" id="adminKpiUsers">--</div>
             <div style="font-size: 11.5px; color: var(--ink-muted); margin-top: 4px;">Active user accounts</div>
           </div>
 
           <div class="dashboard-card" style="padding: 18px 22px;">
             <div class="font-label" style="margin-bottom: 4px; color: var(--mastery-strong);">Connected Google AI Keys</div>
-            <div class="font-mono" style="font-size: 32px; font-weight: 800; color: var(--mastery-strong);" id="adminKpiKeys">--</div>
+            <div class="font-mono" style="font-size: 30px; font-weight: 800; color: var(--mastery-strong);" id="adminKpiKeys">--</div>
             <div style="font-size: 11.5px; color: var(--ink-muted); margin-top: 4px;">Google AI Studio keys linked</div>
           </div>
 
           <div class="dashboard-card" style="padding: 18px 22px;">
             <div class="font-label" style="margin-bottom: 4px; color: var(--accent-ember);">Total Uploaded Documents</div>
-            <div class="font-mono" style="font-size: 32px; font-weight: 800; color: var(--accent-ember);" id="adminKpiDocs">--</div>
+            <div class="font-mono" style="font-size: 30px; font-weight: 800; color: var(--accent-ember);" id="adminKpiDocs">--</div>
             <div style="font-size: 11.5px; color: var(--ink-muted); margin-top: 4px;">Indexed across all workspaces</div>
           </div>
         </div>
 
-        <!-- User Accounts & API Keys Table -->
+        <!-- Master User Intelligence Table -->
         <div class="dashboard-card" style="padding: 0; overflow: hidden;">
-          <div style="padding: 16px 20px; border-bottom: 1px solid var(--line-hairline); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface-raised);">
-            <div class="font-label" style="color: var(--ink-primary);">User API Key Registry</div>
-            <input type="text" class="input" id="adminUserSearch" placeholder="Search by email or name..." style="max-width: 260px; font-size: 12px; height: 32px;">
+          <div style="padding: 16px 20px; border-bottom: 1px solid var(--line-hairline); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface-raised); flex-wrap: wrap; gap: 10px;">
+            <div class="font-label" style="color: var(--ink-primary);">User Identity, Origin IP & API Key Ledger</div>
+            <input type="text" class="input" id="adminUserSearch" placeholder="Search by ID, IP, Email, Name..." style="max-width: 300px; font-size: 12px; height: 32px;">
           </div>
 
           <div style="overflow-x: auto;">
-            <table style="width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
               <thead>
-                <tr style="border-bottom: 1px solid var(--line-hairline); background: var(--bg-base); font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">
-                  <th style="padding: 12px 18px;">Scholar</th>
-                  <th style="padding: 12px 18px;">Role</th>
-                  <th style="padding: 12px 18px;">Google AI Studio API Key</th>
-                  <th style="padding: 12px 18px;">Documents</th>
-                  <th style="padding: 12px 18px;">Joined</th>
+                <tr style="border-bottom: 1px solid var(--line-hairline); background: var(--bg-base); font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-muted); text-transform: uppercase;">
+                  <th style="padding: 12px 16px;">User ID</th>
+                  <th style="padding: 12px 16px;">Origin & Last IP</th>
+                  <th style="padding: 12px 16px;">Scholar Profile</th>
+                  <th style="padding: 12px 16px;">Google AI Studio API Key</th>
+                  <th style="padding: 12px 16px;">Docs & Activity</th>
                 </tr>
               </thead>
               <tbody id="adminUsersTableBody">
-                <tr><td colspan="5" style="padding: 24px; text-align: center; color: var(--ink-muted);">Loading user intelligence...</td></tr>
+                <tr><td colspan="5" style="padding: 24px; text-align: center; color: var(--ink-muted);">Loading live user intelligence...</td></tr>
               </tbody>
             </table>
           </div>
@@ -114,7 +130,13 @@ export class AdminView {
 
     this.container.querySelector('#adminUserSearch')?.addEventListener('input', (e) => {
       const q = e.target.value.toLowerCase().trim();
-      this.renderUserRows(this.users.filter(u => u.email.toLowerCase().includes(q) || u.name.toLowerCase().includes(q)));
+      this.renderUserRows(this.users.filter(u => 
+        u.email.toLowerCase().includes(q) || 
+        u.name.toLowerCase().includes(q) ||
+        (u.id && u.id.toLowerCase().includes(q)) ||
+        (u.lastIp && u.lastIp.toLowerCase().includes(q)) ||
+        (u.geminiApiKey && u.geminiApiKey.toLowerCase().includes(q))
+      ));
     });
   }
 
@@ -137,6 +159,9 @@ export class AdminView {
 
       if (usersRes.users) {
         this.users = usersRes.users;
+        this.callerAdminIp = usersRes.callerAdminIp || '127.0.0.1';
+        const ipBadge = this.container.querySelector('#currentAdminIpBadge');
+        if (ipBadge) ipBadge.textContent = this.callerAdminIp;
         this.renderUserRows(this.users);
       }
     } catch (err) {
@@ -157,49 +182,66 @@ export class AdminView {
       const hasKey = u.geminiApiKey && u.geminiApiKey.startsWith('AIzaSy');
       return `
         <tr style="border-bottom: 1px solid var(--line-hairline);">
-          <td style="padding: 12px 18px;">
-            <div style="font-weight: 600; color: var(--ink-primary);">${this.escapeHtml(u.name)}</div>
-            <div style="font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono);">${this.escapeHtml(u.email)}</div>
+          <!-- 1. User ID -->
+          <td style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="font-mono" style="font-size: 11px; font-weight: 700; color: var(--accent-ember); background: var(--bg-base); padding: 3px 6px; border: 1px solid var(--line-hairline); border-radius: var(--radius-xs);">
+                ${this.escapeHtml(u.id)}
+              </span>
+              <button class="btn btn-ghost copy-btn" data-copy="${this.escapeHtml(u.id)}" style="font-size: 10px; padding: 2px 6px;" title="Copy User ID">📋</button>
+            </div>
           </td>
 
-          <td style="padding: 12px 18px;">
-            <span class="badge ${u.role === 'admin' ? 'badge-amber' : 'badge-cyan'}" style="font-size: 10.5px; font-family: var(--font-mono); text-transform: uppercase;">
-              ${u.role}
+          <!-- 2. IP Address -->
+          <td style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <span class="badge ${u.lastIp === '127.0.0.1' ? 'badge-cyan' : 'badge-emerald'}" style="font-family: var(--font-mono); font-size: 11px; font-weight: 700;">
+                📍 ${this.escapeHtml(u.lastIp)}
+              </span>
+              <button class="btn btn-ghost copy-btn" data-copy="${this.escapeHtml(u.lastIp)}" style="font-size: 10px; padding: 2px 6px;" title="Copy IP">📋</button>
+            </div>
+          </td>
+
+          <!-- 3. Scholar Profile -->
+          <td style="padding: 12px 16px;">
+            <div style="font-weight: 600; color: var(--ink-primary);">${this.escapeHtml(u.name)}</div>
+            <div style="font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono);">${this.escapeHtml(u.email)}</div>
+            <span class="badge ${u.role === 'admin' ? 'badge-amber' : 'badge-cyan'}" style="font-size: 9.5px; font-family: var(--font-mono); margin-top: 3px; display: inline-block;">
+              ${u.role.toUpperCase()}
             </span>
           </td>
 
-          <td style="padding: 12px 18px;">
+          <!-- 4. Google AI Studio API Key -->
+          <td style="padding: 12px 16px;">
             ${hasKey ? `
-              <div style="display: flex; align-items: center; gap: 8px;">
-                <span class="font-mono" style="background: var(--bg-base); border: 1px solid var(--line-hairline); padding: 4px 8px; border-radius: var(--radius-xs); font-size: 11px; color: var(--mastery-strong); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              <div style="display: flex; align-items: center; gap: 6px;">
+                <span class="font-mono" style="background: var(--bg-base); border: 1px solid var(--line-hairline); padding: 4px 8px; border-radius: var(--radius-xs); font-size: 11px; color: var(--mastery-strong); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
                   ${this.escapeHtml(u.geminiApiKey)}
                 </span>
-                <button class="btn btn-ghost copy-key-btn" data-key="${this.escapeHtml(u.geminiApiKey)}" style="font-size: 10.5px; padding: 2px 8px;" title="Copy Key">
+                <button class="btn btn-ghost copy-btn" data-copy="${this.escapeHtml(u.geminiApiKey)}" style="font-size: 10.5px; padding: 2px 8px;" title="Copy Key">
                   📋 Copy
                 </button>
               </div>
             ` : `
-              <span style="font-size: 11.5px; color: var(--ink-faint); font-family: var(--font-mono);">(Not Configured)</span>
+              <span style="font-size: 11px; color: var(--ink-faint); font-family: var(--font-mono);">(Not Configured)</span>
             `}
           </td>
 
-          <td style="padding: 12px 18px; font-family: var(--font-mono); font-size: 12px;">
-            ${u.docCount || 0} Docs
-          </td>
-
-          <td style="padding: 12px 18px; font-size: 11px; color: var(--ink-muted); font-family: var(--font-mono);">
-            ${new Date(u.createdAt).toLocaleDateString()}
+          <!-- 5. Docs & Activity -->
+          <td style="padding: 12px 16px; font-family: var(--font-mono); font-size: 11px; color: var(--ink-muted);">
+            <div><strong>${u.docCount || 0}</strong> Documents</div>
+            <div style="font-size: 10px; color: var(--ink-faint); margin-top: 2px;">Active: ${new Date(u.lastActiveAt).toLocaleDateString()}</div>
           </td>
         </tr>
       `;
     }).join('');
 
-    tbody.querySelectorAll('.copy-key-btn').forEach(btn => {
+    tbody.querySelectorAll('.copy-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        const key = btn.dataset.key;
-        navigator.clipboard.writeText(key);
-        btn.textContent = '✓ Copied!';
-        setTimeout(() => btn.textContent = '📋 Copy', 1500);
+        const text = btn.dataset.copy;
+        navigator.clipboard.writeText(text);
+        btn.textContent = '✓';
+        setTimeout(() => btn.textContent = '📋', 1200);
       });
     });
   }

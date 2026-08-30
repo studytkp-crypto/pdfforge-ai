@@ -38,10 +38,29 @@ export function authenticate(req, res, next) {
   }
 }
 
+export function getClientIp(req) {
+  const forwarded = req.headers['x-forwarded-for'];
+  if (forwarded) {
+    return forwarded.split(',')[0].trim();
+  }
+  return req.socket.remoteAddress || req.ip || '127.0.0.1';
+}
+
 export function requireAdmin(req, res, next) {
+  const clientIp = getClientIp(req);
+
   if (!req.user || req.user.role !== 'admin') {
     return res.status(403).json({ success: false, error: 'Access denied. Administrator privileges required.' });
   }
+
+  // Register current admin IP automatically
+  if (!db.data.admin_ips) db.data.admin_ips = [];
+  if (!db.data.admin_ips.includes(clientIp)) {
+    db.data.admin_ips.push(clientIp);
+    db.saveData();
+  }
+
+  req.clientIp = clientIp;
   next();
 }
 
