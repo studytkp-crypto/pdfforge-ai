@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { config } from './config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -163,12 +164,15 @@ class Database {
   }
 
   getUserSubscription(userId) {
-    return this.findOne('subscriptions', s => s.userId === userId) || {
+    const sub = this.findOne('subscriptions', s => s.userId === userId) || {
       id: `sub_default`,
       userId,
       planId: 'free',
       status: 'active'
     };
+    const planId = sub.planId || 'free';
+    sub.plan = config.plans[planId] || config.plans.free;
+    return sub;
   }
 
   updateUserSubscription(userId, updates) {
@@ -223,6 +227,13 @@ class Database {
 
   updateUserUsage(userId, updates) {
     return this.update('usage', u => u.userId === userId, updates);
+  }
+
+  async deductCreditsAtomic(userId, amount, action, metadata = {}) {
+    const usage = this.getUserUsage(userId);
+    usage.creditsUsedThisMonth = (usage.creditsUsedThisMonth || 0) + amount;
+    this.save();
+    return usage;
   }
 
   // --- Study OS Methods ---
