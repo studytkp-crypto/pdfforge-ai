@@ -270,13 +270,19 @@ export class LandingView {
             <!-- Right Action Bar -->
             <div class="landing-nav-actions">
               
-              <!-- My Library Shortcut -->
+              <!-- 1. Connect Free Google AI Studio API Key -->
+              <button type="button" class="btn btn-ghost btn-nav-icon btn-nav-api-key" id="btnNavApiKey" title="Connect Google Gemini API Key (100% Free Lifetime)">
+                <span>🔑</span>
+                <span class="hide-on-mobile font-bold" style="font-size: 11.5px; color: var(--accent-cyan);">API Key</span>
+              </button>
+
+              <!-- 2. My Library Shortcut -->
               <button type="button" class="btn btn-ghost btn-nav-icon" id="btnNavMyLibrary" title="Open My Study Library">
                 <span>📚</span>
                 <span class="hide-on-mobile" style="font-size: 11.5px; font-weight: 600;">Library</span>
               </button>
 
-              <!-- Language Selector with Real Flags -->
+              <!-- 3. Language Selector with Real Flags -->
               <div class="nav-lang-dropdown">
                 <select id="navLangSelector" title="Select Interface Language" class="nav-select-clean">
                   <option value="en" ${this.lang === 'en' ? 'selected' : ''}>🇺🇸 English (US)</option>
@@ -292,17 +298,18 @@ export class LandingView {
                 </select>
               </div>
 
-              <!-- Theme Toggle -->
-              <button type="button" class="btn btn-ghost btn-theme-toggle" id="btnThemeToggle" title="Toggle Light/Dark Theme">
-                <span id="themeToggleIcon">${currentTheme === 'light' ? '🌙' : '☀️'}</span>
+              <!-- 4. Prominent Theme Changer (Dark / Light) -->
+              <button type="button" class="btn btn-ghost btn-theme-toggle" id="btnThemeToggle" title="Switch Theme (Dark / Light)">
+                <span id="themeToggleIcon">${currentTheme === 'light' ? '☀️' : '🌙'}</span>
+                <span class="theme-toggle-label hide-on-mobile font-bold" id="themeToggleLabel" style="font-size: 11px;">${currentTheme === 'light' ? 'Light' : 'Dark'}</span>
               </button>
 
-              <!-- Primary Upload CTA -->
+              <!-- 5. Primary Upload CTA -->
               <button type="button" class="btn btn-primary btn-gradient-cta" id="btnNavUpload">
                 <span>${this.t('navUpload')}</span>
               </button>
 
-              <!-- Sign In Trigger -->
+              <!-- 6. Sign In Trigger -->
               <button type="button" class="btn btn-ghost" id="btnLandingLogin" style="font-size: 12px; padding: 6px 12px;">${this.t('navSignIn')}</button>
             </div>
 
@@ -489,6 +496,63 @@ export class LandingView {
           </div>
         </div>
 
+        <!-- 8. GOOGLE AI STUDIO API KEY MODAL (BYOK) -->
+        <div class="api-key-modal-backdrop" id="apiKeyModal" style="display: none;">
+          <div class="api-key-modal-dialog">
+            <div class="api-modal-header">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 24px;">🔑</span>
+                <div>
+                  <div class="badge badge-cyan" style="font-size: 9.5px; margin-bottom: 2px;">100% FREE LIFETIME ACCESS</div>
+                  <h3 class="font-display font-bold" style="font-size: 18px; color: var(--text-white); margin: 0;">
+                    Connect Google AI Studio API Key
+                  </h3>
+                </div>
+              </div>
+              <button type="button" class="btn btn-ghost btn-icon" id="btnCloseApiKeyModal">✕</button>
+            </div>
+
+            <div class="api-modal-body">
+              <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px;">
+                StudyPdfAI uses <strong>Google Gemini 2.0 Flash</strong> for lightning-fast, zero-hallucination document synthesis. Connect your personal Google AI Studio key to get <strong>unlimited lifetime access</strong> across all 6 study studios without subscription fees.
+              </p>
+
+              <div class="api-key-step-box">
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                  <div>
+                    <div style="font-size: 12.5px; font-weight: 700; color: var(--text-white);">1. Get Free Key from Google AI Studio</div>
+                    <div style="font-size: 11px; color: var(--text-muted);">Takes 30 seconds • No credit card required</div>
+                  </div>
+                  <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn btn-primary" style="padding: 6px 14px; font-size: 11.5px; text-decoration: none; white-space: nowrap;">
+                    🔑 Get Key ↗
+                  </a>
+                </div>
+              </div>
+
+              <div style="margin: 16px 0 6px 0;">
+                <label class="font-label" style="font-size: 11px; margin-bottom: 6px; display: block; color: var(--accent-purple);">
+                  2. PASTE YOUR GOOGLE GEMINI KEY
+                </label>
+                <div style="position: relative;">
+                  <input type="password" class="input" id="inputUserGeminiKey" placeholder="Paste key starting with AIzaSy..." style="width: 100%; font-family: var(--font-mono); font-size: 13px; padding-right: 70px;" value="${store.getState().geminiApiKey || ''}">
+                  <button type="button" class="btn btn-ghost btn-toggle-show-key" id="btnToggleShowKey" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: 11px; padding: 4px 8px;">Show</button>
+                </div>
+              </div>
+
+              <div id="apiKeyFeedbackMsg" style="display: none; padding: 8px 12px; border-radius: var(--radius-xs); font-size: 12px; margin-top: 10px;"></div>
+
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 22px;">
+                <button type="button" class="btn btn-ghost" id="btnRemoveApiKey" style="color: var(--mastery-weak); font-size: 12px;">
+                  Clear Key
+                </button>
+                <button type="button" class="btn btn-primary btn-gradient-cta" id="btnSaveApiKey" style="font-size: 13px; padding: 8px 22px;">
+                  ⚡ Save & Activate 6 Studios
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
       </div>
     `;
 
@@ -564,6 +628,30 @@ export class LandingView {
           <p class="hero-subtext">
             ${this.t('heroSub')}
           </p>
+
+          <!-- HERO API KEY QUICK-CONNECT BOX -->
+          <div class="hero-api-key-card" id="heroApiKeyCard">
+            <div class="api-key-card-left">
+              <div class="api-key-icon-bubble">🔑</div>
+              <div style="text-align: left;">
+                <div class="api-key-card-title">
+                  BYOK Mode: Free Lifetime Access with Google AI Studio
+                  <span class="badge badge-emerald" style="margin-left: 6px; font-size: 10px;">Zero Cost</span>
+                </div>
+                <div class="api-key-card-desc">
+                  ${store.getState().geminiApiKey ? '✅ Active Key Connected: ' + store.getState().geminiApiKey.substring(0, 8) + '••••••••' : 'Add your free Google Gemini API key to unlock unlimited, zero-delay generations across all 6 study studios.'}
+                </div>
+              </div>
+            </div>
+            <div class="api-key-card-right">
+              <button type="button" class="btn btn-primary" id="btnHeroOpenApiKeyModal" style="font-size: 12px; padding: 7px 16px; font-weight: 700;">
+                ${store.getState().geminiApiKey ? '⚙️ Manage API Key' : '🔑 Connect API Key →'}
+              </button>
+              <a href="https://aistudio.google.com/app/apikey" target="_blank" class="btn-get-key-link" style="font-size: 11px; color: var(--accent-cyan); text-decoration: underline; font-weight: 600;">
+                Get Free Key (30s) ↗
+              </a>
+            </div>
+          </div>
 
           <!-- HERO UPLOAD ZONE -->
           <div class="hero-upload-container">
@@ -2062,15 +2150,102 @@ export class LandingView {
       this.render();
     });
 
-    // Theme Toggle
+    // Theme Toggle (Dark / Light)
     this.container.querySelector('#btnThemeToggle')?.addEventListener('click', () => {
       const current = document.documentElement.getAttribute('data-theme') || 'dark';
       const nextTheme = current === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', nextTheme);
       localStorage.setItem('studypdf_theme', nextTheme);
+      localStorage.setItem('pdfforge_theme', nextTheme);
+      store.state.theme = nextTheme;
 
       const icon = this.container.querySelector('#themeToggleIcon');
-      if (icon) icon.textContent = nextTheme === 'light' ? '🌙' : '☀️';
+      const label = this.container.querySelector('#themeToggleLabel');
+      if (icon) icon.textContent = nextTheme === 'light' ? '☀️' : '🌙';
+      if (label) label.textContent = nextTheme === 'light' ? 'Light' : 'Dark';
+    });
+
+    // API Key Modal Handlers
+    const apiKeyModal = this.container.querySelector('#apiKeyModal');
+    const openApiKeyModal = () => {
+      if (apiKeyModal) {
+        apiKeyModal.style.display = 'flex';
+        const input = this.container.querySelector('#inputUserGeminiKey');
+        if (input) {
+          input.value = store.getState().geminiApiKey || '';
+          input.focus();
+        }
+      }
+    };
+
+    this.container.querySelector('#btnNavApiKey')?.addEventListener('click', openApiKeyModal);
+    this.container.querySelector('#btnHeroOpenApiKeyModal')?.addEventListener('click', openApiKeyModal);
+    this.container.querySelector('#btnCloseApiKeyModal')?.addEventListener('click', () => {
+      if (apiKeyModal) apiKeyModal.style.display = 'none';
+    });
+
+    // Toggle Show/Hide Password
+    this.container.querySelector('#btnToggleShowKey')?.addEventListener('click', () => {
+      const input = this.container.querySelector('#inputUserGeminiKey');
+      const btn = this.container.querySelector('#btnToggleShowKey');
+      if (!input || !btn) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    });
+
+    // Save API Key
+    this.container.querySelector('#btnSaveApiKey')?.addEventListener('click', async () => {
+      const input = this.container.querySelector('#inputUserGeminiKey');
+      const feedback = this.container.querySelector('#apiKeyFeedbackMsg');
+      const key = input ? input.value.trim() : '';
+
+      if (!key) {
+        if (feedback) {
+          feedback.style.display = 'block';
+          feedback.className = 'exam-feedback-msg feedback-wrong';
+          feedback.textContent = 'Please paste a valid Google AI Studio Gemini key (starts with AIzaSy...).';
+        }
+        return;
+      }
+
+      store.setGeminiApiKey(key);
+      localStorage.setItem('studypdf_gemini_api_key', key);
+      localStorage.setItem('pdfforge_gemini_key', key);
+
+      if (feedback) {
+        feedback.style.display = 'block';
+        feedback.className = 'exam-feedback-msg feedback-correct';
+        feedback.textContent = '✓ Key Connected! All 6 AI Studios are now active with unlimited lifetime access.';
+      }
+
+      setTimeout(() => {
+        if (apiKeyModal) apiKeyModal.style.display = 'none';
+        this.render();
+      }, 1000);
+    });
+
+    // Remove API Key
+    this.container.querySelector('#btnRemoveApiKey')?.addEventListener('click', () => {
+      store.setGeminiApiKey('');
+      localStorage.removeItem('studypdf_gemini_api_key');
+      localStorage.removeItem('pdfforge_gemini_key');
+      const input = this.container.querySelector('#inputUserGeminiKey');
+      if (input) input.value = '';
+      const feedback = this.container.querySelector('#apiKeyFeedbackMsg');
+      if (feedback) {
+        feedback.style.display = 'block';
+        feedback.className = 'exam-feedback-msg feedback-wrong';
+        feedback.textContent = 'API Key cleared. Reconnect anytime for unlimited access.';
+      }
+      setTimeout(() => {
+        if (apiKeyModal) apiKeyModal.style.display = 'none';
+        this.render();
+      }, 1000);
     });
 
     // Auth & Navigation Actions

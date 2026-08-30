@@ -262,6 +262,17 @@ class PDFForgeApp {
                 <div class="sidebar-btn-left">🎙️ <span>Audio Classroom</span></div>
               </button>
             </div>
+
+            <!-- Preferences (API Key & Theme Changer) -->
+            <div class="sidebar-nav-section">
+              <div class="sidebar-heading">Preferences</div>
+              <button class="sidebar-nav-btn" id="sidebarApiKeyBtn">
+                <div class="sidebar-btn-left">🔑 <span>API Key Settings</span></div>
+              </button>
+              <button class="sidebar-nav-btn" id="sidebarThemeToggleBtn">
+                <div class="sidebar-btn-left"><span id="sidebarThemeIcon">${state.theme === 'light' ? '☀️' : '🌙'}</span> <span>${state.theme === 'light' ? 'Light Theme' : 'Dark Theme'}</span></div>
+              </button>
+            </div>
           </div>
 
           <!-- Bottom User Footprint -->
@@ -361,6 +372,18 @@ class PDFForgeApp {
         const dash = new DashboardView(document.getElementById('appMainViewport'));
         dash.openTutorModal();
       }, 100);
+    });
+
+    document.getElementById('sidebarApiKeyBtn')?.addEventListener('click', () => {
+      this.openGoogleAiStudioOnboarding();
+    });
+
+    document.getElementById('sidebarThemeToggleBtn')?.addEventListener('click', () => {
+      store.toggleTheme();
+      const currentTheme = store.getState().theme;
+      localStorage.setItem('studypdf_theme', currentTheme);
+      localStorage.setItem('pdfforge_theme', currentTheme);
+      this.renderAuthenticatedShell(store.getState().activeView);
     });
 
     document.getElementById('btnLogoutBtn')?.addEventListener('click', () => {
