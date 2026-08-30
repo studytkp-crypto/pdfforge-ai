@@ -47,11 +47,24 @@ app.use('/api/study-os', studyOsRoutes);
 app.use('/api/tutor', tutorRoutes);
 app.use('/api/planner', plannerRoutes);
 
+// SEO & Google Indexing Endpoints
+app.get('/sitemap.xml', (req, res) => {
+  res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+  res.sendFile(path.join(config.clientDir, 'sitemap.xml'));
+});
+
+app.get('/robots.txt', (req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.sendFile(path.join(config.clientDir, 'robots.txt'));
+});
+
 // Google Site Verification Endpoints
 app.get('/google62d5196cc2892433.html', (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send('google-site-verification: google62d5196cc2892433.html');
 });
 app.get('/googleKZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c.html', (req, res) => {
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.send('google-site-verification: googleKZR9DTU36KbtCIXb124Rb4PJbHhSYzv4zfy9JIbsq1c.html');
 });
 

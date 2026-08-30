@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://studypdfai.onrender.com/sitemap.xml
+Sitemap: https://pdfforge-ai.onrender.com/sitemap.xml
