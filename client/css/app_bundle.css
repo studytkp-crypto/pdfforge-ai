@@ -1191,3 +1191,245 @@ html, body {
   }
 }
 
+/* --------------------------------------------------------------------------
+   Feature 1: Pomodoro Study Focus Timer & Ambient Soundscape Widget
+   -------------------------------------------------------------------------- */
+.focus-timer-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 9000;
+  font-family: var(--font-sans);
+}
+
+.focus-pill-trigger {
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--line-hairline-bright);
+  border-radius: 99px;
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  transition: all 150ms ease-out;
+  user-select: none;
+}
+
+.focus-pill-trigger:hover {
+  border-color: var(--accent-ember);
+  transform: translateY(-2px);
+}
+
+.focus-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+
+.focus-pulse-dot.active {
+  background: var(--accent-ember);
+  box-shadow: 0 0 8px var(--accent-ember);
+  animation: pulseDot 1.4s infinite;
+}
+
+@keyframes pulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+.focus-timer-panel {
+  position: absolute;
+  bottom: 50px;
+  right: 0;
+  width: 320px;
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--line-hairline-bright);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+  animation: modalFadeIn 150ms ease-out;
+}
+
+.focus-panel-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-surface);
+}
+
+.focus-panel-body {
+  padding: 16px;
+}
+
+.focus-mode-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  background: var(--bg-base);
+  padding: 3px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line-hairline);
+  margin-bottom: 14px;
+}
+
+.focus-mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 4px 2px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  text-align: center;
+  transition: all 120ms;
+}
+
+.focus-mode-btn.active {
+  background: var(--accent-ember);
+  color: #ffffff;
+}
+
+.focus-countdown-wrap {
+  text-align: center;
+  padding: 12px 0 16px 0;
+}
+
+.focus-countdown-time {
+  font-size: 38px;
+  font-weight: 800;
+  color: var(--ink-primary);
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.focus-controls-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.focus-sound-section {
+  border-top: 1px solid var(--line-hairline);
+  padding-top: 12px;
+}
+
+.sound-preset-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.sound-preset-btn {
+  background: var(--bg-base);
+  border: 1px solid var(--line-hairline);
+  color: var(--ink-muted);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 5px 2px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  text-align: center;
+  transition: all 120ms;
+}
+
+.sound-preset-btn.active {
+  border-color: var(--accent-ember);
+  background: var(--accent-ember-subtle);
+  color: var(--accent-ember);
+}
+
+/* --------------------------------------------------------------------------
+   Feature 2: Smart In-Reader Text Selection Tooltip
+   -------------------------------------------------------------------------- */
+.reader-selection-tooltip {
+  position: absolute;
+  z-index: 8000;
+  background: var(--bg-surface-raised);
+  border: 1px solid var(--accent-ember-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 6px;
+  animation: modalFadeIn 120ms ease-out;
+}
+
+.selection-tool-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-primary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 120ms;
+}
+
+.selection-tool-btn:hover {
+  background: var(--accent-ember-subtle);
+  color: var(--accent-ember);
+}
+
+/* --------------------------------------------------------------------------
+   Feature 3: 90-Day Activity & Retention Heatmap Matrix
+   -------------------------------------------------------------------------- */
+.study-heatmap-container {
+  background: var(--bg-surface);
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.heatmap-cell {
+  width: 100%;
+  aspect-ratio: 1;
+  background: var(--bg-base);
+  border-radius: 2px;
+  border: 1px solid var(--line-hairline);
+  cursor: pointer;
+  transition: all 120ms ease-out;
+}
+
+.heatmap-cell:hover {
+  border-color: var(--ink-primary);
+  transform: scale(1.15);
+}
+
+.heatmap-cell.level-1 { background: rgba(255, 107, 53, 0.25); border-color: rgba(255, 107, 53, 0.4); }
+.heatmap-cell.level-2 { background: rgba(255, 107, 53, 0.55); border-color: rgba(255, 107, 53, 0.7); }
+.heatmap-cell.level-3 { background: var(--accent-ember); border-color: var(--accent-ember); }
+.heatmap-cell.level-mastered { background: var(--mastery-strong); border-color: var(--mastery-strong); }
+
+@media (max-width: 600px) {
+  .focus-timer-widget {
+    bottom: 16px;
+    right: 16px;
+  }
+  .focus-timer-panel {
+    width: calc(100vw - 32px);
+    right: 0;
+  }
+  .heatmap-grid {
+    grid-template-columns: repeat(12, 1fr);
+  }
+}
+
+

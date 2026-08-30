@@ -19,6 +19,8 @@ import { ExportModal } from './modules/export.js';
 import { CommandPalette } from './modules/commandPalette.js';
 import { QueueVisualizer } from './modules/queueVisualizer.js';
 import { PdfConverterModal } from './modules/pdfConverterModal.js';
+import { FocusTimer } from './modules/focusTimer.js';
+import { MistakeNotebookModal } from './modules/mistakeNotebook.js';
 
 class PDFForgeApp {
   constructor() {
@@ -33,6 +35,8 @@ class PDFForgeApp {
     this.commandPalette = new CommandPalette();
     this.queueVisualizer = new QueueVisualizer();
     this.pdfConverterModal = new PdfConverterModal();
+    this.focusTimer = new FocusTimer();
+    this.mistakeNotebook = new MistakeNotebookModal();
     this.onboardingModalEl = null;
 
     // Listen to global modal triggers
@@ -40,6 +44,7 @@ class PDFForgeApp {
     store.on('modal:upload', () => this.uploadModal.open());
     store.on('modal:checkout', (plan) => this.checkoutModal.open(plan || 'pro'));
     store.on('modal:converter', () => this.pdfConverterModal.open());
+    store.on('modal:mistakes', () => this.mistakeNotebook.open());
 
     this.bindGlobalShortcuts();
     this.init();

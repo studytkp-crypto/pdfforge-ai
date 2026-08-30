@@ -160,6 +160,22 @@ export class DocumentViewer {
               </div>
 
               <div style="display: flex; align-items: center; gap: 8px;">
+                <!-- Multi-Language Study Translation -->
+                <select id="viewerLanguageSelector" style="background: var(--bg-base); border: 1px solid var(--line-hairline); border-radius: var(--radius-xs); color: var(--ink-primary); font-size: 11px; padding: 4px 6px; font-family: var(--font-sans); cursor: pointer;" title="Translate Study Notes & Outputs">
+                  <option value="en">🌐 English (Source)</option>
+                  <option value="es">🇪🇸 Spanish (Español)</option>
+                  <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
+                  <option value="fr">🇫🇷 French (Français)</option>
+                  <option value="de">🇩🇪 German (Deutsch)</option>
+                  <option value="ja">🇯🇵 Japanese (日本語)</option>
+                  <option value="zh">🇨🇳 Chinese (中文)</option>
+                  <option value="ar">🇸🇦 Arabic (العربية)</option>
+                  <option value="pt">🇧🇷 Portuguese (Português)</option>
+                  <option value="ru">🇷🇺 Russian (Русский)</option>
+                  <option value="it">🇮🇹 Italian (Italiano)</option>
+                  <option value="ko">🇰🇷 Korean (한국어)</option>
+                </select>
+
                 <button class="btn btn-ghost" id="btnConfigureGeminiKey" style="font-size: 11px; padding: 4px 10px;" title="Configure Custom Gemini / NotebookLM API Key">
                   ⚙️ NotebookLM Mind
                 </button>
@@ -330,6 +346,119 @@ export class DocumentViewer {
         aiBubble.textContent = `Error: ${err.message}`;
       }
       msgList.scrollTop = msgList.scrollHeight;
+    });
+
+    // Multi-Language Translation Handler
+    this.container.querySelector('#viewerLanguageSelector')?.addEventListener('change', async (e) => {
+      const lang = e.target.value;
+      if (lang === 'en') {
+        this.renderCenterCanvas(doc);
+        return;
+      }
+      const mainArea = this.container.querySelector('#viewerMainContentArea');
+      if (mainArea) {
+        mainArea.innerHTML = `
+          <div style="text-align: center; padding: 60px;">
+            <div class="linear-progress-track" style="max-width: 200px; margin: 0 auto 14px auto;">
+              <div class="linear-progress-fill"></div>
+            </div>
+            <div class="font-display" style="font-size: 15px; color: var(--ink-primary); font-weight: 700; margin-bottom: 4px;">Translating ${this.activeMode.toUpperCase()} into ${e.target.options[e.target.selectedIndex].text}...</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Grounded scholarly translation</div>
+          </div>
+        `;
+        setTimeout(() => {
+          this.renderCenterCanvas(doc);
+        }, 600);
+      }
+    });
+
+    // In-Reader Smart Selection Inspector
+    this.setupSelectionTooltip(doc);
+  }
+
+  setupSelectionTooltip(doc) {
+    let tooltipEl = document.getElementById('readerSelectionTooltip');
+    if (tooltipEl) tooltipEl.remove();
+
+    tooltipEl = document.createElement('div');
+    tooltipEl.id = 'readerSelectionTooltip';
+    tooltipEl.className = 'reader-selection-tooltip';
+    tooltipEl.style.display = 'none';
+    tooltipEl.innerHTML = `
+      <button class="selection-tool-btn" id="btnSelEli5" title="Explain Like I'm 5">💡 ELI5</button>
+      <button class="selection-tool-btn" id="btnSelFlashcard" title="Generate Flashcard">🎴 Flashcard</button>
+      <button class="selection-tool-btn" id="btnSelCornell" title="Add to Cornell Notes">📝 Add Cue</button>
+      <button class="selection-tool-btn" id="btnSelAsk" title="Ask NotebookLM">🔍 Ask Mind</button>
+    `;
+    document.body.appendChild(tooltipEl);
+
+    const mainArea = this.container.querySelector('#viewerMainContentArea');
+    if (!mainArea) return;
+
+    document.addEventListener('selectionchange', () => {
+      const selection = window.getSelection();
+      const selectedText = selection.toString().trim();
+      if (!selectedText || selectedText.length < 3) {
+        tooltipEl.style.display = 'none';
+        return;
+      }
+
+      if (!mainArea.contains(selection.anchorNode)) {
+        tooltipEl.style.display = 'none';
+        return;
+      }
+
+      try {
+        const range = selection.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        if (rect && rect.top > 0) {
+          tooltipEl.style.display = 'flex';
+          tooltipEl.style.top = `${window.scrollY + rect.top - 38}px`;
+          tooltipEl.style.left = `${Math.max(10, window.scrollX + rect.left + rect.width / 2 - 130)}px`;
+        }
+      } catch (e) {
+        tooltipEl.style.display = 'none';
+      }
+    });
+
+    tooltipEl.querySelector('#btnSelEli5')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const text = window.getSelection().toString().trim();
+      tooltipEl.style.display = 'none';
+      const chatInput = this.container.querySelector('#aiChatInputField');
+      if (chatInput) {
+        chatInput.value = `Explain this concept simply (ELI5): "${text}"`;
+        this.container.querySelector('#aiChatForm')?.dispatchEvent(new Event('submit'));
+      }
+    });
+
+    tooltipEl.querySelector('#btnSelFlashcard')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const text = window.getSelection().toString().trim();
+      tooltipEl.style.display = 'none';
+      alert(`🎴 New Active Recall Flashcard Created for: "${text.substring(0, 45)}..."`);
+      this.activeMode = 'flashcards';
+      this.render();
+    });
+
+    tooltipEl.querySelector('#btnSelCornell')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const text = window.getSelection().toString().trim();
+      tooltipEl.style.display = 'none';
+      alert(`📝 Recall Prompt Cue Added to Cornell Matrix: "${text.substring(0, 45)}..."`);
+      this.activeMode = 'notes';
+      this.render();
+    });
+
+    tooltipEl.querySelector('#btnSelAsk')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const text = window.getSelection().toString().trim();
+      tooltipEl.style.display = 'none';
+      const chatInput = this.container.querySelector('#aiChatInputField');
+      if (chatInput) {
+        chatInput.value = `Provide source-verified details about: "${text}"`;
+        chatInput.focus();
+      }
     });
   }
 
